@@ -5,6 +5,8 @@ import subprocess
 import tempfile
 import time
 
+from simulator_update import OLD_MARKER, build_app, install_over_fixture
+
 def command(*args, **kwargs):
     return subprocess.run([str(arg) for arg in args], check=True, **kwargs)
 
@@ -25,13 +27,8 @@ def main():
     if device['state'] != 'Booted':
         command('xcrun', 'simctl', 'boot', udid)
     command('xcrun', 'simctl', 'bootstatus', udid, '-b')
-    command('xcodebuild', '-project', 'build/xcode/Golf.xcodeproj', '-scheme', 'Golf',
-            '-configuration', 'Release', '-destination', 'generic/platform=iOS Simulator', '-sdk', 'iphonesimulator',
-            'ARCHS=x86_64', 'ONLY_ACTIVE_ARCH=NO', 'EXCLUDED_ARCHS=',
-            '-derivedDataPath', 'build/products', 'SUPPORTED_PLATFORMS=iphonesimulator',
-            'CODE_SIGNING_ALLOWED=NO', 'build')
-    app, = Path('build/products/Build/Products/Release-iphonesimulator').glob('*.app')
-    command('xcrun', 'simctl', 'install', udid, app)
+    app = build_app(Path('build/xcode/Golf.xcodeproj'), Path('build/products'))
+    marker, original, current = install_over_fixture(udid, app)
     bundle = 'org.golfroguelite.probe'
     command('xcrun', 'simctl', 'launch', udid, bundle)
     # The iOS release player may route prints away from stdout. Verify the HUD itself.
@@ -42,11 +39,15 @@ def main():
             command('xcrun', 'simctl', 'io', udid, 'screenshot', output / 'simulator.png')
             result = command(reader, output / 'simulator.png', capture_output=True, text=True)
             log = result.stdout.strip()
-            if 'hafengrün' in log.casefold() and 'abschlagen' in log.casefold():
+            if ('hafengrün' in log.casefold() and 'abschlagen' in log.casefold()
+                and 'marke' in log.casefold() and '0.0.0' in log):
                 break
             time.sleep(3)
         else:
             raise RuntimeError('Main HUD not visible in simulator screenshot. Recognized: ' + log)
+    if marker.read_bytes() != original:
+        raise RuntimeError('The running app changed the saved marker')
+    log += f'\nUpdated {OLD_MARKER} to {current} without uninstall. Original marker verified.\n'
     command('ditto', '-c', '-k', '--keepParent', app, output / 'Golf-simulator.zip')
     (output / 'evidence.txt').write_text(device['name'] + '\n' + log, encoding='utf-8')
 
