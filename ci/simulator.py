@@ -33,18 +33,20 @@ def main():
     app, = Path('build/products/Build/Products/Release-iphonesimulator').glob('*.app')
     command('xcrun', 'simctl', 'install', udid, app)
     bundle = 'org.golfroguelite.probe'
+    command('xcrun', 'simctl', 'launch', udid, bundle)
+    # The iOS release player may route prints away from stdout. Verify the HUD itself.
     with tempfile.TemporaryDirectory() as tmp:
-        stdout, stderr = (Path(tmp) / name for name in ('app.out', 'app.err'))
-        command('xcrun', 'simctl', 'launch', f'--stdout={stdout}', f'--stderr={stderr}',
-                udid, bundle)
-        for _ in range(60):
-            log = '\n'.join(path.read_text(errors='replace') for path in (stdout, stderr) if path.exists())
-            if 'GOLF_PROBE_READY' in log:
+        reader = Path(tmp) / 'read-hud'
+        command('xcrun', 'swiftc', 'ci/read_hud.swift', '-o', reader)
+        for _ in range(12):
+            command('xcrun', 'simctl', 'io', udid, 'screenshot', output / 'simulator.png')
+            result = command(reader, output / 'simulator.png', capture_output=True, text=True)
+            log = result.stdout.strip()
+            if 'hafengrün' in log.casefold() and 'abschlagen' in log.casefold():
                 break
-            time.sleep(1)
+            time.sleep(3)
         else:
-            raise RuntimeError('Simulator did not reach main scene. Output: ' + log[-3000:])
-    command('xcrun', 'simctl', 'io', udid, 'screenshot', output / 'simulator.png')
+            raise RuntimeError('Main HUD not visible in simulator screenshot. Recognized: ' + log)
     command('ditto', '-c', '-k', '--keepParent', app, output / 'Golf-simulator.zip')
     (output / 'evidence.txt').write_text(device['name'] + '\n' + log, encoding='utf-8')
 

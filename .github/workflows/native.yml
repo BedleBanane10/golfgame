@@ -57,4 +57,5 @@ jobs:
       - run: python3 ci/godot.py export ios build/xcode
       - run: python3 ci/simulator.py
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: ${{ !cancelled() }}
         with: {name: ios-simulator-proof, path: dist/, retention-days: 3, if-no-files-found: error}
