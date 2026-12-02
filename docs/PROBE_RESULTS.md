@@ -15,3 +15,16 @@ Der erste Mobile-Download zeigt 0.1.0 · local. Der lokale Windows-Export zeigt 
 ## GitHub-Abnahme · Build 4
 
 Commit 42134ae12d65724403fd24f954df7a2b920c5e53, [Plattformlauf](https://github.com/BedleBanane10/golfgame/actions/runs/46861290395). Die obige Tabelle beschreibt die lokalen Prüfungen vor dem ersten Push. GitHub prüfte auf demselben Commit Regeln und Inhaltsdefinitionen, startete die exportierte Windows-EXE bis zur Hauptszene und installierte die App im iOS-Simulator. Der visuelle Test erkannte den Titel „Hafengrün“ und die Schaltfläche „Abschlagen“. Ein Simulator-Screenshot, ein OCR-Protokoll und das Simulator-App-Bundle wurden als Artefakt gesichert. Die Abnahmeschritte auf echter Hardware sowie der Erhalt der Testmarke bei einem Update bleiben offen.
+
+## GitHub-Abnahme · Build 6
+
+Der erste technische Auftrag INF-001 / BUILD-001 ist abgenommen. Der Testkandidat 0.1.0 · 6 stammt vom Hauptzweig, Commit `8a87366538d07692ecb408ad9628287ae3a4a291`. Der GitHub-Lauf vom 2. Dezember 2026 prüfte dieselbe Revision auf allen drei Plattformen. [Lauf 6](https://github.com/BedleBanane10/golfgame/actions/runs/46869282434)
+
+| Prüfung | Ergebnis |
+|---|---|
+| Regeln und Inhalt | 15/15 Szenen- und Regelprüfungen, 10/10 Inhaltstests. Beide Beispieldefinitionen gültig. |
+| Windows x64 | Der exportierte Player startet auf dem Windows-Runner und erreicht die Hauptszene. |
+| Update auf dem simulierten iPhone 16 | Die ältere Testfassung 0.0.0 · 1 schreibt ihre Testmarke. Die CI installiert den aktuellen Build über dieselbe App-ID. Vor und nach dessen Start sind die gespeicherten Bytes unverändert. Auf dem Bildschirm stehen gleichzeitig die neue Buildnummer und die alte Marke. [Originalfoto](releases/build-6/simulator.png) · [Textnachweis](releases/build-6/evidence.txt) |
+| Paket für Xogot | Das 6.621 Byte große Projekt-ZIP wurde aus dem GitHub-Artefakt entnommen, erneut frisch entpackt und in Godot 4.7.2 gestartet. Hauptszene meldet `GOLF_PROBE_READY 0.1.0 · 6`. SHA-256 des inneren Projekt-ZIP: `7c1ed26810d2435ec323395096158be4c974e9822819a701a226ad2f49c08a52`. |
+
+Der Update-Test war zuvor auf [Build 5 im Pull Request](https://github.com/BedleBanane10/golfgame/actions/runs/46866559327) ebenfalls erfolgreich. Beide Läufe nutzten einen eigenen Simulator und jeweils einen frisch installierten Testvorgänger. Der erste Touch-Test auf einem physischen iPhone und die Leistungsmessungen auf iPhone/iPad stehen aus. Damit ist der letzte Schritt der kostenlosen Phase 1 der persönliche Bedienversuch. Die eigenständig signierte IPA und TestFlight gehören nach Kostenfreigabe zur späteren Distributionsabnahme.
