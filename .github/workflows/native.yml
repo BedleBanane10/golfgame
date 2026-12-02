@@ -48,7 +48,7 @@ jobs:
         with: {name: windows-x64, path: dist/Golf.exe, retention-days: 3, if-no-files-found: error}
   ios-simulator:
     needs: rules
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
