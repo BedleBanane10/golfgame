@@ -26,3 +26,13 @@ Im Querformat Richtung und Kraft justieren. Erst bei Abschlagen soll der Ball st
 Stressszene schrittweise 1, 32 und 128 aktive Objekte. Nach 60 Sekunden Aufwärmen 3 Durchläufe je Seed. Ladezeiten kalt/warm trennen, Physikdauer p95 Ziel 2 ms, Sprite-/Drawcallzahl und Allokationen je Rolltick erfassen. Archivgröße und installierte Größe separat je Release messen. Keine FPS-Aussage aus Headless- oder Simulatorläufen ableiten. Physik braucht tolerant verglichene Endpunkte und Ereignisse, keine ungeprüfte plattformübergreifende Bitidentität.
 
 Vor dem Mini-Run Tests für Bossziel auf letztem Schlag, Prämie genau einmal trotz Laden und alte Saves ergänzen. Fürs Balancing 100+ feste Seeds mit identischer Policy paaren, dann reale Spieler zu Fehlversuchen und Alternativen befragen. Ein Bot kann Sackgassen und Wiederholungsfehler erkennen; Spielgefühl entscheidet der Spieltest.
+
+## Referenzschläge wiederholen
+
+Nach dem Headless-Import den Direkt-, Banden- und Bremsschlag durch die Hauptszene spielen lassen. Die erste FPS-Angabe stellt die Engine-Uhr ein. Die zweite ist der Sollwert, gegen den der Test die gezählten Prozessframes vergleicht.
+
+    for fps in 30 60 120; do
+      godot --headless --fixed-fps "$fps" --script qa/shots/replay.gd -- "$fps" || exit 1
+    done
+
+Die Eingaben, Endzustände, Endschritte und Koordinaten stehen in qa/shots/references.json. Bei einer gewollten Physikänderung zuerst die neuen Pfade und Kontaktzeiten beurteilen und erst anschließend die Referenzen anpassen. Die GitHub-Prüfung „Reference shots“ läuft auf Linux. Änderungen ausschließlich an diesen Testdaten oder am Replay bauen keine neue Spielversion.
