@@ -26,7 +26,8 @@ def main():
         command('xcrun', 'simctl', 'boot', udid)
     command('xcrun', 'simctl', 'bootstatus', udid, '-b')
     command('xcodebuild', '-project', 'build/xcode/Golf.xcodeproj', '-scheme', 'Golf',
-            '-configuration', 'Release', '-destination', f'id={udid}', '-sdk', 'iphonesimulator',
+            '-configuration', 'Release', '-destination', 'generic/platform=iOS Simulator', '-sdk', 'iphonesimulator',
+            'ARCHS=x86_64', 'ONLY_ACTIVE_ARCH=NO', 'EXCLUDED_ARCHS=',
             '-derivedDataPath', 'build/products', 'SUPPORTED_PLATFORMS=iphonesimulator',
             'CODE_SIGNING_ALLOWED=NO', 'build')
     app, = Path('build/products/Build/Products/Release-iphonesimulator').glob('*.app')
