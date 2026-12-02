@@ -28,3 +28,19 @@ Der erste technische Auftrag INF-001 / BUILD-001 ist abgenommen. Der Testkandida
 | Paket für Xogot | Das 6.621 Byte große Projekt-ZIP wurde aus dem GitHub-Artefakt entnommen, erneut frisch entpackt und in Godot 4.7.2 gestartet. Hauptszene meldet `GOLF_PROBE_READY 0.1.0 · 6`. SHA-256 des inneren Projekt-ZIP: `7c1ed26810d2435ec323395096158be4c974e9822819a701a226ad2f49c08a52`. |
 
 Der Update-Test war zuvor auf [Build 5 im Pull Request](https://github.com/BedleBanane10/golfgame/actions/runs/46866559327) ebenfalls erfolgreich. Beide Läufe nutzten einen eigenen Simulator und jeweils einen frisch installierten Testvorgänger. Der erste Touch-Test auf einem physischen iPhone und die Leistungsmessungen auf iPhone/iPad stehen aus. Damit ist der letzte Schritt der kostenlosen Phase 1 der persönliche Bedienversuch. Die eigenständig signierte IPA und TestFlight gehören nach Kostenfreigabe zur späteren Distributionsabnahme.
+
+## Abschluss der kostenlosen Prüfphase
+
+Am 3. Dezember 2026 wurde der angeforderte Bedienversuch mit Build 6 in Xogot auf dem physischen iPhone 16 als funktionierend bestätigt. Damit ist Phase 1 abgeschlossen. Messwerte für Frametimes und Eingabeverzögerung sowie der spätere Test einer signierten, eigenständigen App stehen aus.
+
+## Referenzschläge für Phase 2
+
+Dieselbe Hauptszene lief headless bei 30, 60 und 120 simulierten Bildern pro Sekunde mit 120 Physikschritten pro Sekunde. Die Eingaben liefen über die Schlag- und Bremsschaltfläche. In allen neun Kombinationen stimmten der Zwischenpunkt bei Schritt 96 sowie die jeweilige Endlage bis auf höchstens 0,02 Bahnmeter mit der Referenz überein. Ereignisse und Endschritt stimmten exakt.
+
+| Versuch | Eingabe | Ergebnis bei allen drei Takten |
+|---|---|---|
+| Direkt | −12°, 68 % Kraft | Eingelocht nach 224 Schritten |
+| Bande | −45°, 75 % Kraft | Ein Kontakt mit der oberen Bande bei Schritt 70, Stillstand bei (108,25 / 39,11) nach 270 Schritten |
+| Bremse | −12°, 68 % Kraft, Bremsen nach 48 Schritten (0,40 s) | Stillstand bei (59,27 / 33,23) nach 108 Schritten, Bremsladung verbraucht |
+
+Auf dem Prüfstand wurde die Anzahl der Prozessframes pro Versuch ebenfalls kontrolliert. Die Szenenläufe messen die Reproduzierbarkeit der Regeln. Das p95-Zeitbudget der Physik auf dem Gerät ist weiterhin offen.

@@ -1,0 +1,27 @@
+name: Reference shots
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: [qa/shots/**, app/**, project.godot, ci/godot.py, .github/workflows/shot-replays.yml]
+  push:
+    branches: [main]
+    paths: [qa/shots/**, app/**, project.godot, ci/godot.py, .github/workflows/shot-replays.yml]
+permissions:
+  contents: read
+jobs:
+  replay:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with: {persist-credentials: false}
+      - run: python3 ci/godot.py install
+      - run: |
+          "$GODOT" --headless --import
+          for fps in 30 60 120; do
+            log="$RUNNER_TEMP/shot-$fps.log"
+            timeout 30 "$GODOT" --headless --fixed-fps "$fps" --script qa/shots/replay.gd -- "$fps" | tee "$log"
+            grep -Fxq 'SHOT_REPLAY_DONE failures=0' "$log"
+          done
+        shell: bash

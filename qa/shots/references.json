@@ -1,0 +1,35 @@
+[
+  {
+    "name": "direct",
+    "angle": -12,
+    "power": 68,
+    "brake_after_ticks": 0,
+    "point_at_tick_96": [82.6673, 28.2545],
+    "bounces": [],
+    "end_tick": 224,
+    "end_position": [128, 18],
+    "end_state": "HOLED"
+  },
+  {
+    "name": "bank",
+    "angle": -45,
+    "power": 75,
+    "brake_after_ticks": 0,
+    "point_at_tick_96": [70.5107, 10.8044],
+    "bounces": ["y@70"],
+    "end_tick": 270,
+    "end_position": [108.2503, 39.1092],
+    "end_state": "AIM"
+  },
+  {
+    "name": "braked",
+    "angle": -12,
+    "power": 68,
+    "brake_after_ticks": 48,
+    "point_at_tick_96": [59.0637, 33.2716],
+    "bounces": [],
+    "end_tick": 108,
+    "end_position": [59.2659, 33.2287],
+    "end_state": "AIM"
+  }
+]
