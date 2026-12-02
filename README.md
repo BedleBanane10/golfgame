@@ -1,1 +1,18 @@
-# golfgame
+# Harbor Links · Golf-Roguelite
+
+Hafengrün ist die erste spielbare Messbahn. Richtung und Kraft einstellen, abschlagen und den rollenden Ball einmal je Bahn bremsen. Vier Schläge, Banden und ein erreichbares Loch genügen, um Eingabe, Stoppen und Neustart zu beurteilen. Der langfristige Entwurf verbindet erreichbare Golfwege mit Routenwahl und Build-Synergien.
+
+## Schnellstart
+
+Godot **4.7.2 Standard**. Projekt am Root öffnen oder dort godot starten. Auf iPhone/iPad das kleine Projektpaket in Dateien entpacken, den Projektordner in den lokalen Xogot-Ordner kopieren, im Projektmanager öffnen und ▶ drücken. Kleine Projekte können in Xogot Lite laufen. Drittanbieter-Host und eigenständig signierte App haben eigene Abnahmen. Die Paketgröße und Engine-Version sind im Testprotokoll festzuhalten.
+
+| Frage | Dokument |
+|---|---|
+| Was läuft schon? | [Changelog](CHANGELOG.md) und [Abnahme](docs/TESTING.md) |
+| Was bauen wir? | [Spielentwurf](docs/GDD.md), [Designprinzipien](docs/DESIGN_PILLARS.md), [Vergleich](docs/DESIGN_RESEARCH.md) |
+| Was kommt als Nächstes? | [Meilensteine](docs/ROADMAP.md) und [Codex-Aufträge](docs/CODEX_TASKS.md) |
+| Wie ergänze ich etwas? | [Architektur](docs/ARCHITECTURE.md), [Content](docs/CONTENT_GUIDE.md), [Balancing](docs/BALANCING.md) |
+| Wie wird gebaut? | [Build und Release](docs/BUILD_AND_RELEASE.md), [Kosten](docs/RELEASE_COSTS.md) |
+| Warum diese Basis? | [Technologiewahl](docs/TECHNOLOGY.md), [Entscheidungen](docs/DECISIONS.md), [GitHub-Altstand](docs/LEGACY_GITHUB.md), [Tidebreak](docs/LEGACY_TIDEBREAK.md) |
+
+Lokale Prüfung mit godot --headless --script tests/smoke.gd nach Headless-Import und python3 -m unittest discover -s tools/tests. Technische Beiträge richten sich nach [AGENTS.md](AGENTS.md).

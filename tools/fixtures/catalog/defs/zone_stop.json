@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "id": "challenge.zone_stop",
+  "name": "challenge.zone_stop.name",
+  "tags": ["precision"],
+  "rarity": "common",
+  "requires": [],
+  "rules": [
+    {"on": "ball_stopped", "all": ["in_target_zone"], "none": [], "limit_per_hole": 1,
+     "effects": [{"op": "add_coins", "value": 2}]}
+  ]
+}

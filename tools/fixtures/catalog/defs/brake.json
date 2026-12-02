@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "id": "ability.brake",
+  "name": "ability.brake.name",
+  "tags": ["control"],
+  "rarity": "common",
+  "requires": [],
+  "rules": [
+    {"on": "activate", "all": ["rolling"], "none": [], "limit_per_hole": 1,
+     "effects": [{"op": "scale_speed", "value": 0.28}]}
+  ]
+}

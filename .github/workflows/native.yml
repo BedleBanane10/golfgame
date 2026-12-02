@@ -1,0 +1,60 @@
+name: Native checks
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [app/**, assets/**, content/**, locales/**, project.godot, tests/**, tools/**, ci/**, .github/workflows/native.yml]
+  pull_request:
+    paths: [app/**, assets/**, content/**, locales/**, project.godot, tests/**, tools/**, ci/**, .github/workflows/native.yml]
+permissions:
+  contents: read
+concurrency:
+  group: native-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  rules:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with: {persist-credentials: false}
+      - run: python3 ci/godot.py install
+      - run: |
+          python3 -m unittest discover -s tools/tests -v
+          python3 tools/validate_content.py
+          "$GODOT" --headless --import
+          "$GODOT" --headless --script tests/smoke.gd
+          python3 tools/package_mobile.py dist/Hafengruen-Xogot.zip
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with: {name: mobile-project, path: dist/Hafengruen-Xogot.zip, retention-days: 3, if-no-files-found: error}
+  windows:
+    needs: rules
+    runs-on: windows-2025
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with: {persist-credentials: false}
+      - run: python ci/godot.py install
+      - run: python ci/godot.py export windows dist
+      - name: Launch exported executable
+        shell: pwsh
+        run: |
+          $log = Join-Path $env:RUNNER_TEMP 'golf.log'
+          $p = Start-Process -FilePath .\dist\Golf.exe -ArgumentList @('--headless','--quit-after','12','--log-file',"`"$log`"") -PassThru
+          if (-not $p.WaitForExit(30000)) { $p.Kill(); throw 'Startup timed out' }
+          if ($p.ExitCode -ne 0 -or -not (Select-String -Path $log -Pattern 'GOLF_PROBE_READY' -Quiet)) { throw 'Exported game failed startup' }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with: {name: windows-x64, path: dist/Golf.exe, retention-days: 3, if-no-files-found: error}
+  ios-simulator:
+    needs: rules
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with: {persist-credentials: false}
+      - run: python3 ci/godot.py install
+      - run: python3 ci/godot.py export ios build/xcode
+      - run: python3 ci/simulator.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with: {name: ios-simulator-proof, path: dist/, retention-days: 3, if-no-files-found: error}

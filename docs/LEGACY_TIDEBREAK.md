@@ -1,0 +1,7 @@
+# Zweiter Unity-Prototyp
+
+Die separat gefundene TidebreakGolf.zip umfasst 140584 Byte (SHA-256 250527e7ea2dd9ffd3426c8703b0122ad49bcb967382b9735599ed9efc2ebf43). Ein eingebettetes Git-Repository mit einem Commit 490ca8dd73fc2dbea59b01f0f49ecadfcf2a3911, 60 versionierte Dateien, kein Remote. git fsck erfolgreich. Projektversion 6000.6.11f1.
+
+Die tatsächliche FirstTee-Szene erzeugt Hafenbahn, Hindernis, Banden, Zielhilfe und HUD. HoleRound.cs simuliert mit 120 Hz, bis zu vier Schlägen, Bremse und geschwindigkeitsabhängiger Lochannahme. FirstTee.cs verarbeitet Ziehen, Loslassen, Abbruch bei Fokusverlust und Tastatur. Das separate Regelmodell und die explizite Pointer-Abbruchbehandlung sind wiederverwendbare Erkenntnisse. Das Zusammenbauen der ganzen Bahn/HUD/Materialien und Eingabe in einer Klasse erschwert weitere Bahnen. Regeln und Geometrie sind im Code festgelegt.
+
+Wichtiger Regelkonflikt: Die Bremse lädt pro Schlag auf, und Loslassen löst den Schlag aus. Bestätigter Entwurf für den Neustart ist eine Ladung je Bahn und gesonderte Bestätigung. Kein belegter Run, keine CI, kein installierbares Artefakt. Als iOS-Bundle-ID steht die Unity-Template-ID im Projekt. Das alte README berichtet Kompilierung, Modelltests und 1000 Simulationen sowie gesperrte Unity-Lizenzverbindung. Das sind historische Autorenangaben. Renderausgabe, Lizenzaktivierung und iPhone-Installation wurden hier nicht reproduziert.

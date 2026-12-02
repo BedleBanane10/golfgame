@@ -1,0 +1,165 @@
+extends MarginContainer
+
+const Hole := preload("res://app/hole.gd")
+const Fairway := preload("res://app/fairway.gd")
+const Marker := preload("res://app/marker.gd")
+const CREAM := Color("#fff2d6")
+const PALE := Color("#b9d3c6")
+
+var hole := Hole.new()
+var board := Fairway.new()
+var status := Label.new()
+var angle := HSlider.new()
+var power := HSlider.new()
+var angle_label := Label.new()
+var power_label := Label.new()
+var stroke_button := Button.new()
+var restart_button := Button.new()
+var marker_button := Button.new()
+var build := ""
+
+func _ready() -> void:
+	build = "%s · %s" % [ProjectSettings.get_setting("application/config/version"),
+		ProjectSettings.get_setting("application/config/build_number", "local")]
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 4)
+	add_child(column)
+	var header := HBoxContainer.new()
+	column.add_child(header)
+	var title := Label.new()
+	title.text = "Hafengrün"
+	title.add_theme_font_size_override("font_size", 25)
+	title.add_theme_color_override("font_color", CREAM)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(title)
+	var version_label := Label.new()
+	version_label.text = build
+	version_label.add_theme_color_override("font_color", PALE)
+	header.add_child(version_label)
+	board.hole = hole
+	board.custom_minimum_size = Vector2(0, 80)
+	board.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	column.add_child(board)
+	status.add_theme_color_override("font_color", CREAM)
+	column.add_child(status)
+	var settings := HBoxContainer.new()
+	settings.add_theme_constant_override("separation", 16)
+	column.add_child(settings)
+	add_slider(settings, angle, angle_label, -180, 180, -12)
+	add_slider(settings, power, power_label, 5, 100, 68)
+	angle.value_changed.connect(func(_v): update_aim())
+	power.value_changed.connect(func(_v): update_aim())
+	var actions := HBoxContainer.new()
+	column.add_child(actions)
+	for button: Button in [stroke_button, restart_button, marker_button]:
+		button.custom_minimum_size.y = 46
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		actions.add_child(button)
+	stroke_button.pressed.connect(activate)
+	restart_button.text = "Neu starten"
+	restart_button.pressed.connect(restart)
+	marker_button.pressed.connect(save_marker)
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = Color("#f4cf86")
+	fill.set_corner_radius_all(5)
+	stroke_button.add_theme_stylebox_override("normal", fill)
+	stroke_button.add_theme_color_override("font_color", Color("#243a36"))
+	# Keep sliders and action buttons in one keyboard/controller focus ring.
+	var controls: Array[Control] = [angle, power, stroke_button, restart_button, marker_button]
+	for i in controls.size():
+		controls[i].focus_next = controls[i].get_path_to(controls[(i + 1) % controls.size()])
+		controls[i].focus_previous = controls[i].get_path_to(controls[posmod(i - 1, controls.size())])
+	stroke_button.grab_focus()
+	refresh_marker()
+	refresh_round()
+	update_aim()
+	get_viewport().size_changed.connect(update_insets)
+	update_insets()
+	print("GOLF_PROBE_READY ", build)
+
+func add_slider(parent: Control, slider: HSlider, label: Label, low: int, high: int, initial: int) -> void:
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 0)
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	parent.add_child(box)
+	box.add_child(label)
+	slider.min_value = low
+	slider.max_value = high
+	slider.step = 1
+	slider.value = initial
+	slider.custom_minimum_size.y = 35
+	box.add_child(slider)
+
+func update_insets() -> void:
+	var insets := Rect2i()
+	if OS.get_name() in ["iOS", "Android"]:
+		var physical := DisplayServer.screen_get_size()
+		var safe := DisplayServer.get_display_safe_area()
+		if physical.x > 0 and physical.y > 0 and safe.size.x > 0 and safe.size.y > 0:
+			var ratio := get_viewport_rect().size / Vector2(physical)
+			insets.position = Vector2i((Vector2(safe.position) * ratio).ceil())
+			insets.size = Vector2i((Vector2(physical - safe.end) * ratio).ceil())
+	add_theme_constant_override("margin_left", maxi(12, insets.position.x))
+	add_theme_constant_override("margin_top", maxi(5, insets.position.y))
+	add_theme_constant_override("margin_right", maxi(12, insets.size.x))
+	add_theme_constant_override("margin_bottom", maxi(5, insets.size.y))
+
+func update_aim() -> void:
+	board.direction = Vector2.from_angle(deg_to_rad(angle.value))
+	angle_label.text = "Richtung  %d°" % roundi(angle.value)
+	power_label.text = "Kraft  %d %%" % roundi(power.value)
+	board.queue_redraw()
+
+func activate() -> void:
+	if hole.state == Hole.State.AIM:
+		hole.shoot(board.direction, power.value / 100.0)
+	elif hole.state == Hole.State.ROLL:
+		hole.brake()
+	else:
+		restart()
+	refresh_round()
+
+func restart() -> void:
+	hole = Hole.new()
+	board.hole = hole
+	angle.value = -12
+	power.value = 68
+	update_aim()
+	refresh_round()
+
+func refresh_round() -> void:
+	angle.editable = hole.state == Hole.State.AIM
+	power.editable = angle.editable
+	stroke_button.disabled = false
+	match hole.state:
+		Hole.State.AIM:
+			status.text = "%d Schläge übrig  ·  %s" % [hole.strokes_left, "Bremse bereit" if hole.brake_ready else "Bremse verbraucht"]
+			stroke_button.text = "Abschlagen"
+		Hole.State.ROLL:
+			status.text = "Ball rollt  ·  %s" % ("Bremse bereit" if hole.brake_ready else "Bremse verbraucht")
+			stroke_button.text = "Bremsen"
+			stroke_button.disabled = not hole.brake_ready
+		Hole.State.HOLED:
+			status.text = "Eingelocht  ·  Schläge: %d" % (Hole.STROKES - hole.strokes_left)
+			stroke_button.text = "Noch einmal"
+		Hole.State.EMPTY:
+			status.text = "Keine Schläge übrig"
+			stroke_button.text = "Noch einmal"
+	set_physics_process(hole.state == Hole.State.ROLL)
+	board.queue_redraw()
+
+func _physics_process(delta: float) -> void:
+	hole.step(delta)
+	board.queue_redraw()
+	if hole.state != Hole.State.ROLL:
+		refresh_round()
+
+func refresh_marker() -> void:
+	var original := Marker.read()
+	marker_button.text = "Testmarke setzen" if original.is_empty() else "Marke: " + original
+
+func save_marker() -> void:
+	if Marker.keep(build) == OK:
+		refresh_marker()
+	else:
+		marker_button.text = "Speichern fehlgeschlagen"

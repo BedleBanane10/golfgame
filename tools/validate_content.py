@@ -1,0 +1,115 @@
+"""Validate a directory of v1 gameplay definitions before packaging."""
+import argparse
+import json
+import math
+import re
+from pathlib import Path
+
+EXAMPLE = Path(__file__).parent / 'fixtures/catalog'
+EVENTS = {'tee_off', 'rolling_tick', 'collision', 'ball_stopped', 'zone_entered',
+          'holed', 'challenge_completed', 'hole_completed', 'activate'}
+CONDITIONS = {'rolling', 'in_target_zone', 'banked_this_shot', 'first_shot'}
+KINDS = {'item', 'character', 'ability', 'enemy', 'boss', 'challenge', 'upgrade', 'event'}
+RARITIES = {'common', 'uncommon', 'rare'}
+KEY = re.compile(r'[a-z][a-z0-9_]*')
+ID = re.compile(r'[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*')
+
+
+def check(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        check(key not in result, f'duplicate JSON field {key}')
+        result[key] = value
+    return result
+
+
+def load(path):
+    return json.loads(path.read_text(encoding='utf-8'), object_pairs_hook=unique_object)
+
+
+def fields(obj, names):
+    check(isinstance(obj, dict) and set(obj) == set(names.split()), f'expected fields {names}')
+
+
+def keys(value, pattern=KEY):
+    check(isinstance(value, list) and all(isinstance(k, str) and pattern.fullmatch(k) for k in value),
+          'expected a list of identifiers')
+    check(len(set(value)) == len(value), 'repeated identifier')
+    return set(value)
+
+
+def validate_rule(rule):
+    fields(rule, 'on all none limit_per_hole effects')
+    check(rule['on'] in EVENTS, 'unknown trigger')
+    positive, negative = keys(rule['all']), keys(rule['none'])
+    check((positive | negative) <= CONDITIONS and not (positive & negative), 'incompatible conditions')
+    limit = rule['limit_per_hole']
+    check(type(limit) is int and 1 <= limit <= 16, 'invalid per-hole limit')
+    effects = rule['effects']
+    check(isinstance(effects, list) and 1 <= len(effects) <= 4, 'expected 1–4 effects')
+    for effect in effects:
+        fields(effect, 'op value')
+        op, value = effect['op'], effect['value']
+        if op in ('add_coins', 'restore_strokes'):
+            check(type(value) is int and 1 <= value <= (10 if op == 'add_coins' else 3), 'invalid reward')
+            check(rule['on'] != 'rolling_tick', 'reward on every physics tick')
+        elif op == 'scale_speed':
+            check(type(value) in (float, int) and math.isfinite(value) and 0 < value < 1, 'invalid speed ratio')
+            check('rolling' in positive or rule['on'] == 'rolling_tick', 'speed effect requires rolling ball')
+        else:
+            raise ValueError(f'unknown effect {op}')
+
+
+def validate(root=EXAMPLE):
+    definitions = {}
+    for path in sorted((root / 'defs').glob('*.json')):
+        try:
+            entry = load(path)
+            fields(entry, 'schema id name tags rarity requires rules')
+            check(type(entry['schema']) is int and entry['schema'] == 1, 'unsupported schema')
+            ident = entry['id']
+            check(isinstance(ident, str) and ID.fullmatch(ident) and ident.split('.')[0] in KINDS, 'invalid id')
+            check(ident not in definitions and entry['name'] == ident + '.name', 'duplicate id or invalid name key')
+            keys(entry['tags'])
+            check(entry['rarity'] in RARITIES, 'unknown rarity')
+            keys(entry['requires'], ID)
+            check(isinstance(entry['rules'], list) and len(entry['rules']) <= 8, 'expected at most 8 rules')
+            for rule in entry['rules']:
+                validate_rule(rule)
+            definitions[ident] = entry
+        except (TypeError, ValueError) as error:
+            raise ValueError(f'{path.name}: {error}') from error
+    check(definitions, 'empty catalog')
+    visited = set()
+
+    def visit(ident, path):
+        check(ident in definitions, f'missing dependency {ident}')
+        check(ident not in path, f'dependency cycle at {ident}')
+        if ident not in visited:
+            for dep in definitions[ident]['requires']:
+                visit(dep, path | {ident})
+            visited.add(ident)
+
+    for ident in definitions:
+        visit(ident, set())
+    for language in ('de', 'en'):
+        locale = load(root / 'locale' / (language + '.json'))
+        check(isinstance(locale, dict), 'invalid string table')
+        for entry in definitions.values():
+            value = locale.get(entry['name'])
+            check(isinstance(value, str) and value.strip(), f'{language}: missing {entry["name"]}')
+    return definitions
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('root', nargs='?', type=Path, default=EXAMPLE)
+    try:
+        print(f'Validated {len(validate(parser.parse_args().root))} content definitions')
+    except (OSError, ValueError) as error:
+        parser.exit(1, str(error) + '\n')

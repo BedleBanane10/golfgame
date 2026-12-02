@@ -1,0 +1,28 @@
+# Prüfen und abnehmen
+
+Für die funktionierende lokale Probe am Repository-Root:
+
+    godot --headless --import
+    godot --headless --script tests/smoke.gd
+    python3 -m unittest discover -s tools/tests
+    python3 tools/validate_content.py
+    python3 tools/package_mobile.py dist/Hafengruen.zip
+
+Frischer Pakettest: außerhalb des Repository entpacken und Godot im Ordner HarborLinks mit --headless --import sowie --headless --quit-after 3 starten. Erwartete Ausgabe GOLF_PROBE_READY plus Version. Status vom 2. Dezember: 15/15 Szenen-/Regelprüfungen und 10/10 Python-Tests bestanden, Startmeldung aus frisch entpacktem Testpaket bestätigt. Es wurde kein iPhone berührt.
+
+## Gerätesitzung von drei Minuten
+
+Im Querformat Richtung und Kraft justieren. Erst bei Abschlagen soll der Ball starten. Während der Ball rollt einmal bremsen. Beim nächsten Schlag muss die Ladung verbraucht bleiben. Neu starten, Testmarke setzen, schließen und wieder öffnen. Beim nächsten Build denselben Speicherort nutzen. Im Testjournal Build, Gerät, Eingabe, Treffgenauigkeit des Reglers und gemeinsam mit dem Ball sichtbare Ziellinie melden. Ein Klick aus dem Testskript prüft die Verdrahtung, keine echte Fingerbewegung.
+
+## Messplan und Stoppschwellen (Zielwerte, keine Gerätemessung)
+
+| Gerät/Profil | Budget bei 60 Hz | Zusätzliche Messungen |
+|---|---|---|
+| iPhone 16, 15 Minuten ohne Laden | 95. Perzentil Framezeit ≤16,7 ms, 99. ≤25 ms | App-Start bis spielbar ≤3 s, Spitzen-RSS ≤300 MiB, 0 schwere thermische Zustände, Helligkeit und Batteriedelta protokollieren |
+| iPad Pro M1 | gleicher 60-Hz-Test | zweite Sitzung bei 120 Hz erst nach stabilem 60-Hz-Test, Ziel 8,3 ms; Stift/Controller getrennt |
+| Windows integriert, 720p | gleiche 60-Hz-Schwellen | Referenzgerät und Treiber festhalten; CPU- und GPU-Zeiten sowie RAM ≤400 MiB erfassen |
+| Windows dedizierte GPU, 1080p | gleiche Schwellen, optional 120 Hz | VSync/FPS-Limit dokumentieren; reproduzierbare Kollisionen mit denselben Eingabefolgen |
+
+Stressszene schrittweise 1, 32 und 128 aktive Objekte. Nach 60 Sekunden Aufwärmen 3 Durchläufe je Seed. Ladezeiten kalt/warm trennen, Physikdauer p95 Ziel 2 ms, Sprite-/Drawcallzahl und Allokationen je Rolltick erfassen. Archivgröße und installierte Größe separat je Release messen. Keine FPS-Aussage aus Headless- oder Simulatorläufen ableiten. Physik braucht tolerant verglichene Endpunkte und Ereignisse, keine ungeprüfte plattformübergreifende Bitidentität.
+
+Vor dem Mini-Run Tests für Bossziel auf letztem Schlag, Prämie genau einmal trotz Laden und alte Saves ergänzen. Fürs Balancing 100+ feste Seeds mit identischer Policy paaren, dann reale Spieler zu Fehlversuchen und Alternativen befragen. Ein Bot kann Sackgassen und Wiederholungsfehler erkennen; Spielgefühl entscheidet der Spieltest.

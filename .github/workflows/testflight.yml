@@ -1,0 +1,75 @@
+name: Internal TestFlight
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: internal-testflight
+  cancel-in-progress: false
+jobs:
+  distribute:
+    if: github.ref == 'refs/heads/main' && vars.ENABLE_INTERNAL_TESTFLIGHT == 'true' && github.event.repository.private == false
+    environment: internal-testflight
+    runs-on: macos-15
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with: {persist-credentials: false}
+      - name: Require completed native checks for this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          passed=$(gh run list --workflow native.yml --branch main --commit "$GITHUB_SHA" --status success --json databaseId --jq 'length')
+          test "$passed" -gt 0
+          test -s CHANGELOG.md
+          test -s docs/releases/"$(python3 ci/godot.py version)".md
+      - run: python3 ci/godot.py install
+      - name: Export and sign archived app
+        env:
+          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+          APPLE_BUNDLE_ID: ${{ vars.APPLE_BUNDLE_ID }}
+          SIGN_P12: ${{ secrets.SIGN_P12 }}
+          SIGN_PASSWORD: ${{ secrets.SIGN_PASSWORD }}
+          STORE_PROFILE: ${{ secrets.STORE_PROFILE }}
+        run: bash ci/testflight.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with: {name: "signed-ipa-${{ github.run_number }}", path: dist/ios/, retention-days: 7, if-no-files-found: error}
+      - name: Submit archived IPA to App Store Connect for internal testing
+        env:
+          ASC_KEY: ${{ secrets.ASC_KEY }}
+          ASC_KEY_ID: ${{ vars.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ vars.ASC_ISSUER_ID }}
+        run: |
+          set -euo pipefail
+          umask 077
+          keys=$(mktemp -d)
+          trap 'rm -rf "$keys"' EXIT
+          printf '%s' "$ASC_KEY" | base64 -D > "$keys/AuthKey_${ASC_KEY_ID}.p8"
+          export API_PRIVATE_KEYS_DIR="$keys"
+          xcrun altool --upload-app -f dist/ios/Golf.ipa -t ios --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+  preserve:
+    needs: distribute
+    environment: internal-testflight
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Attach the submitted IPA to a durable draft release
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh run download "$GITHUB_RUN_ID" -n "signed-ipa-$GITHUB_RUN_NUMBER" -D saved
+          cd saved
+          sha256sum --check SHA256SUMS
+          test "$(cat commit.txt)" = "$GITHUB_SHA"
+          tag="internal-ios-$GITHUB_RUN_NUMBER"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            test "$(gh release view "$tag" --json isDraft --jq .isDraft)" = true
+            gh release upload "$tag" ./* --clobber
+          else
+            gh release create "$tag" --draft --target "$GITHUB_SHA" --title "Internal iOS $GITHUB_RUN_NUMBER" --notes-file CHANGELOG.md ./*
+          fi
