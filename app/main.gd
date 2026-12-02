@@ -6,6 +6,12 @@ const Marker := preload("res://app/marker.gd")
 const CREAM := Color("#fff2d6")
 const PALE := Color("#b9d3c6")
 
+const START_ITEMS: Array[Hole.Equipment] = [Hole.GLOVE, Hole.REBOUND]
+
+var equipment_buttons: Array[Button] = []
+var bank_line := Button.new()
+var tee_angle := -12.0
+var tee_power := 68.0
 var hole := Hole.new()
 var board := Fairway.new()
 var status := Label.new()
@@ -40,6 +46,30 @@ func _ready() -> void:
 	board.custom_minimum_size = Vector2(0, 80)
 	board.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(board)
+	var choices := HBoxContainer.new()
+	column.add_child(choices)
+	var selected := StyleBoxFlat.new()
+	selected.bg_color = Color("#315c50")
+	selected.border_color = Color("#f4cf86")
+	selected.set_border_width_all(2)
+	selected.set_corner_radius_all(5)
+	var group := ButtonGroup.new()
+	for item in START_ITEMS:
+		var button := Button.new()
+		button.text = item.display_name
+		button.toggle_mode = true
+		button.button_group = group
+		button.add_theme_stylebox_override("pressed", selected)
+		button.custom_minimum_size.y = 44
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		choices.add_child(button)
+		equipment_buttons.append(button)
+		button.pressed.connect(select_equipment.bind(item))
+	bank_line.text = "Bandenlinie"
+	bank_line.tooltip_text = "Richtung −22° und Kraft 81 % einstellen"
+	bank_line.custom_minimum_size.y = 44
+	choices.add_child(bank_line)
+	bank_line.pressed.connect(set_bank_line)
 	status.add_theme_color_override("font_color", CREAM)
 	column.add_child(status)
 	var settings := HBoxContainer.new()
@@ -65,7 +95,7 @@ func _ready() -> void:
 	stroke_button.add_theme_stylebox_override("normal", fill)
 	stroke_button.add_theme_color_override("font_color", Color("#243a36"))
 	# Keep sliders and action buttons in one keyboard/controller focus ring.
-	var controls: Array[Control] = [angle, power, stroke_button, restart_button, marker_button]
+	var controls: Array[Control] = [equipment_buttons[0], equipment_buttons[1], bank_line, angle, power, stroke_button, restart_button, marker_button]
 	for i in controls.size():
 		controls[i].focus_next = controls[i].get_path_to(controls[(i + 1) % controls.size()])
 		controls[i].focus_previous = controls[i].get_path_to(controls[posmod(i - 1, controls.size())])
@@ -110,8 +140,20 @@ func update_aim() -> void:
 	power_label.text = "Kraft  %d %%" % roundi(power.value)
 	board.queue_redraw()
 
+func set_bank_line() -> void:
+	if hole.strokes_left == Hole.STROKES:
+		angle.value = -22
+		power.value = 81
+
+func select_equipment(item: Hole.Equipment) -> void:
+	hole.choose(item)
+	refresh_round()
+
 func activate() -> void:
 	if hole.state == Hole.State.AIM:
+		if hole.strokes_left == Hole.STROKES:
+			tee_angle = angle.value
+			tee_power = power.value
 		hole.shoot(board.direction, power.value / 100.0)
 	elif hole.state == Hole.State.ROLL:
 		hole.brake()
@@ -120,24 +162,34 @@ func activate() -> void:
 	refresh_round()
 
 func restart() -> void:
+	var item := hole.equipment
 	hole = Hole.new()
+	hole.choose(item)
 	board.hole = hole
-	angle.value = -12
-	power.value = 68
+	angle.value = tee_angle
+	power.value = tee_power
 	update_aim()
 	refresh_round()
 
 func refresh_round() -> void:
 	angle.editable = hole.state == Hole.State.AIM
 	power.editable = angle.editable
+	for i in START_ITEMS.size():
+		var button := equipment_buttons[i]
+		button.set_pressed_no_signal(hole.equipment == START_ITEMS[i])
+		button.disabled = hole.strokes_left < Hole.STROKES
+	bank_line.disabled = hole.strokes_left < Hole.STROKES
+	var gear_status := "Mehr Rückprall an der Bande"
+	if hole.equipment.brake_retention < 1.0:
+		gear_status = "Bremse bereit" if hole.brake_ready else "Bremse verbraucht"
 	stroke_button.disabled = false
 	match hole.state:
 		Hole.State.AIM:
-			status.text = "%d Schläge übrig  ·  %s" % [hole.strokes_left, "Bremse bereit" if hole.brake_ready else "Bremse verbraucht"]
+			status.text = "%d Schläge übrig  ·  %s" % [hole.strokes_left, gear_status]
 			stroke_button.text = "Abschlagen"
 		Hole.State.ROLL:
-			status.text = "Ball rollt  ·  %s" % ("Bremse bereit" if hole.brake_ready else "Bremse verbraucht")
-			stroke_button.text = "Bremsen"
+			status.text = "Ball rollt  ·  %s" % gear_status
+			stroke_button.text = "Bremsen" if hole.equipment.brake_retention < 1.0 else "Rollt …"
 			stroke_button.disabled = not hole.brake_ready
 		Hole.State.HOLED:
 			status.text = "Eingelocht  ·  Schläge: %d" % (Hole.STROKES - hole.strokes_left)

@@ -31,5 +31,29 @@
     "end_tick": 108,
     "end_position": [59.2659, 33.2287],
     "end_state": "AIM"
+  },
+  {
+    "name": "double_bank_rebound",
+    "equipment": "rebound_ball",
+    "angle": -22,
+    "power": 81,
+    "brake_after_ticks": 0,
+    "point_at_tick_96": [93.5692, 11.4681],
+    "bounces": ["y@138", "x@204"],
+    "end_tick": 275,
+    "end_position": [128, 18],
+    "end_state": "HOLED"
+  },
+  {
+    "name": "double_bank_glove",
+    "equipment": "brake_glove",
+    "angle": -22,
+    "power": 81,
+    "brake_after_ticks": 0,
+    "point_at_tick_96": [93.5692, 11.4681],
+    "bounces": ["y@138", "x@204"],
+    "end_tick": 290,
+    "end_position": [135.7919, 14.4996],
+    "end_state": "AIM"
   }
 ]

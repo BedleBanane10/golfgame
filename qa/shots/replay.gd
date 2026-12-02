@@ -22,6 +22,11 @@ func near_position(actual: Vector2, expected: Array) -> bool:
 func replay(game: Main, shot: Dictionary, fps: int) -> bool:
 	await physics_frame
 	game.restart_button.pressed.emit()
+	var gear_id: String = shot.get("equipment", "brake_glove")
+	for i in Main.START_ITEMS.size():
+		if Main.START_ITEMS[i].id == StringName(gear_id):
+			game.equipment_buttons[i].pressed.emit()
+	expect(game.hole.equipment.id == StringName(gear_id), shot.name, "unexpected equipment")
 	game.angle.value = shot.angle
 	game.power.value = shot.power
 	game.stroke_button.pressed.emit()
@@ -50,7 +55,7 @@ func replay(game: Main, shot: Dictionary, fps: int) -> bool:
 	expect(ticks == shot.end_tick, shot.name, "finished at tick %d" % ticks)
 	expect(near_position(game.hole.ball, shot.end_position), shot.name, "stopped at %s" % game.hole.ball)
 	expect(game.hole.state == Hole.State[shot.end_state], shot.name, "wrong final state")
-	expect(game.hole.brake_ready == (shot.brake_after_ticks == 0), shot.name, "wrong remaining brake charge")
+	expect(game.hole.brake_ready == (gear_id == "brake_glove" and shot.brake_after_ticks == 0), shot.name, "wrong remaining brake charge")
 	expect(game.hole.strokes_left == Hole.STROKES - 1, shot.name, "wrong remaining stroke budget")
 	print("SHOT %s  %d fps  %d frames  %d ticks  %s  %s" % [shot.name, fps, frames, ticks, game.hole.ball, str(bounces)])
 
@@ -64,8 +69,8 @@ func run() -> void:
 		return
 	var fps := int(args[0])
 	var definitions = JSON.parse_string(FileAccess.get_file_as_string("res://qa/shots/references.json"))
-	if fps not in [30, 60, 120] or not (definitions is Array) or definitions.size() != 3 or Engine.physics_ticks_per_second != 120:
-		push_error("Expected three reference shots, a supported frame rate and 120 physics ticks per second")
+	if fps not in [30, 60, 120] or not (definitions is Array) or definitions.size() != 5 or Engine.physics_ticks_per_second != 120:
+		push_error("Expected five reference shots, a supported frame rate and 120 physics ticks per second")
 		quit(1)
 		return
 	var game: Main = MainScene.instantiate()
