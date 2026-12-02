@@ -2,10 +2,10 @@ name: Reference shots
 on:
   workflow_dispatch:
   pull_request:
-    paths: [qa/shots/**, app/**, project.godot, ci/godot.py, .github/workflows/shot-replays.yml]
+    paths: [qa/shots/**, content/equipment/**, app/**, project.godot, ci/godot.py, .github/workflows/shot-replays.yml]
   push:
     branches: [main]
-    paths: [qa/shots/**, app/**, project.godot, ci/godot.py, .github/workflows/shot-replays.yml]
+    paths: [qa/shots/**, content/equipment/**, app/**, project.godot, ci/godot.py, .github/workflows/shot-replays.yml]
 permissions:
   contents: read
 jobs:

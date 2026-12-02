@@ -1,6 +1,6 @@
 # Harbor Links · Golf-Roguelite
 
-Hafengrün ist die erste spielbare Messbahn. Richtung und Kraft einstellen, abschlagen und den rollenden Ball einmal je Bahn bremsen. Vier Schläge, Banden und ein erreichbares Loch genügen, um Eingabe, Stoppen und Neustart zu beurteilen. Der langfristige Entwurf verbindet erreichbare Golfwege mit Routenwahl und Build-Synergien.
+Hafengrün ist die erste spielbare Messbahn. Am Abschlag zwischen Bremshandschuh und Abprall-Ball wählen. Der Handschuh bremst einmal je Bahn. Der goldene Ball erhält an der Bande mehr Schwung. „Bandenlinie“ stellt für beide denselben Versuch ein. [Kurztest 0.2.0](docs/releases/0.2.0.md) Vier Schläge, Banden und ein erreichbares Loch genügen, um Eingabe, Stoppen und Neustart zu beurteilen. Der langfristige Entwurf verbindet erreichbare Golfwege mit Routenwahl und Build-Synergien.
 
 ## Schnellstart
 

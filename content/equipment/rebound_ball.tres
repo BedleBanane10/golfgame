@@ -1,0 +1,10 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://app/start_equipment.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"rebound_ball"
+display_name = "Abprall-Ball"
+wall_retention = 0.95
+ball_color = Color(1, 0.77, 0.34, 1)

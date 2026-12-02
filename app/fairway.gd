@@ -53,4 +53,4 @@ func _draw() -> void:
 			if Rect2(Vector2.ZERO, Hole.SIZE).has_point(dot):
 				draw_circle(project(dot), maxf(1.0, view_scale * 0.55), Color("#fff6cc"), true, -1, true)
 	draw_circle(center + Vector2(1.1, 1.3) * view_scale, (Hole.RADIUS + 0.1) * view_scale, Color("#4a7953"), true, -1, true)
-	draw_circle(center, Hole.RADIUS * view_scale, Color("#fff7dd"), true, -1, true)
+	draw_circle(center, Hole.RADIUS * view_scale, hole.equipment.ball_color, true, -1, true)

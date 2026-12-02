@@ -29,7 +29,7 @@ Vor dem Mini-Run Tests für Bossziel auf letztem Schlag, Prämie genau einmal tr
 
 ## Referenzschläge wiederholen
 
-Nach dem Headless-Import den Direkt-, Banden- und Bremsschlag durch die Hauptszene spielen lassen. Die erste FPS-Angabe stellt die Engine-Uhr ein. Die zweite ist der Sollwert, gegen den der Test die gezählten Prozessframes vergleicht.
+Nach dem Headless-Import die fünf Referenzen durch die Hauptszene spielen lassen: Direkt-, Banden- und Bremsschlag sowie derselbe Zweibandenschlag mit beiden Ausrüstungen. Die erste FPS-Angabe stellt die Engine-Uhr ein. Die zweite ist der Sollwert, gegen den der Test die gezählten Prozessframes vergleicht.
 
     for fps in 30 60 120; do
       godot --headless --fixed-fps "$fps" --script qa/shots/replay.gd -- "$fps" || exit 1

@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.2.0 · Ausrüstung am Abschlag
+
+* Vor dem ersten Schlag zwischen Bremshandschuh und Abprall-Ball wählen. Der Handschuh hat eine Bremsladung pro Bahn. Der goldene Ball behält mehr Tempo an den Banden.
+* „Bandenlinie“ stellt einen Vergleichsschlag ein. „Neu starten“ übernimmt Ausrüstung und die Richtung und Kraft des ersten Schlags. Am Tee kann die Ausrüstung erneut gewählt werden.
+* Fünf Referenzschläge laufen jeweils bei 30, 60 und 120 simulierten Bildern pro Sekunde. [Testanweisung](docs/releases/0.2.0.md)
+
 ## 0.1.0 · Testkandidat
 
 * Erste einzelne Messbahn Hafengrün mit Richtung, Kraft, Banden, einmaligem Bremseinsatz, Loch und Neustart.

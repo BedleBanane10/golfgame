@@ -2,7 +2,7 @@
 
 ## Heute
 
-Godot Standard und typisiertes GDScript. Die Messbahn nutzt eine ebene Simulation mit festem Takt von 120 Hz. Die Projektion in fairway.gd zeichnet Ball und Bahn schräg. Die Kamera verändert keine Kollisionsgeometrie. main.gd verbindet Regler und Aktionstaste mit dem Modell. hole.gd besitzt Position, Geschwindigkeit, Schläge und Bremse. marker.gd verwaltet die versionsübergreifende Testmarke. Weder Shop noch Boss sind Bestandteil dieser Probe.
+Godot Standard und typisiertes GDScript. Die Messbahn nutzt eine ebene Simulation mit festem Takt von 120 Hz. Die Projektion in fairway.gd zeichnet Ball und Bahn schräg. Die Kamera verändert keine Kollisionsgeometrie. main.gd verbindet Regler und Aktionstaste mit dem Modell. hole.gd besitzt Position, Geschwindigkeit, Schläge, die gewählte Startausrüstung und die Bremsladung. Die typisierten Godot-Ressourcen in content/equipment/ enthalten die Kennung, den Anzeigenamen, die Ballfarbe und die Faktoren für Bande und Bremse. Die Auswahl gilt ab dem ersten Schlag bis zum Neustart. marker.gd verwaltet die versionsübergreifende Testmarke. Weder Shop noch Boss sind Bestandteil dieser Probe.
 
 ## Nächste Modulgrenzen
 
