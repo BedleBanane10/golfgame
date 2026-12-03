@@ -44,3 +44,11 @@ Dieselbe Hauptszene lief headless bei 30, 60 und 120 simulierten Bildern pro Sek
 | Bremse | −12°, 68 % Kraft, Bremsen nach 48 Schritten (0,40 s) | Stillstand bei (59,27 / 33,23) nach 108 Schritten, Bremsladung verbraucht |
 
 Auf dem Prüfstand wurde die Anzahl der Prozessframes pro Versuch ebenfalls kontrolliert. Die Szenenläufe messen die Reproduzierbarkeit der Regeln. Das p95-Zeitbudget der Physik auf dem Gerät ist weiterhin offen.
+
+## Abnahme von Build 8
+
+Hafengrün 0.2.0 · 8 wurde aus Commit `a076faf0ca9ff1e0275f92444435f6947dcbae7b` gebaut. Alle drei Jobs des [Plattformlaufs](https://github.com/BedleBanane10/golfgame/actions/runs/46952311261) waren erfolgreich. Die Windows-EXE erreichte die Hauptszene. Der simulierte iPhone-16-Player zeigte nach dem Update die aktuelle Buildnummer, die Ausrüstungswahl und die gespeicherte Marke der Testfassung 0.0.0 · 1. [Simulatorprotokoll](releases/build-8/evidence.txt)
+
+22 Szenen- und Regelprüfungen sowie zehn Inhaltstests bestanden. Fünf Schläge bei je 30, 60 und 120 simulierten Bildern pro Sekunde ergaben 15 bestandene [Referenzversuche](https://github.com/BedleBanane10/golfgame/actions/runs/46952311193). Bei −22° und 81 % Kraft fällt der Abprall-Ball nach zwei Banden ins Loch. Mit dem Handschuh und ohne aktives Bremsen endet der Schlag rund 8,5 Bahnmeter vom Loch entfernt.
+
+Die zusätzliche Touch-Prüfung speist Drücken und Loslassen in den Viewport der Hauptszene im Hoch- und Querformat ein. Sie kontrolliert Auswahl, Voreinstellung und genau einen Abschlag. Die Bremse benötigt eine zweite Berührung. Der Spieltest der neuen Ausrüstung auf einem echten iPhone bleibt offen. [Testanleitung](releases/0.2.0.md)
