@@ -24,4 +24,7 @@ jobs:
             timeout 30 "$GODOT" --headless --fixed-fps "$fps" --script qa/shots/replay.gd -- "$fps" | tee "$log"
             grep -Fxq 'SHOT_REPLAY_DONE failures=0' "$log"
           done
+          log="$RUNNER_TEMP/touch.log"
+          timeout 30 "$GODOT" --headless --fixed-fps 60 --script qa/shots/touch.gd | tee "$log"
+          grep -Fxq 'TOUCH_SEQUENCES passed' "$log"
         shell: bash
