@@ -74,6 +74,7 @@ func run() -> void:
 		quit(1)
 		return
 	var game: Main = MainScene.instantiate()
+	game.checkpoint_path = ""
 	root.add_child(game)
 	for shot: Dictionary in definitions:
 		var completed: bool = await replay(game, shot, fps)

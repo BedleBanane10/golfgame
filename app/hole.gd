@@ -15,6 +15,29 @@ const STROKES := 4
 const SPEED := 148.0
 const DRAG := 45.0
 
+const Contracts := preload("res://app/contracts.gd")
+var contracts := Contracts.new()
+var contract_id := ""
+var paid := false
+var coins := 0
+var strokes_taken := 0
+
+func select_contract(id: String) -> bool:
+	if strokes_taken > 0 or (not id.is_empty() and not contracts.offers.has(id)):
+		return false
+	contract_id = id
+	return true
+
+func settle_contract() -> void:
+	if contract_id.is_empty() or paid or not contracts.zone.has_point(ball):
+		return
+	var offer: Dictionary = contracts.offers[contract_id]
+	paid = true
+	if offer.reward == "coins":
+		coins += int(offer.amount)
+	else:
+		strokes_left += int(offer.amount)
+
 var equipment: Equipment = GLOVE
 var ball := TEE
 var velocity := Vector2.ZERO
@@ -23,7 +46,7 @@ var brake_ready := GLOVE.brake_retention < 1.0
 var state := State.AIM
 
 func choose(item: Equipment) -> bool:
-	if state != State.AIM or strokes_left != STROKES or item == null:
+	if state != State.AIM or strokes_taken != 0 or item == null:
 		return false
 	equipment = item
 	brake_ready = item.brake_retention < 1.0
@@ -32,6 +55,7 @@ func choose(item: Equipment) -> bool:
 func shoot(direction: Vector2, power: float) -> bool:
 	if state != State.AIM or direction.is_zero_approx() or power <= 0.0:
 		return false
+	strokes_taken += 1
 	strokes_left -= 1
 	velocity = direction.normalized() * SPEED * clampf(power, 0.0, 1.0)
 	state = State.ROLL
@@ -64,4 +88,5 @@ func step(dt: float) -> void:
 		velocity = Vector2.ZERO
 		state = State.HOLED
 	elif next_speed == 0.0:
+		settle_contract()
 		state = State.AIM if strokes_left > 0 else State.EMPTY

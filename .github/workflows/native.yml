@@ -25,6 +25,7 @@ jobs:
           python3 tools/validate_content.py
           "$GODOT" --headless --import
           "$GODOT" --headless --script tests/smoke.gd
+          "$GODOT" --headless --script tests/contracts.gd
           python3 tools/package_mobile.py dist/Hafengruen-Xogot.zip
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with: {name: mobile-project, path: dist/Hafengruen-Xogot.zip, retention-days: 3, if-no-files-found: error}

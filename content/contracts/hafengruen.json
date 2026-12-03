@@ -1,0 +1,7 @@
+{
+  "zone": [52, 27, 14, 12],
+  "offers": [
+    {"id": "zone.coins", "reward": "coins", "amount": 2},
+    {"id": "zone.stroke", "reward": "strokes", "amount": 1}
+  ]
+}

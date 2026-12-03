@@ -53,6 +53,7 @@ func run() -> void:
 	check(Marker.keep("build-b", path) == OK and Marker.read(path) == "build-a", "Upgrade preserves original build")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	var game = MainScene.instantiate()
+	game.checkpoint_path = ""
 	root.add_child(game)
 	await process_frame
 	check(game.stroke_button.text == "Abschlagen" and game.board.hole == game.hole, "Default scene and HUD")
