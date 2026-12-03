@@ -52,3 +52,11 @@ Hafengrün 0.2.0 · 8 wurde aus Commit `a076faf0ca9ff1e0275f92444435f6947dcbae7b
 22 Szenen- und Regelprüfungen sowie zehn Inhaltstests bestanden. Fünf Schläge bei je 30, 60 und 120 simulierten Bildern pro Sekunde ergaben 15 bestandene [Referenzversuche](https://github.com/BedleBanane10/golfgame/actions/runs/46952311193). Bei −22° und 81 % Kraft fällt der Abprall-Ball nach zwei Banden ins Loch. Mit dem Handschuh und ohne aktives Bremsen endet der Schlag rund 8,5 Bahnmeter vom Loch entfernt.
 
 Die zusätzliche Touch-Prüfung speist Drücken und Loslassen in den Viewport der Hauptszene im Hoch- und Querformat ein. Sie kontrolliert Auswahl, Voreinstellung und genau einen Abschlag. Die Bremse benötigt eine zweite Berührung. Der Spieltest der neuen Ausrüstung auf einem echten iPhone bleibt offen. [Testanleitung](releases/0.2.0.md)
+
+## Abnahme von Build 10
+
+Hafengrün 0.3.0 · 10, Commit af17fe64f2154f842a5badc644902bf0bf515026. Im [Plattformlauf](https://github.com/BedleBanane10/golfgame/actions/runs/47020736256) bestanden 22 Auftragsprüfungen, 22 bestehende Spielprüfungen und zehn Inhaltstests. Die exportierte Windows-EXE startete. Im iPhone-16-Simulator waren nach dem Update Buildnummer, Auftragsmenü und die ursprüngliche Testmarke sichtbar. [Simulatorprotokoll](releases/build-10/evidence.txt) · [Referenzschläge und Touch](https://github.com/BedleBanane10/golfgame/actions/runs/47020736099)
+
+Das aus dem CI-Artefakt entpackte Xogot-Projekt lief in zwei aufeinanderfolgenden Godot-Prozessen. Der erste erspielte zwei Münzen mit −12° und 42 % Kraft. Der zweite öffnete den gesicherten Stand mit zwei Münzen und drei verbleibenden Schlägen. SHA-256 des 11.637 Byte großen Projekt-ZIP: 5f1354ddf6a414322e03e6d18abdbb0e288959542d3d27cb54f00d305095a66b.
+
+Für die Abnahme auf dem physischen Gerät stehen die Lesbarkeit der Zonenmarkierung und das Verständnis der Prämie aus. [Kurzer Spieltest](releases/0.3.0.md)
