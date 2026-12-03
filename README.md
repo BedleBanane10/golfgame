@@ -2,6 +2,8 @@
 
 Hafengrün ist die erste spielbare Messbahn. Am Abschlag zwischen Bremshandschuh und Abprall-Ball wählen. Der Handschuh bremst einmal je Bahn. Der goldene Ball erhält an der Bande mehr Schwung. „Bandenlinie“ stellt für beide denselben Versuch ein. [Kurztest 0.2.0](docs/releases/0.2.0.md) Vier Schläge, Banden und ein erreichbares Loch genügen, um Eingabe, Stoppen und Neustart zu beurteilen. Der langfristige Entwurf verbindet erreichbare Golfwege mit Routenwahl und Build-Synergien.
 
+In 0.3.0 lässt sich am Tee ein freiwilliger Auftrag wählen. Ein Stopp auf der markierten Fläche bringt zwei Münzen oder einen zusätzlichen Schlag. [Zonenstopp ausprobieren](docs/releases/0.3.0.md)
+
 ## Schnellstart
 
 Godot **4.7.2 Standard**. Projekt am Root öffnen oder dort godot starten. Auf iPhone/iPad das kleine Projektpaket in Dateien entpacken, den Projektordner in den lokalen Xogot-Ordner kopieren, im Projektmanager öffnen und ▶ drücken. Kleine Projekte können in Xogot Lite laufen. Drittanbieter-Host und eigenständig signierte App haben eigene Abnahmen. Die Paketgröße und Engine-Version sind im Testprotokoll festzuhalten.

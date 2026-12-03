@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.3.0 · Zonenstopp
+
+* Am Tee zwischen freiem Spiel und zwei Aufträgen wählen. Die feste Prämie wird bei Stillstand innerhalb der markierten Fläche einmalig ausgezahlt.
+* Ein verdienter Zusatzschlag kann den letzten Schlag retten. Die Ausrüstung bleibt dabei gebunden.
+* Bei aktivem Auftrag wird die letzte Ruhelage mit Prämie und Schlagvorrat gesichert. „Neu starten“ beginnt eine frische Bahn. [Testanleitung](docs/releases/0.3.0.md)
+
 ## 0.2.0 · Ausrüstung am Abschlag
 
 * Vor dem ersten Schlag zwischen Bremshandschuh und Abprall-Ball wählen. Der Handschuh hat eine Bremsladung pro Bahn. Der goldene Ball behält mehr Tempo an den Banden.

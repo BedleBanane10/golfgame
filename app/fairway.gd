@@ -37,6 +37,13 @@ func _draw() -> void:
 	draw_colored_polygon(quad(0, 0, Hole.SIZE.x, Hole.SIZE.y), TURF)
 	for stripe in range(0, 8, 2):
 		draw_colored_polygon(quad(stripe * 18.5, 0, (stripe + 1) * 18.5, Hole.SIZE.y), Color("#78bd86"))
+	if not hole.contract_id.is_empty():
+		var zone := hole.contracts.zone
+		var corners := quad(zone.position.x, zone.position.y, zone.end.x, zone.end.y)
+		var tint := Color("#f1cd78") if not hole.paid else Color("#c4dcc5")
+		draw_colored_polygon(corners, Color(tint, 0.45))
+		corners.append(corners[0])
+		draw_polyline(corners, tint, 2, true)
 	var cup := project(Hole.CUP)
 	draw_circle(cup, 3.7 * view_scale, Color("#e8ecd1"), true, -1, true)
 	draw_circle(cup, 2.6 * view_scale, Color("#274e45"), true, -1, true)

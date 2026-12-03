@@ -27,6 +27,7 @@ func tap(button: Control) -> void:
 func test_layout(size: Vector2i) -> bool:
 	root.size = size
 	var game: Main = Scene.instantiate()
+	game.checkpoint_path = ""
 	root.add_child(game)
 	await process_frame
 	await process_frame

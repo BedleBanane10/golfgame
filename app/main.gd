@@ -2,6 +2,7 @@ extends MarginContainer
 
 const Hole := preload("res://app/hole.gd")
 const Fairway := preload("res://app/fairway.gd")
+const Checkpoint := preload("res://app/hole_checkpoint.gd")
 const Marker := preload("res://app/marker.gd")
 const CREAM := Color("#fff2d6")
 const PALE := Color("#b9d3c6")
@@ -9,6 +10,7 @@ const PALE := Color("#b9d3c6")
 const START_ITEMS: Array[Hole.Equipment] = [Hole.GLOVE, Hole.REBOUND]
 
 var equipment_buttons: Array[Button] = []
+var contract_pick := OptionButton.new()
 var bank_line := Button.new()
 var tee_angle := -12.0
 var tee_power := 68.0
@@ -22,9 +24,14 @@ var power_label := Label.new()
 var stroke_button := Button.new()
 var restart_button := Button.new()
 var marker_button := Button.new()
+var checkpoint_path := Checkpoint.PATH
+var checkpoint_error := false
 var build := ""
 
 func _ready() -> void:
+	var saved := Checkpoint.restore(checkpoint_path) if not checkpoint_path.is_empty() else null
+	if saved != null:
+		hole = saved
 	build = "%s · %s" % [ProjectSettings.get_setting("application/config/version"),
 		ProjectSettings.get_setting("application/config/build_number", "local")]
 	var column := VBoxContainer.new()
@@ -38,6 +45,15 @@ func _ready() -> void:
 	title.add_theme_color_override("font_color", CREAM)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title)
+	contract_pick.add_item("Ohne Auftrag")
+	contract_pick.set_item_metadata(0, "")
+	for id: String in hole.contracts.offers:
+		contract_pick.add_item("Zonenstopp  " + hole.contracts.label(id))
+		contract_pick.set_item_metadata(contract_pick.item_count - 1, id)
+		if id == hole.contract_id:
+			contract_pick.select(contract_pick.item_count - 1)
+	header.add_child(contract_pick)
+	contract_pick.item_selected.connect(select_contract)
 	var version_label := Label.new()
 	version_label.text = build
 	version_label.add_theme_color_override("font_color", PALE)
@@ -95,7 +111,7 @@ func _ready() -> void:
 	stroke_button.add_theme_stylebox_override("normal", fill)
 	stroke_button.add_theme_color_override("font_color", Color("#243a36"))
 	# Keep sliders and action buttons in one keyboard/controller focus ring.
-	var controls: Array[Control] = [equipment_buttons[0], equipment_buttons[1], bank_line, angle, power, stroke_button, restart_button, marker_button]
+	var controls: Array[Control] = [contract_pick, equipment_buttons[0], equipment_buttons[1], bank_line, angle, power, stroke_button, restart_button, marker_button]
 	for i in controls.size():
 		controls[i].focus_next = controls[i].get_path_to(controls[(i + 1) % controls.size()])
 		controls[i].focus_previous = controls[i].get_path_to(controls[posmod(i - 1, controls.size())])
@@ -140,8 +156,12 @@ func update_aim() -> void:
 	power_label.text = "Kraft  %d %%" % roundi(power.value)
 	board.queue_redraw()
 
+func select_contract(index: int) -> void:
+	hole.select_contract(contract_pick.get_item_metadata(index))
+	refresh_round()
+
 func set_bank_line() -> void:
-	if hole.strokes_left == Hole.STROKES:
+	if hole.strokes_taken == 0:
 		angle.value = -22
 		power.value = 81
 
@@ -151,9 +171,11 @@ func select_equipment(item: Hole.Equipment) -> void:
 
 func activate() -> void:
 	if hole.state == Hole.State.AIM:
-		if hole.strokes_left == Hole.STROKES:
+		if hole.strokes_taken == 0:
 			tee_angle = angle.value
 			tee_power = power.value
+		if not checkpoint_path.is_empty() and not hole.contract_id.is_empty():
+			checkpoint_error = Checkpoint.save(hole, checkpoint_path) != OK
 		hole.shoot(board.direction, power.value / 100.0)
 	elif hole.state == Hole.State.ROLL:
 		hole.brake()
@@ -162,9 +184,14 @@ func activate() -> void:
 	refresh_round()
 
 func restart() -> void:
+	if not checkpoint_path.is_empty() and Checkpoint.clear(checkpoint_path) != OK:
+		status.text = "Neustart fehlgeschlagen: Spielstand konnte nicht entfernt werden"
+		return
+	checkpoint_error = false
 	var item := hole.equipment
 	hole = Hole.new()
 	hole.choose(item)
+	contract_pick.select(0)
 	board.hole = hole
 	angle.value = tee_angle
 	power.value = tee_power
@@ -172,13 +199,14 @@ func restart() -> void:
 	refresh_round()
 
 func refresh_round() -> void:
+	contract_pick.disabled = hole.strokes_taken > 0
 	angle.editable = hole.state == Hole.State.AIM
 	power.editable = angle.editable
 	for i in START_ITEMS.size():
 		var button := equipment_buttons[i]
 		button.set_pressed_no_signal(hole.equipment == START_ITEMS[i])
-		button.disabled = hole.strokes_left < Hole.STROKES
-	bank_line.disabled = hole.strokes_left < Hole.STROKES
+		button.disabled = hole.strokes_taken > 0
+	bank_line.disabled = hole.strokes_taken > 0
 	var gear_status := "Mehr Rückprall an der Bande"
 	if hole.equipment.brake_retention < 1.0:
 		gear_status = "Bremse bereit" if hole.brake_ready else "Bremse verbraucht"
@@ -192,11 +220,16 @@ func refresh_round() -> void:
 			stroke_button.text = "Bremsen" if hole.equipment.brake_retention < 1.0 else "Rollt …"
 			stroke_button.disabled = not hole.brake_ready
 		Hole.State.HOLED:
-			status.text = "Eingelocht  ·  Schläge: %d" % (Hole.STROKES - hole.strokes_left)
+			status.text = "Eingelocht  ·  Schläge: %d" % hole.strokes_taken
 			stroke_button.text = "Noch einmal"
 		Hole.State.EMPTY:
 			status.text = "Keine Schläge übrig"
 			stroke_button.text = "Noch einmal"
+	if not hole.contract_id.is_empty():
+		var reward := hole.contracts.label(hole.contract_id)
+		status.text += "  ·  %s %s" % ["Erhalten" if hole.paid else "Zonenstopp", reward]
+	if checkpoint_error:
+		status.text += "  ·  Speichern fehlgeschlagen"
 	set_physics_process(hole.state == Hole.State.ROLL)
 	board.queue_redraw()
 
@@ -204,6 +237,8 @@ func _physics_process(delta: float) -> void:
 	hole.step(delta)
 	board.queue_redraw()
 	if hole.state != Hole.State.ROLL:
+		if not checkpoint_path.is_empty() and not hole.contract_id.is_empty():
+			checkpoint_error = Checkpoint.save(hole, checkpoint_path) != OK
 		refresh_round()
 
 func refresh_marker() -> void:
