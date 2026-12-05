@@ -14,6 +14,7 @@ const CUP_RADIUS := 3.2
 const STROKES := 4
 const SPEED := 148.0
 const DRAG := 45.0
+const CAPTURE_SPEED := 22.0
 
 const Contracts := preload("res://app/contracts.gd")
 var contracts := Contracts.new()
@@ -44,6 +45,9 @@ var velocity := Vector2.ZERO
 var strokes_left := STROKES
 var brake_ready := GLOVE.brake_retention < 1.0
 var state := State.AIM
+
+static func free_roll_distance(power: float) -> float:
+	return pow(SPEED * clampf(power, 0.0, 1.0), 2) / (2 * DRAG)
 
 func choose(item: Equipment) -> bool:
 	if state != State.AIM or strokes_taken != 0 or item == null:
@@ -83,7 +87,7 @@ func step(dt: float) -> void:
 	if ball.y < RADIUS or ball.y > SIZE.y - RADIUS:
 		ball.y = clampf(ball.y, RADIUS, SIZE.y - RADIUS)
 		velocity.y *= -equipment.wall_retention
-	if ball.distance_squared_to(CUP) <= CUP_RADIUS * CUP_RADIUS and velocity.length() <= 22.0:
+	if ball.distance_squared_to(CUP) <= CUP_RADIUS * CUP_RADIUS and velocity.length() <= CAPTURE_SPEED:
 		ball = CUP
 		velocity = Vector2.ZERO
 		state = State.HOLED

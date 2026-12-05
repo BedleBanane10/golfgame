@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.3.1 · Steuerungstest
+
+* Am Ball entgegen der Schlagrichtung ziehen. Loslassen übernimmt den Entwurf, ein Tipp auf „Abschlagen“ spielt ihn. Erneutes Ziehen korrigiert den Schlag. Die Regler bleiben für Vergleichsversuche zugänglich.
+* Die Kraftanzeige schätzt den freien Rollweg auf ebenem Grün. Bei kurzen Schlägen markiert ein Ring den geschätzten Endpunkt. Ein zu schneller Durchlauf am Loch wird angezeigt.
+* Der native Prüflauf erzeugt zusätzlich eine Geräte-IPA für den manuellen Gast-App-Test. Zum Spielen in einem bereits eingerichteten LiveContainer die IPA in Dateien speichern und in LiveContainer über Plus auswählen.
+
 ## 0.3.0 · Zonenstopp
 
 * Am Tee zwischen freiem Spiel und zwei Aufträgen wählen. Die feste Prämie wird bei Stillstand innerhalb der markierten Fläche einmalig ausgezahlt.

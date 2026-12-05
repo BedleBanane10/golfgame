@@ -26,6 +26,7 @@ jobs:
           "$GODOT" --headless --import
           "$GODOT" --headless --script tests/smoke.gd
           "$GODOT" --headless --script tests/contracts.gd
+          "$GODOT" --headless --script tests/short_putts.gd
           python3 tools/package_mobile.py dist/Hafengruen-Xogot.zip
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with: {name: mobile-project, path: dist/Hafengruen-Xogot.zip, retention-days: 3, if-no-files-found: error}
@@ -56,6 +57,9 @@ jobs:
         with: {persist-credentials: false}
       - run: python3 ci/godot.py install
       - run: python3 ci/godot.py export ios build/xcode
+      - run: python3 ci/device_ipa.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with: {name: ios-device-unsigned, path: dist-device/*.ipa, retention-days: 3, if-no-files-found: error}
       - run: python3 ci/simulator.py
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: ${{ !cancelled() }}
