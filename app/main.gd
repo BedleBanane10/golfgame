@@ -1,7 +1,7 @@
 extends MarginContainer
 
 const Hole := preload("res://app/hole.gd")
-const Fairway := preload("res://app/fairway.gd")
+const Fairway := preload("res://app/pull_aim.gd")
 const Checkpoint := preload("res://app/hole_checkpoint.gd")
 const Marker := preload("res://app/marker.gd")
 const CREAM := Color("#fff2d6")
@@ -14,6 +14,7 @@ var contract_pick := OptionButton.new()
 var bank_line := Button.new()
 var tee_angle := -12.0
 var tee_power := 68.0
+var previous_aim := Vector2.ZERO
 var hole := Hole.new()
 var board := Fairway.new()
 var status := Label.new()
@@ -59,6 +60,9 @@ func _ready() -> void:
 	version_label.add_theme_color_override("font_color", PALE)
 	header.add_child(version_label)
 	board.hole = hole
+	board.pull_started.connect(begin_pull)
+	board.aim_changed.connect(set_pull_aim)
+	board.pull_finished.connect(end_pull)
 	board.custom_minimum_size = Vector2(0, 80)
 	board.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(board)
@@ -92,7 +96,7 @@ func _ready() -> void:
 	settings.add_theme_constant_override("separation", 16)
 	column.add_child(settings)
 	add_slider(settings, angle, angle_label, -180, 180, -12)
-	add_slider(settings, power, power_label, 5, 100, 68)
+	add_slider(settings, power, power_label, 1, 100, 68)
 	angle.value_changed.connect(func(_v): update_aim())
 	power.value_changed.connect(func(_v): update_aim())
 	var actions := HBoxContainer.new()
@@ -152,9 +156,24 @@ func update_insets() -> void:
 
 func update_aim() -> void:
 	board.direction = Vector2.from_angle(deg_to_rad(angle.value))
+	board.power_fraction = power.value / 100.0
 	angle_label.text = "Richtung  %d°" % roundi(angle.value)
-	power_label.text = "Kraft  %d %%" % roundi(power.value)
+	power_label.text = "Kraft %d %% · frei %.1f m" % [roundi(power.value), Hole.free_roll_distance(board.power_fraction)]
 	board.queue_redraw()
+
+func begin_pull() -> void:
+	previous_aim = Vector2(angle.value, power.value)
+	stroke_button.disabled = true
+
+func set_pull_aim(direction: Vector2, fraction: float) -> void:
+	angle.value = roundi(rad_to_deg(direction.angle()))
+	power.value = roundi(fraction * 100.0)
+
+func end_pull(cancelled: bool) -> void:
+	if cancelled:
+		angle.value = previous_aim.x
+		power.value = previous_aim.y
+	refresh_round()
 
 func select_contract(index: int) -> void:
 	hole.select_contract(contract_pick.get_item_metadata(index))
@@ -170,7 +189,10 @@ func select_equipment(item: Hole.Equipment) -> void:
 	refresh_round()
 
 func activate() -> void:
+	if board.pointer != Fairway.NONE:
+		return
 	if hole.state == Hole.State.AIM:
+		board.fast_pass = false
 		if hole.strokes_taken == 0:
 			tee_angle = angle.value
 			tee_power = power.value
@@ -184,6 +206,8 @@ func activate() -> void:
 	refresh_round()
 
 func restart() -> void:
+	board.finish_pull(true)
+	board.fast_pass = false
 	if not checkpoint_path.is_empty() and Checkpoint.clear(checkpoint_path) != OK:
 		status.text = "Neustart fehlgeschlagen: Spielstand konnte nicht entfernt werden"
 		return
@@ -213,10 +237,10 @@ func refresh_round() -> void:
 	stroke_button.disabled = false
 	match hole.state:
 		Hole.State.AIM:
-			status.text = "%d Schläge übrig  ·  %s" % [hole.strokes_left, gear_status]
+			status.text = "%d Schläge · %s" % [hole.strokes_left, "Zu schnell am Loch" if board.fast_pass else "Am Ball ziehen"]
 			stroke_button.text = "Abschlagen"
 		Hole.State.ROLL:
-			status.text = "Ball rollt  ·  %s" % gear_status
+			status.text = "Zu schnell am Loch" if board.fast_pass else "Ball rollt  ·  %s" % gear_status
 			stroke_button.text = "Bremsen" if hole.equipment.brake_retention < 1.0 else "Rollt …"
 			stroke_button.disabled = not hole.brake_ready
 		Hole.State.HOLED:
@@ -234,7 +258,11 @@ func refresh_round() -> void:
 	board.queue_redraw()
 
 func _physics_process(delta: float) -> void:
+	var fast_inside := hole.ball.distance_squared_to(Hole.CUP) <= Hole.CUP_RADIUS * Hole.CUP_RADIUS and hole.velocity.length() > Hole.CAPTURE_SPEED
 	hole.step(delta)
+	if fast_inside and not board.fast_pass and hole.ball.distance_squared_to(Hole.CUP) > Hole.CUP_RADIUS * Hole.CUP_RADIUS:
+		board.fast_pass = true
+		refresh_round()
 	board.queue_redraw()
 	if hole.state != Hole.State.ROLL:
 		if not checkpoint_path.is_empty() and not hole.contract_id.is_empty():
