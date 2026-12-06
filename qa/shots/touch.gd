@@ -31,6 +31,23 @@ func test_layout(size: Vector2i) -> bool:
 	root.add_child(game)
 	await process_frame
 	await process_frame
+	var ball := game.board.get_global_transform_with_canvas() * game.board.project(game.hole.ball)
+	touch(ball, true)
+	var drag := InputEventScreenDrag.new()
+	drag.position = ball + Vector2(20, 0)
+	root.push_input(drag, true)
+	var weak := game.power.value
+	drag.position = ball + Vector2(65, 0)
+	root.push_input(drag, true)
+	expect(game.power.value > weak and game.board.direction.x < -0.99, "Longer pull should aim further in the opposite direction")
+	touch(drag.position, false)
+	expect(game.hole.strokes_taken == 0 and not game.stroke_button.disabled, "Release only sets aim")
+	var kept := game.power.value
+	touch(ball, true)
+	drag.position = ball - Vector2(10, 0)
+	root.push_input(drag, true)
+	touch(drag.position, false, true)
+	expect(game.power.value == kept and game.board.direction.x < -0.99, "Cancel should restore the previous aim")
 	await tap(game.equipment_buttons[1])
 	expect(game.hole.equipment == Hole.REBOUND, "Tap should choose the rebound ball")
 	await tap(game.bank_line)
@@ -52,3 +69,10 @@ func run() -> void:
 		expect(completed, "Touch sequence did not finish")
 	print("TOUCH_SEQUENCES ", "failed" if failed else "passed")
 	quit(1 if failed else 0)
+
+func touch(point: Vector2, pressed: bool, cancelled := false) -> void:
+	var event := InputEventScreenTouch.new()
+	event.position = point
+	event.pressed = pressed
+	event.canceled = cancelled
+	root.push_input(event, true)

@@ -5,16 +5,29 @@ const TURF := Color("#67af79")
 const SUN := Color("#fbda93")
 var hole: Hole
 var direction := Vector2.RIGHT
+var power_fraction := 0.68
+var fast_pass := false
 var origin := Vector2.ZERO
 var view_scale := 1.0
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	resized.connect(queue_redraw)
+	resized.connect(layout_board)
+	layout_board()
+
+func layout_board() -> void:
+	view_scale = maxf(0.05, minf((size.x - 32.0) / 164.0, (size.y - 22.0) / 51.0))
+	origin = (size - Vector2(134.6, 46.1) * view_scale) / 2.0
+	queue_redraw()
+
+const COURSE_PROJECTION := Transform2D(Vector2.RIGHT, Vector2(-0.21, 0.72), Vector2.ZERO)
+
+func unproject_direction(offset: Vector2) -> Vector2:
+	return (COURSE_PROJECTION.affine_inverse() * offset).normalized()
 
 func project(point: Vector2) -> Vector2:
 	# Slight sideways shear and foreshortening preserve a clear playing surface.
-	return origin + Vector2(point.x - point.y * 0.21, point.y * 0.72) * view_scale
+	return origin + (COURSE_PROJECTION * point) * view_scale
 
 func quad(left: float, top: float, right: float, bottom: float, offset := Vector2.ZERO) -> PackedVector2Array:
 	return PackedVector2Array([project(Vector2(left, top)) + offset, project(Vector2(right, top)) + offset,
@@ -24,9 +37,6 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color("#184552"))
 	if hole == null or size.x <= 1 or size.y <= 1:
 		return
-	view_scale = minf((size.x - 32.0) / 164.0, (size.y - 22.0) / 51.0)
-	view_scale = maxf(view_scale, 0.05)
-	origin = (size - Vector2(134.6, 46.1) * view_scale) / 2.0
 	for column in range(8):
 		for row in range(3):
 			var wave := Vector2(size.x * (column + 0.35 * (row % 2)) / 8.0, size.y * (row + 0.6) / 3.0)
@@ -45,8 +55,12 @@ func _draw() -> void:
 		corners.append(corners[0])
 		draw_polyline(corners, tint, 2, true)
 	var cup := project(Hole.CUP)
-	draw_circle(cup, 3.7 * view_scale, Color("#e8ecd1"), true, -1, true)
-	draw_circle(cup, 2.6 * view_scale, Color("#274e45"), true, -1, true)
+	var rim := PackedVector2Array()
+	for i in 32:
+		rim.append(project(Hole.CUP + Vector2.from_angle(i * TAU / 32) * Hole.CUP_RADIUS))
+	draw_colored_polygon(rim, Color("#274e45"))
+	rim.append(rim[0])
+	draw_polyline(rim, Color("#ffb366") if fast_pass else Color("#e8ecd1"), maxf(1.0, view_scale * 0.45), true)
 	var pole_top := cup - Vector2(0, 11 * view_scale)
 	draw_line(cup, pole_top, Color("#fff2d4"), maxf(1.2, view_scale * 0.7), true)
 	draw_colored_polygon(PackedVector2Array([pole_top, pole_top + Vector2(7.2, 2.1) * view_scale,
@@ -55,8 +69,12 @@ func _draw() -> void:
 		return
 	var center := project(hole.ball)
 	if hole.state == Hole.State.AIM:
+		var runout := Hole.free_roll_distance(power_fraction)
+		var stop := hole.ball + direction * runout
+		if runout <= 22.0 and Rect2(Vector2.ONE * Hole.RADIUS, Hole.SIZE - Vector2.ONE * 2.0 * Hole.RADIUS).has_point(stop):
+			draw_arc(project(stop), maxf(3.0, 1.25 * view_scale), 0, TAU, 20, SUN, 1.5, true)
 		for i in range(1, 5):
-			var dot := hole.ball + direction * (2.8 + 2 * i)
+			var dot := hole.ball + direction * minf(runout, 4.0 + 13.0 * power_fraction) * i / 4.0
 			if Rect2(Vector2.ZERO, Hole.SIZE).has_point(dot):
 				draw_circle(project(dot), maxf(1.0, view_scale * 0.55), Color("#fff6cc"), true, -1, true)
 	draw_circle(center + Vector2(1.1, 1.3) * view_scale, (Hole.RADIUS + 0.1) * view_scale, Color("#4a7953"), true, -1, true)
