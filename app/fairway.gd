@@ -101,7 +101,7 @@ func _draw() -> void:
 	if hole.state == Hole.State.AIM:
 		var runout := Hole.free_roll_distance(power_fraction)
 		var stop := hole.ball + direction * runout
-		if runout <= 22.0 and Rect2(Vector2.ONE * Hole.RADIUS, Hole.SIZE - Vector2.ONE * 2.0 * Hole.RADIUS).has_point(stop):
+		if Rect2(Vector2.ONE * Hole.RADIUS, Hole.SIZE - Vector2.ONE * 2.0 * Hole.RADIUS).has_point(stop):
 			draw_arc(project(stop), maxf(3.0, 1.25 * view_scale), 0, TAU, 20, SUN, 1.5, true)
 		for i in range(1, 5):
 			var dot := hole.ball + direction * minf(runout, 4.0 + 13.0 * power_fraction) * i / 4.0

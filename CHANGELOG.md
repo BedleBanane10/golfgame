@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.3.3 · Putt-Dosierung
+
+Die sichtbare Lochöffnung ist um ein Viertel breiter. Die Kraftanzeige stellt freien Rollweg und Entfernung zum Loch gegenüber. Ein Ring zeigt auch bei längeren freien Schlägen den geschätzten Endpunkt innerhalb der Bahn.
+
 ## 0.3.2 · Einlochen
 
 Der Ball trägt seine Anrollrichtung über die Kante, sinkt hinter den vorderen Lochrand und wird im Schacht dunkler. Die Schlagwertung erscheint nach dem Fall.

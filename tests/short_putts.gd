@@ -34,4 +34,11 @@ func run() -> void:
 		passed = passed and holed == (percent == 20) and message == (percent == 30)
 		passed = passed and ((percent == 10 and offset < 0) or (percent == 20 and offset == 0) or (percent == 30 and offset > 0))
 		game.free()
+	for offset_y: float in [3.6, 4.4]:
+		var hole := Hole.new()
+		hole.ball = Hole.CUP + Vector2(-2.0, offset_y)
+		hole.shoot(Vector2.RIGHT, 0.1)
+		for tick in 120:
+			hole.step(1.0 / 120.0)
+		passed = passed and ((hole.state == Hole.State.HOLED) == (offset_y < 4.0))
 	quit(0 if passed else 1)

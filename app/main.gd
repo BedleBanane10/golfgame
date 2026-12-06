@@ -159,7 +159,7 @@ func update_aim() -> void:
 	board.direction = Vector2.from_angle(deg_to_rad(angle.value))
 	board.power_fraction = power.value / 100.0
 	angle_label.text = "Richtung  %d°" % roundi(angle.value)
-	power_label.text = "Kraft %d %% · frei %.1f m" % [roundi(power.value), Hole.free_roll_distance(board.power_fraction)]
+	power_label.text = "%d %% · Rollweg %.1f m · Loch %.1f m" % [roundi(power.value), Hole.free_roll_distance(board.power_fraction), hole.ball.distance_to(Hole.CUP)]
 	board.queue_redraw()
 
 func begin_pull() -> void:

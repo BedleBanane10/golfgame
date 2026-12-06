@@ -6,7 +6,7 @@
     "brake_after_ticks": 0,
     "point_at_tick_96": [82.6673, 28.2545],
     "bounces": [],
-    "end_tick": 224,
+    "end_tick": 219,
     "end_position": [128, 18],
     "end_state": "HOLED"
   },
@@ -40,7 +40,7 @@
     "brake_after_ticks": 0,
     "point_at_tick_96": [93.5692, 11.4681],
     "bounces": ["y@138", "x@204"],
-    "end_tick": 275,
+    "end_tick": 268,
     "end_position": [128, 18],
     "end_state": "HOLED"
   },
