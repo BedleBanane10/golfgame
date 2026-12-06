@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.3.2 · Einlochen
+
+Der Ball trägt seine Anrollrichtung über die Kante, sinkt hinter den vorderen Lochrand und wird im Schacht dunkler. Die Schlagwertung erscheint nach dem Fall.
+
 ## 0.3.1 · Steuerungstest
 
 * Am Ball entgegen der Schlagrichtung ziehen. Loslassen übernimmt den Entwurf, ein Tipp auf „Abschlagen“ spielt ihn. Erneutes Ziehen korrigiert den Schlag. Die Regler bleiben für Vergleichsversuche zugänglich.

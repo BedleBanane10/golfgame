@@ -24,6 +24,12 @@ func run() -> void:
 		var offset := game.hole.ball.x - Hole.CUP.x
 		var holed := game.hole.state == Hole.State.HOLED
 		var message := game.status.text.contains("Zu schnell")
+		if holed:
+			passed = passed and game.board.drop_time == 0 and game.stroke_button.disabled
+			game.activate()
+			passed = passed and game.hole.state == Hole.State.HOLED and game.hole.strokes_taken == 1
+			game.board._process(game.board.DROP_DURATION)
+			passed = passed and game.status.text.contains("Eingelocht") and not game.stroke_button.disabled
 		print("PUTT ", percent, "% offset=", offset, " holed=", holed, " fast=", message)
 		passed = passed and holed == (percent == 20) and message == (percent == 30)
 		passed = passed and ((percent == 10 and offset < 0) or (percent == 20 and offset == 0) or (percent == 30 and offset > 0))

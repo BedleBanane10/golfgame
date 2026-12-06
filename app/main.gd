@@ -61,6 +61,7 @@ func _ready() -> void:
 	header.add_child(version_label)
 	board.hole = hole
 	board.pull_started.connect(begin_pull)
+	board.drop_finished.connect(refresh_round)
 	board.aim_changed.connect(set_pull_aim)
 	board.pull_finished.connect(end_pull)
 	board.custom_minimum_size = Vector2(0, 80)
@@ -189,6 +190,8 @@ func select_equipment(item: Hole.Equipment) -> void:
 	refresh_round()
 
 func activate() -> void:
+	if board.drop_time < board.DROP_DURATION:
+		return
 	if board.pointer != Fairway.NONE:
 		return
 	if hole.state == Hole.State.AIM:
@@ -206,6 +209,8 @@ func activate() -> void:
 	refresh_round()
 
 func restart() -> void:
+	board.drop_time = board.DROP_DURATION
+	board.set_process(false)
 	board.finish_pull(true)
 	board.fast_pass = false
 	if not checkpoint_path.is_empty() and Checkpoint.clear(checkpoint_path) != OK:
@@ -244,8 +249,10 @@ func refresh_round() -> void:
 			stroke_button.text = "Bremsen" if hole.equipment.brake_retention < 1.0 else "Rollt …"
 			stroke_button.disabled = not hole.brake_ready
 		Hole.State.HOLED:
-			status.text = "Eingelocht  ·  Schläge: %d" % hole.strokes_taken
-			stroke_button.text = "Noch einmal"
+			var falling := board.drop_time < board.DROP_DURATION
+			status.text = "Ball fällt …" if falling else "Eingelocht  ·  Schläge: %d" % hole.strokes_taken
+			stroke_button.text = "Rollt …" if falling else "Noch einmal"
+			stroke_button.disabled = falling
 		Hole.State.EMPTY:
 			status.text = "Keine Schläge übrig"
 			stroke_button.text = "Noch einmal"
@@ -258,8 +265,12 @@ func refresh_round() -> void:
 	board.queue_redraw()
 
 func _physics_process(delta: float) -> void:
+	var before := hole.ball
+	var velocity := hole.velocity
 	var fast_inside := hole.ball.distance_squared_to(Hole.CUP) <= Hole.CUP_RADIUS * Hole.CUP_RADIUS and hole.velocity.length() > Hole.CAPTURE_SPEED
 	hole.step(delta)
+	if hole.state == Hole.State.HOLED and not velocity.is_zero_approx():
+		board.start_drop(before, velocity)
 	if fast_inside and not board.fast_pass and hole.ball.distance_squared_to(Hole.CUP) > Hole.CUP_RADIUS * Hole.CUP_RADIUS:
 		board.fast_pass = true
 		refresh_round()
