@@ -1,6 +1,6 @@
 # Entwicklungsregeln
 
-Lies README, den aktuellen Meilenstein in docs/ROADMAP.md, den zugehörigen Entwicklungsauftrag und die betroffenen Module. Implementierter Stand steht im Changelog. Der GDD beschreibt das Ziel. Entscheidend für die Freigabe sind reproduzierbare Belege.
+Lies zuerst den konkreten Auftrag. Suche betroffene Symbole und lies nur relevante Dateibereiche. Nutze README, ROADMAP, GDD, Changelog oder andere Projektdokumente nur für die jeweils nötige Frage (Routing: docs/TOKEN_EFFICIENCY.md). Entscheidend für die Freigabe sind reproduzierbare Belege.
 
 * Halte eine gemeinsame native Codebasis für iPhone, iPad und Windows. An der Simulation ändern ausschließlich Spielkommandos den Zustand. Eingabesystem, Darstellung und HUD lesen ihre Ergebnisse.
 * Arbeite pro Auftrag in einem eigenen Branch. Weise überlappende Pfade einer Person oder einem Agenten zu. Neue Inhaltsdefinitionen dürfen ausschließlich registrierte deklarative Bausteine nutzen. Überarbeite Speicherdaten mit Migration und einer alten Beispieldatei.
@@ -8,6 +8,14 @@ Lies README, den aktuellen Meilenstein in docs/ROADMAP.md, den zugehörigen Entw
 * Keine privaten Projektlinks, Chatprotokolle, Gerätekennungen, Schlüssel oder Profile im öffentlichen Repository. Kein Store-Upload oder kostenpflichtiger Lauf ohne explizite Freigabe. Die Apple-Mitgliedschaft ist bis zur inhaltlichen Fertigstellung zurückgestellt.
 * Prüfe Engine-Version, Headless-Import, Start, Szenentest, Python-Tests und betroffene Exporte. Für reine Dokuänderungen genügt Link-/Inhaltsprüfung. Free-Tier-Tests und die spätere signierte Distribution getrennt ausweisen.
 * Zentrale kreative Änderungen mit Hypothese, Vergleich und Abnahmekriterium vorlegen. Debug-Menüs und interne Testdaten nur in gekennzeichneten Testvarianten. Bei anhaltend unklarem Spielgefühl persönliches Feedback vor Content-Produktion auswerten.
+
+## Token-Effizienz
+
+* Kleine, klar abgegrenzte Aufträge; minimale Diffs, keine sachfremden Refactorings. Wiederholte oder unveränderte Informationen nicht ausgeben.
+* Terminal: gezielte Suche, begrenzte Ausgabe, keine kompletten erfolgreichen Build-Logs. Nutze `python3 tools/agent_log.py -- <Befehl>` für lange nichtinteraktive Prüfungen; Fehlerstatus und vollständige Logs bleiben erhalten. RTK nur falls bereits vertrauenswürdig installiert; bei Bedarf Rohdaten prüfen.
+* Während der Entwicklung gezielte Tests, zur Freigabe weiterhin alle vorgeschriebenen Regressionen und Exporte. Keine Tests oder Diagnosen zugunsten von Tokens auslassen.
+* Low/Medium für einfache Aufgaben; High für komplexe Physik, Architektur und Fehleranalyse. Bei Unsicherheit eskalieren. Neue unabhängige Aufgabe in neuer Sitzung; bei langer Sitzung kompakten Übergabestand sichern.
+* Kurze Fortschrittsmeldungen; Abschluss: Änderungen, Tests (tatsächlich ausgeführt), Build/IPA, Risiken/Blocker. Token-Metriken nur falls verfügbar, sonst „nicht verfügbar“. Details und Aufgabenformat: docs/TOKEN_EFFICIENCY.md.
 
 ## Code Review Rules
 
