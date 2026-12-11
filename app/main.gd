@@ -52,6 +52,7 @@ var power := HSlider.new()
 var angle_label := Label.new()
 var power_label := Label.new()
 var stroke_button := Button.new()
+var rail_pick := OptionButton.new()
 var restart_button := Button.new()
 var marker_button := Button.new()
 var checkpoint_path := Checkpoint.PATH
@@ -86,6 +87,11 @@ func _ready() -> void:
 		contract_pick.add_item(mode)
 		contract_pick.set_item_metadata(contract_pick.item_count - 1, mode)
 	header.add_child(contract_pick)
+	for label in ["Ohne Bande", "Flache Bande", "Steile Bande"]:
+		rail_pick.add_item(label)
+	rail_pick.custom_minimum_size.y = 44
+	header.add_child(rail_pick)
+	rail_pick.item_selected.connect(func(_index): refresh_round())
 	contract_pick.item_selected.connect(select_contract)
 	var version_label := Label.new()
 	version_label.text = build
@@ -153,7 +159,7 @@ func _ready() -> void:
 	stroke_button.add_theme_stylebox_override("normal", fill)
 	stroke_button.add_theme_color_override("font_color", Color("#243a36"))
 	# Keep sliders and action buttons in one keyboard/controller focus ring.
-	var controls: Array[Control] = [contract_pick, equipment_buttons[0], equipment_buttons[1], bank_line, angle, power, stroke_button, restart_button, marker_button]
+	var controls: Array[Control] = [contract_pick, rail_pick, equipment_buttons[0], equipment_buttons[1], bank_line, angle, power, stroke_button, restart_button, marker_button]
 	for i in controls.size():
 		controls[i].focus_next = controls[i].get_path_to(controls[(i + 1) % controls.size()])
 		controls[i].focus_previous = controls[i].get_path_to(controls[posmod(i - 1, controls.size())])
@@ -272,11 +278,18 @@ func activate() -> void:
 		if hole.strokes_taken == 0 and practice.is_empty():
 			tee_angle = angle.value
 			tee_power = power.value
-		if not checkpoint_path.is_empty() and not hole.contract_id.is_empty():
+		if not checkpoint_path.is_empty() and practice.is_empty():
 			checkpoint_error = Checkpoint.save(hole, checkpoint_path) != OK
 		hole.shoot(board.direction, board.power_fraction)
 	elif hole.state == Hole.State.ROLL:
 		hole.brake()
+	elif practice.is_empty() and hole.depart(rail_pick.selected):
+		board.fast_pass = false
+		angle.value = tee_angle
+		power.value = tee_power
+		update_aim()
+		if not checkpoint_path.is_empty():
+			checkpoint_error = Checkpoint.save(hole, checkpoint_path) != OK
 	else:
 		restart()
 	refresh_round()
@@ -297,6 +310,7 @@ func restart() -> void:
 	var item := hole.equipment
 	hole = Hole.new()
 	hole.choose(item)
+	rail_pick.select(0)
 	contract_pick.select(0)
 	board.hole = hole
 	angle.value = tee_angle
@@ -305,14 +319,21 @@ func restart() -> void:
 	refresh_round()
 
 func refresh_round() -> void:
-	contract_pick.disabled = hole.strokes_taken > 0 or not practice.is_empty()
+	var planning := practice.is_empty() and hole.at_stop() and board.drop_time >= board.DROP_DURATION
+	rail_pick.visible = planning or hole.layout >= 0
+	rail_pick.disabled = not planning
+	if hole.layout >= 0:
+		rail_pick.select(hole.layout)
+	board.preview = rail_pick.selected if planning else -1
+	contract_pick.visible = not rail_pick.visible
+	contract_pick.disabled = hole.layout >= 0 or hole.strokes_taken > 0 or not practice.is_empty()
 	angle.editable = hole.state == Hole.State.AIM
 	power.editable = angle.editable
 	for i in START_ITEMS.size():
 		var button := equipment_buttons[i]
 		button.set_pressed_no_signal(hole.equipment == START_ITEMS[i])
-		button.disabled = hole.strokes_taken > 0 or not practice.is_empty()
-	bank_line.disabled = hole.strokes_taken > 0 or not practice.is_empty()
+		button.disabled = hole.layout >= 0 or hole.strokes_taken > 0 or not practice.is_empty()
+	bank_line.disabled = hole.layout >= 0 or hole.strokes_taken > 0 or not practice.is_empty()
 	var gear_status := "Mehr Rückprall an der Bande"
 	if hole.equipment.brake_retention < 1.0:
 		gear_status = "Bremse bereit" if hole.brake_ready else "Bremse verbraucht"
@@ -344,7 +365,14 @@ func refresh_round() -> void:
 			stroke_button.disabled = false
 		elif hole.state == Hole.State.AIM:
 			status.text = "Rampe · Pfeile zeigen bergab" if hole.practice_slope else "%d/6 · Zielring bei %d m" % [trial + 1, PRACTICE_DISTANCES[trial]]
-	if not hole.contract_id.is_empty():
+	if planning:
+		status.text = "Eingelocht · Planungshalt → Kai · %d Münzen" % hole.coins
+		stroke_button.text = "Zum Kai"
+	elif hole.layout >= 0:
+		status.text = "Kai · %d Münzen · " % hole.coins + status.text
+		if hole.state == Hole.State.HOLED and not stroke_button.disabled:
+			stroke_button.text = "Neue Runde"
+	elif not hole.contract_id.is_empty():
 		var reward := hole.contracts.label(hole.contract_id)
 		status.text += "  ·  %s %s" % ["Erhalten" if hole.paid else "Zonenstopp", reward]
 	if checkpoint_error:
@@ -369,7 +397,7 @@ func _physics_process(delta: float) -> void:
 		trial_done = not practice.is_empty()
 		if board.practice_target.is_finite():
 			errors[trial % 2] += hole.ball.distance_to(board.practice_target)
-		if not checkpoint_path.is_empty() and not hole.contract_id.is_empty():
+		if not checkpoint_path.is_empty() and practice.is_empty():
 			checkpoint_error = Checkpoint.save(hole, checkpoint_path) != OK
 		refresh_round()
 

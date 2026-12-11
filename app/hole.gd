@@ -23,8 +23,44 @@ var paid := false
 var coins := 0
 var strokes_taken := 0
 
+# -1 is the opening hole. The quay layout is fixed on departure.
+const QUAY := Vector2(73, 30)
+const RAILS := [Vector2.ZERO, Vector2(18, 5), Vector2(6, 18)]
+var layout := -1
+
+func at_stop() -> bool:
+	return layout == -1 and state == State.HOLED
+
+func depart(index: int) -> bool:
+	if not at_stop() or index < 0 or index >= RAILS.size():
+		return false
+	layout = index
+	ball = TEE
+	strokes_left = STROKES
+	strokes_taken = 0
+	brake_ready = equipment.brake_retention < 1.0
+	contract_id = ""
+	paid = false
+	rim_rejected = false
+	lip_out = false
+	state = State.AIM
+	return true
+
+func bounce_rail() -> void:
+	var axis: Vector2 = RAILS[layout]
+	var nearest := Geometry2D.get_closest_point_to_segment(ball, QUAY - axis, QUAY + axis)
+	var delta := ball - nearest
+	var contact := RADIUS + 1.0
+	if delta.length_squared() >= contact * contact:
+		return
+	var normal := delta.normalized() if not delta.is_zero_approx() else -velocity.normalized()
+	ball = nearest + normal * contact
+	var incoming := velocity.dot(normal)
+	if incoming < 0:
+		velocity -= normal * incoming * (1.0 + equipment.wall_retention)
+
 func select_contract(id: String) -> bool:
-	if strokes_taken > 0 or (not id.is_empty() and not contracts.offers.has(id)):
+	if layout >= 0 or strokes_taken > 0 or (not id.is_empty() and not contracts.offers.has(id)):
 		return false
 	contract_id = id
 	return true
@@ -56,7 +92,7 @@ static func free_roll_distance(power: float) -> float:
 	return pow(SPEED * clampf(power, 0.0, 1.0), 2) / (2 * DRAG)
 
 func choose(item: Equipment) -> bool:
-	if state != State.AIM or strokes_taken != 0 or item == null:
+	if layout >= 0 or state != State.AIM or strokes_taken != 0 or item == null:
 		return false
 	equipment = item
 	brake_ready = item.brake_retention < 1.0
@@ -91,6 +127,8 @@ func step(dt: float) -> void:
 	var direction := velocity.normalized()
 	ball += direction * (speed + next_speed) * 0.5 * moving_time
 	velocity = direction * next_speed
+	if layout > 0:
+		bounce_rail()
 	if ball.x < RADIUS or ball.x > SIZE.x - RADIUS:
 		ball.x = clampf(ball.x, RADIUS, SIZE.x - RADIUS)
 		velocity.x *= -equipment.wall_retention
