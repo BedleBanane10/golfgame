@@ -7,6 +7,7 @@ var hole: Hole
 var direction := Vector2.RIGHT
 var power_fraction := 0.68
 var fast_pass := false
+var practice_target := Vector2.INF
 signal drop_finished
 const DROP_DURATION := 0.40
 var drop_time := DROP_DURATION
@@ -67,6 +68,13 @@ func _draw() -> void:
 	draw_colored_polygon(quad(0, 0, Hole.SIZE.x, Hole.SIZE.y), TURF)
 	for stripe in range(0, 8, 2):
 		draw_colored_polygon(quad(stripe * 18.5, 0, (stripe + 1) * 18.5, Hole.SIZE.y), Color("#78bd86"))
+	if hole.practice_slope:
+		var r := Hole.RAMP
+		draw_colored_polygon(quad(r.position.x, r.position.y, r.end.x, r.end.y), Color("#a8cb80"))
+		for y in [22, 32, 42]:
+			draw_polyline(PackedVector2Array([project(Vector2(84,y-2)), project(Vector2(80,y)), project(Vector2(84,y+2))]), TURF, 2, true)
+	if practice_target.is_finite():
+		draw_arc(project(practice_target), 2.0 * view_scale, 0, TAU, 24, Color.WHITE, 2, true)
 	if not hole.contract_id.is_empty():
 		var zone := hole.contracts.zone
 		var corners := quad(zone.position.x, zone.position.y, zone.end.x, zone.end.y)
@@ -101,7 +109,7 @@ func _draw() -> void:
 	if hole.state == Hole.State.AIM:
 		var runout := Hole.free_roll_distance(power_fraction)
 		var stop := hole.ball + direction * runout
-		if Rect2(Vector2.ONE * Hole.RADIUS, Hole.SIZE - Vector2.ONE * 2.0 * Hole.RADIUS).has_point(stop):
+		if not hole.practice_slope and Rect2(Vector2.ONE * Hole.RADIUS, Hole.SIZE - Vector2.ONE * 2.0 * Hole.RADIUS).has_point(stop):
 			draw_arc(project(stop), maxf(3.0, 1.25 * view_scale), 0, TAU, 20, SUN, 1.5, true)
 		for i in range(1, 5):
 			var dot := hole.ball + direction * minf(runout, 4.0 + 13.0 * power_fraction) * i / 4.0

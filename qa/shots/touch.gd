@@ -48,10 +48,20 @@ func test_layout(size: Vector2i) -> bool:
 	root.push_input(drag, true)
 	touch(drag.position, false, true)
 	expect(game.power.value == kept and game.board.direction.x < -0.99, "Cancel should restore the previous aim")
+	# A pull of the same length near the left edge and in open space
+	# must yield the same strength even while aiming toward the right.
+	var limits := game.board.get_global_rect()
+	var edge_start := Vector2(limits.position.x + 41, limits.get_center().y)
+	for origin: Vector2 in [edge_start, limits.get_center()]:
+		touch(origin, true)
+		drag.position = origin - Vector2(35, 0)
+		root.push_input(drag, true)
+		touch(drag.position, false)
+		expect(absf(game.power.value - 100.0 * 31 / 141) < 0.001, "Pull scale changed at screen edge")
 	await tap(game.equipment_buttons[1])
 	expect(game.hole.equipment == Hole.REBOUND, "Tap should choose the rebound ball")
 	await tap(game.bank_line)
-	expect(game.angle.value == -22 and game.power.value == 81 and game.hole.strokes_left == 4, "Bank line must only aim")
+	expect(game.angle.value == -22 and is_equal_approx(game.board.power_fraction, 0.81) and game.hole.strokes_left == 4, "Bank line must only aim")
 	await tap(game.stroke_button)
 	expect(game.hole.strokes_left == 3 and game.hole.state == Hole.State.ROLL, "A tap should strike once")
 	await tap(game.restart_button)

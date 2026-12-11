@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.4.0 · Kraftvergleich und Lochkante
+
+Auf dem Grün ziehen, am Rand auch aus der Feldmitte. Zug und Regler dosieren kurze Putts fein und verlängern mittlere und lange Schläge gleichmäßig. Im Auftragsmenü stehen sechs Vergleichsputts mit alter (A) und neuer (B) Kraftkurve sowie eine Übungsrampe bereit. Die Lochkante berücksichtigt Tempo und seitlichen Versatz.
+
 ## 0.3.3 · Putt-Dosierung
 
 Die sichtbare Lochöffnung ist um ein Viertel breiter. Die Kraftanzeige stellt freien Rollweg und Entfernung zum Loch gegenüber. Ein Ring zeigt auch bei längeren freien Schlägen den geschätzten Endpunkt innerhalb der Bahn.

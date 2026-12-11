@@ -39,6 +39,12 @@ func settle_contract() -> void:
 	else:
 		strokes_left += int(offer.amount)
 
+# An optional practice slope, rising towards +x.
+const RAMP := Rect2(65, 16, 32, 32)
+var practice_slope := false
+var rim_rejected := false
+var lip_out := false
+
 var equipment: Equipment = GLOVE
 var ball := TEE
 var velocity := Vector2.ZERO
@@ -59,6 +65,8 @@ func choose(item: Equipment) -> bool:
 func shoot(direction: Vector2, power: float) -> bool:
 	if state != State.AIM or direction.is_zero_approx() or power <= 0.0:
 		return false
+	rim_rejected = false
+	lip_out = false
 	strokes_taken += 1
 	strokes_left -= 1
 	velocity = direction.normalized() * SPEED * clampf(power, 0.0, 1.0)
@@ -75,6 +83,8 @@ func brake() -> bool:
 func step(dt: float) -> void:
 	if state != State.ROLL or dt <= 0.0:
 		return
+	if practice_slope and RAMP.has_point(ball):
+		velocity.x -= 75.0 * dt
 	var speed := velocity.length()
 	var next_speed := maxf(speed - DRAG * dt, 0.0)
 	var moving_time := minf(dt, speed / DRAG)
@@ -87,10 +97,21 @@ func step(dt: float) -> void:
 	if ball.y < RADIUS or ball.y > SIZE.y - RADIUS:
 		ball.y = clampf(ball.y, RADIUS, SIZE.y - RADIUS)
 		velocity.y *= -equipment.wall_retention
-	if ball.distance_squared_to(CUP) <= CUP_RADIUS * CUP_RADIUS and velocity.length() <= CAPTURE_SPEED:
-		ball = CUP
-		velocity = Vector2.ZERO
-		state = State.HOLED
-	elif next_speed == 0.0:
+	var to_cup := CUP - ball
+	if to_cup.length_squared() > CUP_RADIUS * CUP_RADIUS:
+		rim_rejected = false
+	elif not rim_rejected:
+		var offset := direction.cross(to_cup) / CUP_RADIUS
+		var catch_speed := CAPTURE_SPEED * (1.0 - 0.45 * offset * offset)
+		if velocity.length() <= catch_speed:
+			ball = CUP
+			velocity = Vector2.ZERO
+			state = State.HOLED
+			return
+		if absf(offset) >= 0.65 and velocity.length() <= CAPTURE_SPEED * 1.6:
+			velocity = velocity.rotated(signf(offset) * deg_to_rad(16) * absf(offset)) * 0.9
+			rim_rejected = true
+			lip_out = true
+	if next_speed == 0.0 and not (practice_slope and RAMP.has_point(ball)):
 		settle_contract()
 		state = State.AIM if strokes_left > 0 else State.EMPTY

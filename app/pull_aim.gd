@@ -6,7 +6,6 @@ signal pull_finished(cancelled: bool)
 
 const NONE := -3
 const MOUSE := -2
-const HIT_SIZE := 30.0
 const DEAD_ZONE := 4.0
 const FULL_PULL := 145.0
 var pointer := NONE
@@ -30,7 +29,7 @@ func handle_button(id: int, point: Vector2, down: bool, cancelled: bool) -> void
 		return
 	if down and not cancelled and pointer == NONE and hole.state == Hole.State.AIM:
 		var local := get_global_transform_with_canvas().affine_inverse() * point
-		if not Rect2(Vector2.ZERO, size).has_point(local) or local.distance_to(project(hole.ball)) > HIT_SIZE:
+		if not Rect2(Vector2.ZERO, size).has_point(local):
 			return
 		pointer = id
 		start = point
@@ -55,14 +54,7 @@ func update_pull(point: Vector2) -> void:
 	var offset := point - start
 	if offset.length() <= DEAD_ZONE:
 		return
-	var backward := offset.normalized()
-	var available := FULL_PULL
-	var bounds := get_viewport_rect()
-	for axis: int in [0, 1]:
-		if absf(backward[axis]) > 0.001:
-			var edge := bounds.end[axis] - 2.0 if backward[axis] > 0 else bounds.position[axis] + 2.0
-			available = minf(available, (edge - start[axis]) / backward[axis])
-	var fraction := clampf((offset.length() - DEAD_ZONE) / maxf(1.0, available - DEAD_ZONE), 0.01, 1.0)
+	var fraction := clampf((offset.length() - DEAD_ZONE) / (FULL_PULL - DEAD_ZONE), 0.01, 1.0)
 	var inverse := get_global_transform_with_canvas().affine_inverse()
 	aim_changed.emit(unproject_direction(inverse * start - inverse * point), fraction)
 

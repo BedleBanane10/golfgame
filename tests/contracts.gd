@@ -63,7 +63,7 @@ func run() -> void:
 	root.add_child(game)
 	game.contract_pick.select(1)
 	game.contract_pick.item_selected.emit(1)
-	game.power.value = 42
+	game.set_launch_power(0.42)
 	game.activate()
 	for i in 400:
 		if game.hole.state != Hole.State.ROLL:
