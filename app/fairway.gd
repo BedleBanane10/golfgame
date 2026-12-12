@@ -68,6 +68,11 @@ func _draw() -> void:
 	var platform := quad(-1.4, -1.4, 149.4, 65.4)
 	draw_colored_polygon(quad(-1.4, -1.4, 149.4, 65.4, Vector2(0, 3.0 * view_scale)), Color("#423f37"))
 	draw_colored_polygon(platform, Color("#dbbc82"))
+	for x in [0,37,74,111,148]:
+		for y in [-1,65]:
+			var post = project(Vector2(x,y))
+			draw_circle(post,view_scale*1.45,Color("#493731"))
+			draw_circle(post,view_scale*0.85,SUN)
 	draw_colored_polygon(quad(0, 0, Hole.SIZE.x, Hole.SIZE.y), TURF)
 	for stripe in range(0, 8, 2):
 		draw_colored_polygon(quad(stripe * 18.5, 0, (stripe + 1) * 18.5, Hole.SIZE.y), Color("#78bd86"))
@@ -129,6 +134,7 @@ func _draw() -> void:
 			draw_drop(rim)
 	if hole.state==Hole.State.HOLED: return
 	var center := project(hole.ball)
+	if impact>0: draw_arc(center,(6-4*impact)*view_scale,0,TAU,24,Color(SUN,impact),2)
 	if hole.state == Hole.State.AIM:
 		var runout := Hole.free_roll_distance(power_fraction)
 		if sim:
@@ -191,3 +197,9 @@ func draw_target(target: Vector2):
 	draw_colored_polygon(PackedVector2Array([pole_top, pole_top + Vector2(7.2, 2.1) * view_scale,
 		pole_top + Vector2(0, 4.0) * view_scale]), Color("#ec6e50"))
 	return rim
+
+var impact := 0.0
+func flash():
+	impact = 1
+	var tween = create_tween()
+	tween.tween_property(self,"impact",0.0,0.22)

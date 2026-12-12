@@ -80,6 +80,7 @@ func tick() -> void:
 			Inventory.offer(s,plan.offers.REWARD)
 
 func decide(id: String) -> bool:
+	if id=="abandon" and not history.is_empty(): return abandon()
 	if s.phase in ["SHOP","CHEST","REWARD"]:
 		var leave := id=="leave" and s.phase=="SHOP"
 		if not leave and not Inventory.take(s,id): return false
@@ -132,3 +133,9 @@ func new_hole(name: String, variant: int, contract: String):
 	Inventory.apply(s,hole)
 	hole.strokes_left = s.strokes
 	s.phase = "AIM"
+
+func abandon():
+	if s.phase=="ROLLING": return false
+	s.phase = "DEFEAT"
+	history.append(["choice","abandon"])
+	return true
