@@ -1,6 +1,6 @@
 extends RefCounted
 
-const Hole = preload("res://app/hole.gd")
+const Hole = preload("res://app/hole_simulation.gd")
 const State = preload("res://app/run_state.gd")
 const Rewards = preload("res://app/rewards.gd")
 var s := State.new()
@@ -13,6 +13,7 @@ func start(key: int, gear: String, contract: String) -> bool:
 	if not history.is_empty() or gear not in ["brake_glove","rebound_ball"] or not hole.select_contract(contract):
 		return false
 	s.key = key
+	hole.configure("green")
 	s.gear = gear
 	hole.choose(Hole.GLOVE if gear == "brake_glove" else Hole.REBOUND)
 	hole.strokes_left = s.strokes
@@ -60,6 +61,7 @@ func decide(id: String) -> bool:
 		return false
 	s.course += 1
 	s.layout = int(id)
+	hole.configure("quay",0,s.layout)
 	hole.strokes_left = s.strokes
 	s.phase = "AIM"
 	history.append(["choice",id])
