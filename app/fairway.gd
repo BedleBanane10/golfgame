@@ -1,5 +1,6 @@
 extends Control
 
+const Sim = preload("res://app/hole_simulation.gd")
 const Hole := preload("res://app/hole.gd")
 const TURF := Color("#67af79")
 const SUN := Color("#fbda93")
@@ -67,6 +68,11 @@ func _draw() -> void:
 	var platform := quad(-1.4, -1.4, 149.4, 65.4)
 	draw_colored_polygon(quad(-1.4, -1.4, 149.4, 65.4, Vector2(0, 3.0 * view_scale)), Color("#423f37"))
 	draw_colored_polygon(platform, Color("#dbbc82"))
+	for x in [0,37,74,111,148]:
+		for y in [-1,65]:
+			var post = project(Vector2(x,y))
+			draw_circle(post,view_scale*1.45,Color("#493731"))
+			draw_circle(post,view_scale*0.85,SUN)
 	draw_colored_polygon(quad(0, 0, Hole.SIZE.x, Hole.SIZE.y), TURF)
 	for stripe in range(0, 8, 2):
 		draw_colored_polygon(quad(stripe * 18.5, 0, (stripe + 1) * 18.5, Hole.SIZE.y), Color("#78bd86"))
@@ -77,29 +83,104 @@ func _draw() -> void:
 			draw_polyline(PackedVector2Array([project(Vector2(84,y-2)), project(Vector2(80,y)), project(Vector2(84,y+2))]), TURF, 2, true)
 	if practice_target.is_finite():
 		draw_arc(project(practice_target), 2.0 * view_scale, 0, TAU, 24, Color.WHITE, 2, true)
+	var sim = hole if hole is Sim else null
 	var layout := preview if preview >= 0 else hole.layout
 	if preview >= 0:
 		draw_circle(project(Hole.TEE), Hole.RADIUS * view_scale, hole.equipment.ball_color)
-	if layout > 0:
+	var segments := []
+	if sim:
+		segments = sim.rails
+	elif layout>0:
 		var axis: Vector2 = Hole.RAILS[layout]
-		var a := project(Hole.QUAY - axis)
-		var b := project(Hole.QUAY + axis)
+		segments.append([Hole.QUAY-axis,Hole.QUAY+axis])
+	for segment in segments:
+		var a := project(segment[0])
+		var b := project(segment[1])
 		draw_line(a, b, Color("#52392f"), 2.0 * view_scale, true)
 		draw_line(a, b, Color("#f4cf86"), view_scale, true)
 		for point in [a, b]:
 			draw_circle(point, view_scale, Color("#52392f"))
 			draw_circle(point, 0.55 * view_scale, Color("#f4cf86"))
-	if not hole.contract_id.is_empty() and preview < 0:
+	if hole.contract_id not in ["","master"] and preview < 0:
 		var zone := hole.contracts.zone
 		var corners := quad(zone.position.x, zone.position.y, zone.end.x, zone.end.y)
 		var tint := Color("#f1cd78") if not hole.paid else Color("#c4dcc5")
 		draw_colored_polygon(corners, Color(tint, 0.45))
 		corners.append(corners[0])
 		draw_polyline(corners, tint, 2, true)
-	var cup := project(Hole.CUP)
+	var targets: Dictionary = sim.cups if sim else {"":Hole.CUP}
+	if sim and sim.boss and sim.boss.armored:
+		var boss = sim.boss
+		targets = {}
+		var a = project(boss.plate[0])
+		var b = project(boss.plate[1])
+		draw_line(a,b,Color("#463b38"),view_scale*3,true)
+		draw_line(a,b,SUN,view_scale*1.8,true)
+		for i in 5:
+			draw_circle(a.lerp(b,(i+0.5)/5),view_scale*0.55,Color("#72402a"))
+		var start := project(boss.origin)
+		if hole.state==Hole.State.AIM:
+			draw_dashed_line(start,project(hole.ball),Color("#863727"),2,6)
+		if boss.active or hole.state==Hole.State.AIM:
+			var pos := project(boss.pos) if boss.active else start
+			draw_circle(pos,view_scale*boss.R,Color("#2c3441"))
+			draw_circle(pos-Vector2.ONE*view_scale,view_scale*0.75,SUN)
+	for id in targets:
+		var rim = draw_target(targets[id])
+		if targets.size()>1:
+			var title := "Shop" if id=="shop" else "Truhe"
+			draw_string(get_theme_default_font(),project(targets[id])+Vector2(-60,-9),title,HORIZONTAL_ALIGNMENT_LEFT,-1,15,Color("#0c323b"))
+		if hole.state==Hole.State.HOLED and drop_time<DROP_DURATION and hole.ball==targets[id]:
+			draw_drop(rim)
+	if hole.state==Hole.State.HOLED: return
+	var center := project(hole.ball)
+	if impact>0: draw_arc(center,(6-4*impact)*view_scale,0,TAU,24,Color(SUN,impact),2)
+	if hole.state == Hole.State.AIM and power_fraction>0:
+		var runout := Hole.free_roll_distance(power_fraction)
+		if sim:
+			runout *= Hole.DRAG/sim.drag
+			if sim.compass:
+				var path = sim.projection(direction,runout)
+				draw_line(project(hole.ball),project(path[0]),Color(SUN,0.55),1.5,true)
+				draw_line(project(path[0]),project(path[1]),SUN,2,true)
+		var stop := hole.ball + direction * runout
+		if (not sim or sim.rails.is_empty()) and layout <= 0 and not hole.practice_slope and Rect2(Vector2.ONE * Hole.RADIUS, Hole.SIZE - Vector2.ONE * 2.0 * Hole.RADIUS).has_point(stop):
+			draw_arc(project(stop), maxf(3.0, 1.25 * view_scale), 0, TAU, 20, SUN, 1.5, true)
+		for i in range(1, 5):
+			var dot := hole.ball + direction * minf(runout, 4.0 + 13.0 * power_fraction) * i / 4.0
+			if Rect2(Vector2.ZERO, Hole.SIZE).has_point(dot):
+				draw_circle(project(dot), maxf(1.0, view_scale * 0.55), Color("#fff6cc"), true, -1, true)
+	draw_circle(center + Vector2(1.1, 1.3) * view_scale, (Hole.RADIUS + 0.1) * view_scale, Color("#4a7953"), true, -1, true)
+	draw_circle(center, Hole.RADIUS * view_scale, hole.equipment.ball_color, true, -1, true)
+
+func draw_drop(rim: PackedVector2Array) -> void:
+	var t := drop_time / DROP_DURATION
+	# Cubic approach preserves the incoming velocity at the lip, then settles inside.
+	var point := entry_point.bezier_interpolate(entry_point + entry_velocity * (DROP_DURATION / 3.0),
+		hole.ball, hole.ball, t)
+	var center := project(point) + Vector2.DOWN * view_scale * (5.5 * t * t)
+	var radius := Hole.RADIUS * view_scale * (1.0 - 0.25 * t)
+	var ball_shape := PackedVector2Array()
+	for i in 32:
+		ball_shape.append(center + Vector2.from_angle(i * TAU / 32) * radius)
+	# Only the foreground turf hides the sinking ball. The rear edge stays behind it.
+	var foreground := rim.slice(0, 17)
+	var bottom := maxf(center.y + radius, project(hole.ball).y) + 10.0 * view_scale
+	foreground.append(Vector2(foreground[-1].x, bottom))
+	foreground.append(Vector2(foreground[0].x, bottom))
+	var shade := hole.equipment.ball_color.lerp(Color("#35483b"), smoothstep(0.1, 1.0, t))
+	if t < 0.22:
+		draw_circle(center, radius, shade, true, -1, true)
+	else:
+		for visible in Geometry2D.clip_polygons(ball_shape, foreground):
+			if visible.size() >= 3:
+				draw_colored_polygon(visible, shade)
+
+func draw_target(target: Vector2):
+	var cup := project(target)
 	var rim := PackedVector2Array()
 	for i in 32:
-		rim.append(project(Hole.CUP + Vector2.from_angle(i * TAU / 32) * Hole.CUP_RADIUS))
+		rim.append(project(target + Vector2.from_angle(i * TAU / 32) * Hole.CUP_RADIUS))
 	draw_colored_polygon(rim, Color("#172e29"))
 	# A lit rear wall and dark floor give the opening a recessed profile.
 	var wall := PackedVector2Array()
@@ -115,42 +196,10 @@ func _draw() -> void:
 	draw_line(cup, pole_top, Color("#fff2d4"), maxf(1.2, view_scale * 0.7), true)
 	draw_colored_polygon(PackedVector2Array([pole_top, pole_top + Vector2(7.2, 2.1) * view_scale,
 		pole_top + Vector2(0, 4.0) * view_scale]), Color("#ec6e50"))
-	if hole.state == Hole.State.HOLED:
-		if drop_time < DROP_DURATION:
-			draw_drop(rim)
-		return
-	var center := project(hole.ball)
-	if hole.state == Hole.State.AIM:
-		var runout := Hole.free_roll_distance(power_fraction)
-		var stop := hole.ball + direction * runout
-		if layout <= 0 and not hole.practice_slope and Rect2(Vector2.ONE * Hole.RADIUS, Hole.SIZE - Vector2.ONE * 2.0 * Hole.RADIUS).has_point(stop):
-			draw_arc(project(stop), maxf(3.0, 1.25 * view_scale), 0, TAU, 20, SUN, 1.5, true)
-		for i in range(1, 5):
-			var dot := hole.ball + direction * minf(runout, 4.0 + 13.0 * power_fraction) * i / 4.0
-			if Rect2(Vector2.ZERO, Hole.SIZE).has_point(dot):
-				draw_circle(project(dot), maxf(1.0, view_scale * 0.55), Color("#fff6cc"), true, -1, true)
-	draw_circle(center + Vector2(1.1, 1.3) * view_scale, (Hole.RADIUS + 0.1) * view_scale, Color("#4a7953"), true, -1, true)
-	draw_circle(center, Hole.RADIUS * view_scale, hole.equipment.ball_color, true, -1, true)
+	return rim
 
-func draw_drop(rim: PackedVector2Array) -> void:
-	var t := drop_time / DROP_DURATION
-	# Cubic approach preserves the incoming velocity at the lip, then settles inside.
-	var point := entry_point.bezier_interpolate(entry_point + entry_velocity * (DROP_DURATION / 3.0),
-		Hole.CUP, Hole.CUP, t)
-	var center := project(point) + Vector2.DOWN * view_scale * (5.5 * t * t)
-	var radius := Hole.RADIUS * view_scale * (1.0 - 0.25 * t)
-	var ball_shape := PackedVector2Array()
-	for i in 32:
-		ball_shape.append(center + Vector2.from_angle(i * TAU / 32) * radius)
-	# Only the foreground turf hides the sinking ball. The rear edge stays behind it.
-	var foreground := rim.slice(0, 17)
-	var bottom := maxf(center.y + radius, project(Hole.CUP).y) + 10.0 * view_scale
-	foreground.append(Vector2(foreground[-1].x, bottom))
-	foreground.append(Vector2(foreground[0].x, bottom))
-	var shade := hole.equipment.ball_color.lerp(Color("#35483b"), smoothstep(0.1, 1.0, t))
-	if t < 0.22:
-		draw_circle(center, radius, shade, true, -1, true)
-	else:
-		for visible in Geometry2D.clip_polygons(ball_shape, foreground):
-			if visible.size() >= 3:
-				draw_colored_polygon(visible, shade)
+var impact := 0.0
+func flash():
+	impact = 1
+	var tween = create_tween()
+	tween.tween_property(self,"impact",0.0,0.22)

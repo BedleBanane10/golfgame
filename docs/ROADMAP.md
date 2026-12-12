@@ -1,5 +1,9 @@
 # Von der Prüf-App bis zur Veröffentlichung
 
+## Phase 3 · Entwicklungskandidat 0.9.0
+
+[Die erste Hafenrunde](releases/0.9.0.md) deckt die beiden Wege bis zum gemeinsamen Boss ab. [Nachweise](releases/HAFENRUNDE.md). Vor dem Vertical Slice werden Linienwahl, Lesbarkeit und Spielgefühl auf echten Geräten bewertet. Weitere Biome und Meta-Fortschritt bleiben zurückgestellt.
+
 Die Entwicklung hat zwei getrennte Nachweise. Ein **spielbarer Entwicklungsstand** kann kostenlos im nativen Windows-Player, in einem iOS-Simulator und auf iPhone/iPad im kostenlosen Xogot-Lite-Editor erprobt werden, soweit die jeweilige Ausführung funktioniert. Vor dem Import Prüfpaket, Engineversion und Gerätekompatibilität prüfen. Ein **eigenständig installierbares iOS-Release** verlangt zusätzlich die signierte IPA, Bereitstellung, reale Installation und Update. Die Apple-Developer-Mitgliedschaft ist bis zur inhaltlich fertigen Fassung zurückgestellt. Ein Lauf in Xogot ermöglicht Feedback mit echtem Touch und Display. Er belegt weder die Laufzeit des eigenständigen Players noch die Signierung. [Xogot im australischen App Store](https://apps.apple.com/au/app/xogot-godot-for-ipad-iphone/id6469385251)
 
 | Phase | Konkretes Inkrement | Nachweis für den Abschluss |

@@ -3,11 +3,12 @@ config_version=5
 [application]
 config/name="Harbor Links"
 config/icon="res://app/icon.svg"
-config/version="0.5.0"
+config/version="0.9.0"
 config/build_number="local"
+config/test_metrics=true
 config/use_custom_user_dir=true
 config/custom_user_dir_name="GolfRoguelite"
-run/main_scene="res://app/main.tscn"
+run/main_scene="res://app/harbor.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
 [display]

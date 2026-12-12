@@ -20,12 +20,27 @@ jobs:
       - run: |
           python3 -m unittest discover -s tools/tests -v
           python3 tools/validate_content.py
-          "$GODOT" --headless --import
-          "$GODOT" --headless --script tests/smoke.gd
-          "$GODOT" --headless --script tests/contracts.gd
-          "$GODOT" --headless --script tests/short_putts.gd
-          timeout 30 "$GODOT" --headless --script tests/quay.gd
+          set -eo pipefail
+          run_checked() {
+            timeout 60 "$GODOT" --headless "$@" 2>&1 | tee "$RUNNER_TEMP/godot.log"
+            if grep -E "SCRIPT ERROR|^ERROR:" "$RUNNER_TEMP/godot.log"; then exit 1; fi
+          }
+          run_checked --import
+          run_checked --quit-after 5
+          for suite in tests/*.gd; do
+            run_checked --fixed-fps 60 --script "$suite"
+          done
+          for fps in 30 60 120; do
+            run_checked --fixed-fps "$fps" --script qa/shots/replay.gd -- "$fps"
+            grep -Fxq 'SHOT_REPLAY_DONE failures=0' "$RUNNER_TEMP/godot.log"
+          done
+          run_checked --fixed-fps 60 --script qa/shots/touch.gd
+          grep -Fxq 'TOUCH_SEQUENCES passed' "$RUNNER_TEMP/godot.log"
           python3 tools/package_mobile.py dist/Hafengruen-Xogot.zip
+          unzip -q dist/Hafengruen-Xogot.zip -d "$RUNNER_TEMP/mobile"
+          run_checked --path "$RUNNER_TEMP/mobile/HarborLinks" --import
+          run_checked --path "$RUNNER_TEMP/mobile/HarborLinks" --quit-after 5
+          grep -Fq "Build $GITHUB_RUN_NUMBER" "$RUNNER_TEMP/godot.log"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with: {name: mobile-project, path: dist/Hafengruen-Xogot.zip, retention-days: 30, if-no-files-found: error}
   windows:

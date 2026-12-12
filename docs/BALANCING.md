@@ -1,5 +1,11 @@
 # Balancing und statistische Auswertung
 
+## Hafenrunde 0.9.0
+
+content/economy.json setzt acht Schläge, maximal zwölf, eine Startmünze und je einen Schlag pro normalem Loch. Hafengrün zahlt eine Münze. Der Zonenstopp bringt zwei Münzen oder einen Schlag. Hafenmeister verlangt mindestens eine Bande im erfolgreichen Schlag. Ein Kauf kostet zwei Münzen, der einmalige Reserveschlag eine. Zuerst Ausrüstung aufwerten, dann passive Faktoren anwenden. Bandenerhalt ist auf 0,99 begrenzt.
+
+tests/bench.gd spielt Seed 17 mit beiden Ausrüstungen und beiden Routen in je sieben Schlägen. Die 120 Läufe in rounds.gd nutzen eine direkte Eröffnung und schaffen sechs. Damit liegt die optimierte Linie unter dem Richtwert von sieben bis zwölf. Vor einer Verschärfung sind menschliche Versuche nötig. In tests/builds.gd locht der Abprall-Ball in Werft-Variante 0 bei +41° und 95 % Startgeschwindigkeit nach vier Kontakten ein, in Variante 1 bei −27° und 94 % nach drei. Mit dem Handschuh verfehlen beide Linien das Ziel. Prozentwerte sind Simulationswerte nach der Kraftkurve.
+
 ## Womit wir anfangen
 
 Der erste Versuchsaufbau ist eine einzelne Gabelung. In der ersten Runde Ziel und vorhergesagte Linie notieren. Die nächste Runde wiederholt den Abschlag mit anderer Ausstattung. Erst nach beiden Versuchen nach dem bevorzugten Weg und dem Grund fragen. Bei der nächsten Person die Startreihenfolge tauschen. Die persönlichen Rückmeldungen werden als solche gekennzeichnet; eine kleine Stichprobe liefert konkrete Verständlichkeitsprobleme, keine belastbare allgemeine Siegquote.

@@ -1,5 +1,11 @@
 # Golf-Roguelite · Spielentwurf
 
+## Spielbare Regeln 0.9.0
+
+Hafengrün lässt die Wahl zwischen direktem Loch und Auftragsprämie. Der Planungshalt verändert die nächste Geometrie. Am Kai entscheidet das Loch über Kaufkontrolle im Shop oder kostenlosen Fund aus der Truhe. Die Werft belohnt eine vorbereitete Mehrfachbande, die Lagune einen gezielten Stopp vor dem Winkelwechsel. Nach dem gemeinsamen Fund verlangt die Schleuse einen Rückstoß gegen die Platte oder einen eigenen Bandentreffer, dann einen separaten Putt.
+
+Korkkern verkürzt den freien Auslauf, Messingrand verlängert die Bandenlinie. Fangnetz erlaubt eine schnellere Annäherung, der Kompass hilft beim Planen eines indirekten Schlags. Die Hafenkasse erhöht den Wert eines Auftrags, der Ring sichert einen riskanten Versuch. Der Handschuh bindet die Entscheidung, wann zu bremsen ist. Der Abprall-Ball erlaubt bei gleichem Startwinkel andere Ziele. [Vergleich und Werte](BALANCING.md).
+
 ## Was der Spieler tut
 
 Am Abschlag sind zwei Wege zu sehen. Zum Shop führt eine enge Bande. Die Truhe liegt auf der breiteren Linie. Mit Münzen und einem Abprall-Ball lohnt sich der Versuch zum Shop. Der Ball verfehlt den Ausgang und bleibt auf einer Auffangfläche liegen. Für einen weiteren Schlag kann der Spieler das Ziel erneut anspielen oder von seiner neuen Lage zur Truhe abbiegen. Sobald der Ball fällt, steht die Route fest.

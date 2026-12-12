@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.9.0 · Die erste Hafenrunde
+
+* P1–P3 verbinden den gemeinsamen Schlagvorrat, Ruhepunkte in v3 und zwei gleichzeitig erreichbare Ausgänge.
+* P4–P6 ergänzen sechs Fundstücke, zwei Aufwertungen, Werft und Lagune mit Varianten sowie den Schleusenwächter mit Rückstoß und Bandenlösung.
+* P7–P8 ergänzen Hauptmenü, Controller, Hafenbild, Ton, Pause, Wiederholung per Seed und lokale Messwerte. [Test und Grenzen](docs/releases/0.9.0.md).
+
 ## 0.5.0 · Planungshalt
 
 Nach dem Einlochen die Kai-Bande in der Vorschau einstellen und mit „Zum Kai“ festlegen. Die zweite Bahn übernimmt Münzen und Ausrüstung. [Test und Spielstände](docs/releases/0.5.0.md)

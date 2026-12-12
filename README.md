@@ -1,5 +1,11 @@
 # Harbor Links · Golf-Roguelite
 
+## Hafengrün · 0.9.0
+
+[Die erste Hafenrunde](docs/releases/0.9.0.md) führt über vier Bahnen bis zur Schleuse. [Versionsakte](docs/releases/HAFENRUNDE.md) · [Test-Releases](https://github.com/BedleBanane10/golfgame/releases)
+
+## Frühere Prüfstände
+
 Hafengrün ist die erste spielbare Messbahn. Am Abschlag zwischen Bremshandschuh und Abprall-Ball wählen. Der Handschuh bremst einmal je Bahn. Der goldene Ball erhält an der Bande mehr Schwung. „Bandenlinie“ stellt für beide denselben Versuch ein. [Kurztest 0.2.0](docs/releases/0.2.0.md) Vier Schläge, Banden und ein erreichbares Loch genügen, um Eingabe, Stoppen und Neustart zu beurteilen. Der langfristige Entwurf verbindet erreichbare Golfwege mit Routenwahl und Build-Synergien.
 
 In 0.3.0 lässt sich am Tee ein freiwilliger Auftrag wählen. Ein Stopp auf der markierten Fläche bringt zwei Münzen oder einen zusätzlichen Schlag. [Zonenstopp ausprobieren](docs/releases/0.3.0.md)

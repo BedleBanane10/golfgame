@@ -106,10 +106,60 @@ def validate(root=EXAMPLE):
     return definitions
 
 
+
+def validate_harbor(root):
+    """Only registered run operations and fixed exit IDs can enter a player build."""
+    courses = load(root / 'courses.json')
+    exits = {'green': {'stop'}, 'quay': {'shop', 'chest'}, 'yard': {'fund'},
+             'lagoon': {'fund'}, 'lock': {'exit'}}
+    check(set(courses) == set(exits), 'unknown course')
+
+    def point(p):
+        check(isinstance(p, list) and len(p) == 2 and
+              all(type(x) in (int, float) and 0 <= x <= limit
+                  for x, limit in zip(p, (148, 64))), 'invalid position')
+
+    for ident, course in courses.items():
+        check(set(course['cups']) == exits[ident], 'unknown exit')
+        point(course['tee'])
+        for target in course['cups'].values():
+            point(target)
+        variants = course.get('variants', [])
+        if ident in ('yard', 'lagoon'):
+            check(len(variants) == 2 and variants[0] != variants[1], 'missing layout')
+            x, y, w, h = course['zone']
+            point([x, y])
+            point([x+w, y+h])
+            check(min(w, h) > 0, 'invalid landing zone')
+        for group in [course['rails'], *variants, [course['plate']] if ident == 'lock' else []]:
+            for segment in group:
+                point(segment[:2])
+                point(segment[2:])
+                check(segment[:2] != segment[2:], 'empty segment')
+    boss = courses['lock']
+    check(0 < boss['speed'] <= 148 and 1 <= boss['mass'] <= 2 and
+          len(boss['launch']) == 2, 'invalid boss')
+    for origin in boss['launch']:
+        point(origin)
+    economy = load(root / 'economy.json')
+    ids = {'cork', 'net', 'brass', 'cash', 'ring', 'compass', 'precision', 'hardened', 'stroke'}
+    check(set(economy['stock']) == ids, 'unknown effect')
+    for name, text, price, amount in economy['stock'].values():
+        check(name and text and type(price) is int and 0 < price <= 9 and
+              type(amount) in (int, float) and 0 < amount <= 2, 'invalid item')
+    check(0 < economy['start'] <= economy['cap'] <= 24 and economy['coins'] >= 0, 'invalid budget')
+    jobs = load(root / 'contracts/hafengruen.json')['offers']
+    check([job['id'] for job in jobs] == ['zone.coins', 'zone.stroke'], 'invalid contracts')
+    for job in [*jobs, economy['master']]:
+        check(job['reward'] in ('coins', 'strokes') and type(job['amount']) is int and
+              0 < job['amount'] <= 9, 'invalid reward')
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('root', nargs='?', type=Path, default=EXAMPLE)
     try:
+        validate_harbor(Path(__file__).resolve().parents[1] / 'content')
         print(f'Validated {len(validate(parser.parse_args().root))} content definitions')
     except (OSError, ValueError) as error:
         parser.exit(1, str(error) + '\n')
