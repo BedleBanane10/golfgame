@@ -28,7 +28,7 @@ func replay(game: Main, shot: Dictionary, fps: int) -> bool:
 			game.equipment_buttons[i].pressed.emit()
 	expect(game.hole.equipment.id == StringName(gear_id), shot.name, "unexpected equipment")
 	game.angle.value = shot.angle
-	game.power.value = shot.power
+	game.set_launch_power(float(shot.power) / 100.0)
 	game.stroke_button.pressed.emit()
 	var first_frame := Engine.get_process_frames()
 	var ticks := 0

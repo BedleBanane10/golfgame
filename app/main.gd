@@ -12,9 +12,38 @@ const START_ITEMS: Array[Hole.Equipment] = [Hole.GLOVE, Hole.REBOUND]
 var equipment_buttons: Array[Button] = []
 var contract_pick := OptionButton.new()
 var bank_line := Button.new()
+const PRACTICE_DISTANCES := [4, 24, 8, 40, 12, 60]
+var practice := ""
+var trial := 0
+var trial_done := false
+var errors: Array[float] = [0.0, 0.0]
+
+# Fine putts use the original response. Blend the distance slope continuously
+# over 25–45% pull; thereafter each unit of pull adds the same distance.
+static func launch_power(fraction: float) -> float:
+	var x := clampf(fraction, 0.0, 1.0)
+	if x <= 0.25:
+		return x
+	var blend := minf(x - 0.25, 0.20)
+	var slope := (1.0 - 0.0625 - 0.05) / 0.65
+	var distance := 0.0625 + 0.5 * blend + (slope - 0.5) * blend * blend / 0.40
+	return sqrt(distance + slope * maxf(x - 0.45, 0.0))
+
+func set_launch_power(target: float) -> void:
+	var low := 0.0
+	var high := 1.0
+	for i in 32:
+		var mid := (low + high) * 0.5
+		if launch_power(mid) < target:
+			low = mid
+		else:
+			high = mid
+	power.value = high * 100.0
+
 var tee_angle := -12.0
 var tee_power := 68.0
-var previous_aim := Vector2.ZERO
+var previous_angle := 0.0
+var previous_power := 0.0
 var hole := Hole.new()
 var board := Fairway.new()
 var status := Label.new()
@@ -53,6 +82,9 @@ func _ready() -> void:
 		contract_pick.set_item_metadata(contract_pick.item_count - 1, id)
 		if id == hole.contract_id:
 			contract_pick.select(contract_pick.item_count - 1)
+	for mode: String in ["Putt-Test A", "Putt-Test B", "Rampe"]:
+		contract_pick.add_item(mode)
+		contract_pick.set_item_metadata(contract_pick.item_count - 1, mode)
 	header.add_child(contract_pick)
 	contract_pick.item_selected.connect(select_contract)
 	var version_label := Label.new()
@@ -61,6 +93,7 @@ func _ready() -> void:
 	header.add_child(version_label)
 	board.hole = hole
 	board.pull_started.connect(begin_pull)
+	board.drop_finished.connect(refresh_round)
 	board.aim_changed.connect(set_pull_aim)
 	board.pull_finished.connect(end_pull)
 	board.custom_minimum_size = Vector2(0, 80)
@@ -86,7 +119,7 @@ func _ready() -> void:
 		equipment_buttons.append(button)
 		button.pressed.connect(select_equipment.bind(item))
 	bank_line.text = "Bandenlinie"
-	bank_line.tooltip_text = "Richtung −22° und Kraft 81 % einstellen"
+	bank_line.tooltip_text = "Vergleichsschlag über zwei Banden einstellen"
 	bank_line.custom_minimum_size.y = 44
 	choices.add_child(bank_line)
 	bank_line.pressed.connect(set_bank_line)
@@ -97,6 +130,11 @@ func _ready() -> void:
 	column.add_child(settings)
 	add_slider(settings, angle, angle_label, -180, 180, -12)
 	add_slider(settings, power, power_label, 1, 100, 68)
+	power.step = 0.000001
+	power.scrollable = false
+	power.gui_input.connect(power_shortcut)
+	set_launch_power(0.68)
+	tee_power = power.value
 	angle.value_changed.connect(func(_v): update_aim())
 	power.value_changed.connect(func(_v): update_aim())
 	var actions := HBoxContainer.new()
@@ -140,6 +178,11 @@ func add_slider(parent: Control, slider: HSlider, label: Label, low: int, high: 
 	slider.custom_minimum_size.y = 35
 	box.add_child(slider)
 
+func power_shortcut(event: InputEvent) -> void:
+	if power.editable and (event.is_action_pressed("ui_right", true) or event.is_action_pressed("ui_left", true)):
+		power.value += 1.0 if event.is_action_pressed("ui_right", true) else -1.0
+		power.accept_event()
+
 func update_insets() -> void:
 	var insets := Rect2i()
 	if OS.get_name() in ["iOS", "Android"]:
@@ -156,49 +199,82 @@ func update_insets() -> void:
 
 func update_aim() -> void:
 	board.direction = Vector2.from_angle(deg_to_rad(angle.value))
-	board.power_fraction = power.value / 100.0
+	board.power_fraction = power.value / 100.0 if practice == "Putt-Test A" else launch_power(power.value / 100.0)
 	angle_label.text = "Richtung  %d°" % roundi(angle.value)
-	power_label.text = "Kraft %d %% · frei %.1f m" % [roundi(power.value), Hole.free_roll_distance(board.power_fraction)]
+	power_label.text = "%d %% · Rollweg %.1f m · Loch %.1f m" % [roundi(power.value), Hole.free_roll_distance(board.power_fraction), hole.ball.distance_to(Hole.CUP)]
 	board.queue_redraw()
 
 func begin_pull() -> void:
-	previous_aim = Vector2(angle.value, power.value)
+	previous_angle = angle.value
+	previous_power = power.value
 	stroke_button.disabled = true
 
 func set_pull_aim(direction: Vector2, fraction: float) -> void:
 	angle.value = roundi(rad_to_deg(direction.angle()))
-	power.value = roundi(fraction * 100.0)
+	power.value = fraction * 100.0
 
 func end_pull(cancelled: bool) -> void:
 	if cancelled:
-		angle.value = previous_aim.x
-		power.value = previous_aim.y
+		angle.value = previous_angle
+		power.value = previous_power
 	refresh_round()
 
 func select_contract(index: int) -> void:
-	hole.select_contract(contract_pick.get_item_metadata(index))
+	var id: String = contract_pick.get_item_metadata(index)
+	if id in ["Putt-Test A", "Putt-Test B", "Rampe"]:
+		practice = id
+		trial = 0
+		errors.fill(0.0)
+		start_trial()
+		return
+	hole.select_contract(id)
+	refresh_round()
+
+func start_trial() -> void:
+	hole = Hole.new()
+	board.hole = hole
+	hole.practice_slope = practice == "Rampe"
+	hole.ball = Vector2(56,32) if hole.practice_slope else Vector2(40,32)
+	board.practice_target = Vector2.INF if hole.practice_slope else hole.ball + Vector2.RIGHT * float(PRACTICE_DISTANCES[trial])
+	board.fast_pass = false
+	board.drop_time = board.DROP_DURATION
+	board.set_process(false)
+	trial_done = false
+	angle.value = 0
+	power.value = 15
+	update_aim()
 	refresh_round()
 
 func set_bank_line() -> void:
 	if hole.strokes_taken == 0:
 		angle.value = -22
-		power.value = 81
+		set_launch_power(0.81)
 
 func select_equipment(item: Hole.Equipment) -> void:
 	hole.choose(item)
 	refresh_round()
 
 func activate() -> void:
+	if board.drop_time < board.DROP_DURATION:
+		return
 	if board.pointer != Fairway.NONE:
+		return
+	if trial_done:
+		if practice != "Rampe":
+			trial += 1
+		if trial >= PRACTICE_DISTANCES.size():
+			restart()
+		else:
+			start_trial()
 		return
 	if hole.state == Hole.State.AIM:
 		board.fast_pass = false
-		if hole.strokes_taken == 0:
+		if hole.strokes_taken == 0 and practice.is_empty():
 			tee_angle = angle.value
 			tee_power = power.value
 		if not checkpoint_path.is_empty() and not hole.contract_id.is_empty():
 			checkpoint_error = Checkpoint.save(hole, checkpoint_path) != OK
-		hole.shoot(board.direction, power.value / 100.0)
+		hole.shoot(board.direction, board.power_fraction)
 	elif hole.state == Hole.State.ROLL:
 		hole.brake()
 	else:
@@ -206,9 +282,15 @@ func activate() -> void:
 	refresh_round()
 
 func restart() -> void:
+	board.drop_time = board.DROP_DURATION
+	board.set_process(false)
 	board.finish_pull(true)
 	board.fast_pass = false
-	if not checkpoint_path.is_empty() and Checkpoint.clear(checkpoint_path) != OK:
+	var was_practice := not practice.is_empty()
+	practice = ""
+	trial_done = false
+	board.practice_target = Vector2.INF
+	if not was_practice and not checkpoint_path.is_empty() and Checkpoint.clear(checkpoint_path) != OK:
 		status.text = "Neustart fehlgeschlagen: Spielstand konnte nicht entfernt werden"
 		return
 	checkpoint_error = false
@@ -223,14 +305,14 @@ func restart() -> void:
 	refresh_round()
 
 func refresh_round() -> void:
-	contract_pick.disabled = hole.strokes_taken > 0
+	contract_pick.disabled = hole.strokes_taken > 0 or not practice.is_empty()
 	angle.editable = hole.state == Hole.State.AIM
 	power.editable = angle.editable
 	for i in START_ITEMS.size():
 		var button := equipment_buttons[i]
 		button.set_pressed_no_signal(hole.equipment == START_ITEMS[i])
-		button.disabled = hole.strokes_taken > 0
-	bank_line.disabled = hole.strokes_taken > 0
+		button.disabled = hole.strokes_taken > 0 or not practice.is_empty()
+	bank_line.disabled = hole.strokes_taken > 0 or not practice.is_empty()
 	var gear_status := "Mehr Rückprall an der Bande"
 	if hole.equipment.brake_retention < 1.0:
 		gear_status = "Bremse bereit" if hole.brake_ready else "Bremse verbraucht"
@@ -242,13 +324,26 @@ func refresh_round() -> void:
 		Hole.State.ROLL:
 			status.text = "Zu schnell am Loch" if board.fast_pass else "Ball rollt  ·  %s" % gear_status
 			stroke_button.text = "Bremsen" if hole.equipment.brake_retention < 1.0 else "Rollt …"
-			stroke_button.disabled = not hole.brake_ready
+			stroke_button.disabled = not hole.brake_ready or not practice.is_empty()
 		Hole.State.HOLED:
-			status.text = "Eingelocht  ·  Schläge: %d" % hole.strokes_taken
-			stroke_button.text = "Noch einmal"
+			var falling := board.drop_time < board.DROP_DURATION
+			status.text = "Ball fällt …" if falling else "Eingelocht  ·  Schläge: %d" % hole.strokes_taken
+			stroke_button.text = "Rollt …" if falling else "Noch einmal"
+			stroke_button.disabled = falling
 		Hole.State.EMPTY:
 			status.text = "Keine Schläge übrig"
 			stroke_button.text = "Noch einmal"
+	if hole.lip_out and hole.state in [Hole.State.ROLL, Hole.State.AIM]:
+		status.text = "Am Lochrand abgelenkt"
+	if not practice.is_empty():
+		if trial_done:
+			status.text = "Rampe · Ball ruht" if hole.practice_slope else "%d m · Abweichung %.1f m" % [PRACTICE_DISTANCES[trial], hole.ball.distance_to(board.practice_target)]
+			if board.practice_target.is_finite() and trial == 5:
+				status.text += " · Ø kurz %.1f / mittel %.1f m" % [errors[0] / 3.0, errors[1] / 3.0]
+			stroke_button.text = "Noch einmal" if hole.practice_slope else ("Fertig" if trial == 5 else "Nächster Putt")
+			stroke_button.disabled = false
+		elif hole.state == Hole.State.AIM:
+			status.text = "Rampe · Pfeile zeigen bergab" if hole.practice_slope else "%d/6 · Zielring bei %d m" % [trial + 1, PRACTICE_DISTANCES[trial]]
 	if not hole.contract_id.is_empty():
 		var reward := hole.contracts.label(hole.contract_id)
 		status.text += "  ·  %s %s" % ["Erhalten" if hole.paid else "Zonenstopp", reward]
@@ -258,13 +353,22 @@ func refresh_round() -> void:
 	board.queue_redraw()
 
 func _physics_process(delta: float) -> void:
+	var before := hole.ball
+	var velocity := hole.velocity
 	var fast_inside := hole.ball.distance_squared_to(Hole.CUP) <= Hole.CUP_RADIUS * Hole.CUP_RADIUS and hole.velocity.length() > Hole.CAPTURE_SPEED
 	hole.step(delta)
+	if hole.lip_out:
+		status.text = "Am Lochrand abgelenkt"
+	if hole.state == Hole.State.HOLED and not velocity.is_zero_approx():
+		board.start_drop(before, velocity)
 	if fast_inside and not board.fast_pass and hole.ball.distance_squared_to(Hole.CUP) > Hole.CUP_RADIUS * Hole.CUP_RADIUS:
 		board.fast_pass = true
 		refresh_round()
 	board.queue_redraw()
 	if hole.state != Hole.State.ROLL:
+		trial_done = not practice.is_empty()
+		if board.practice_target.is_finite():
+			errors[trial % 2] += hole.ball.distance_to(board.practice_target)
 		if not checkpoint_path.is_empty() and not hole.contract_id.is_empty():
 			checkpoint_error = Checkpoint.save(hole, checkpoint_path) != OK
 		refresh_round()
