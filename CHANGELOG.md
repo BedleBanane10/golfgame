@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.5.0 · Planungshalt
+
+Nach dem Einlochen die Kai-Bande in der Vorschau einstellen und mit „Zum Kai“ festlegen. Die zweite Bahn übernimmt Münzen und Ausrüstung. [Test und Spielstände](docs/releases/0.5.0.md)
+
 ## 0.4.0 · Kraftvergleich und Lochkante
 
 Auf dem Grün ziehen, am Rand auch aus der Feldmitte. Zug und Regler dosieren kurze Putts fein und verlängern mittlere und lange Schläge gleichmäßig. Im Auftragsmenü stehen sechs Vergleichsputts mit alter (A) und neuer (B) Kraftkurve sowie eine Übungsrampe bereit. Die Lochkante berücksichtigt Tempo und seitlichen Versatz.
