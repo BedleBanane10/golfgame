@@ -133,7 +133,7 @@ func play():
 		button("Gleiche Runde",setup.bind(s.key))
 		button("Menü",menu)
 		return
-	hud = line("Bahn %d   ·   %d Schläge   ·   %d Münzen" % [s.course,s.strokes,s.coins])
+	hud = line("%d · %s   |   %d Schläge   ·   %d Münzen" % [s.course,Run.Hole.Courses.data[run.hole.course].name,s.strokes,s.coins])
 	if s.phase in ["SHOP","CHEST","REWARD"]:
 		line("Shop · Mehrfachkauf möglich" if s.phase=="SHOP" else "Ein Fundstück wählen",21)
 		for id in s.offers:
@@ -150,7 +150,10 @@ func play():
 		bar()
 		button("Ohne",choose.bind(""))
 		button("Zone · +1 Schlag",choose.bind("zone.stroke"))
-		button("Über Bande einlochen · +2 Münzen",choose.bind("master"))
+		if "master" in run.plan.contracts:
+			button("Über Bande einlochen · +2 Münzen",choose.bind("master"))
+		else:
+			button("Zone · +2 Münzen",choose.bind("zone.coins"))
 		return
 	board = Board.new()
 	board.hole = run.hole

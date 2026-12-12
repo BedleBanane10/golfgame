@@ -24,7 +24,11 @@ func configure(id: String, variant:=0, extra:=0):
 		var xy = data.cups[name]
 		cups[name] = Vector2(xy[0],xy[1])
 	rails.clear()
-	for r in data.rails:
+	if data.has("zone"):
+		contracts.zone = Rect2(data.zone[0],data.zone[1],data.zone[2],data.zone[3])
+	var segments = data.rails.duplicate()
+	if data.has("variants"): segments.append_array(data.variants[variant])
+	for r in segments:
 		rails.append([Vector2(r[0],r[1]),Vector2(r[2],r[3])])
 	if extra>0:
 		rails.append([QUAY-RAILS[extra],QUAY+RAILS[extra]])

@@ -3,6 +3,7 @@ extends RefCounted
 const Hole = preload("res://app/hole_simulation.gd")
 const State = preload("res://app/run_state.gd")
 const Rewards = preload("res://app/rewards.gd")
+var plan
 var s := State.new()
 var hole := Hole.new()
 var history := []
@@ -16,6 +17,7 @@ func start(key: int, gear: String, contract: String) -> bool:
 	s.strokes = int(Rules.data.start)
 	s.coins = int(Rules.data.coins)
 	s.key = key
+	plan = preload("res://app/route_plan.gd").new(key)
 	hole.configure("green")
 	s.gear = gear
 	hole.choose(Hole.GLOVE if gear == "brake_glove" else Hole.REBOUND)
@@ -48,9 +50,6 @@ func tick() -> void:
 		return
 	s.phase = "RESOLVING"
 	var holed := hole.state == Hole.State.HOLED
-	if holed and s.course == 3:
-		s.phase = "VICTORY"
-		return
 	if holed and hole.contract_id=="master" and hole.banks>0:
 		hole.paid = true
 	if hole.paid:
@@ -66,12 +65,13 @@ func tick() -> void:
 	if holed:
 		if s.course == 1:
 			s.phase = "PLANNING"
-		else:
+		elif s.course == 2:
 			s.route = hole.exit_id
 			s.phase = s.route.to_upper()
-			var pool = Inventory.PASSIVES.duplicate()
-			for i in posmod(s.key,6): pool.push_back(pool.pop_front())
-			Inventory.offer(s,pool)
+			Inventory.offer(s,plan.offers[s.phase])
+		else:
+			s.phase = "REWARD"
+			Inventory.offer(s,plan.offers.REWARD)
 
 func decide(id: String) -> bool:
 	if s.phase in ["SHOP","CHEST","REWARD"]:
@@ -80,11 +80,12 @@ func decide(id: String) -> bool:
 		history.append(["choice",id])
 		if leave or s.phase!="SHOP":
 			s.offers = []
-			s.phase = "CONTRACT"
+			s.phase = "VICTORY" if s.phase=="REWARD" else "CONTRACT"
 		return true
 	if s.phase=="CONTRACT":
-		if id not in ["","zone.stroke","master"]: return false
-		new_hole("green",0,id)
+		if id not in plan.contracts: return false
+		var name := "yard" if s.route=="shop" else "lagoon"
+		new_hole(name,plan.variant[name],id)
 		history.append(["choice",id])
 		return true
 	if s.phase != "PLANNING" or id not in ["0","1","2"] or not hole.depart(int(id)):
@@ -111,7 +112,7 @@ func replay(cmd: Array) -> bool:
 	return s.phase != "ROLLING" and history.back()[3] == cmd[3]
 
 func snapshot() -> Array:
-	return [s.phase,s.course,s.route,s.strokes,s.coins,s.gear,s.items,s.offers,s.layout,s.armor,s.rescued,s.paid,hole.ball,hole.brake_ready,hole.contract_id,hole.paid]
+	return [plan.snapshot(),s.phase,s.course,s.route,s.strokes,s.coins,s.gear,s.items,s.offers,s.layout,s.armor,s.rescued,s.paid,hole.ball,hole.brake_ready,hole.contract_id,hole.paid]
 
 func new_hole(name: String, variant: int, contract: String):
 	s.course += 1
