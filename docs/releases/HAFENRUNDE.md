@@ -16,7 +16,24 @@ Stand 12. Dezember 2026. Ausgangspunkt c33fb54 auf main, [Build 20](https://gith
 
 22–25 wurden beim Korrigieren der Vorgängerszene im Update-Test ersetzt. Das Testprojekt startet zum Setzen der ursprünglichen Marke gezielt die alte Szene. Das Update startet die neue Hauptszene. Bei 26 und 27 erkannte Vision die Schaltfläche, aber die klein gesetzte Versionszeile nicht zuverlässig. Die Prüfungen 34–41 ersetzen 26–33. Sie vergleichen die Menütexte der aktualisierten App mit der installierten Versions- und Buildnummer und dem alten Marker. Zusätzlich werden der sichtbare Menüeintrag im Screenshot und die unveränderten Bytes der Markendatei geprüft.
 
-P0 wurde mit b861aba in main aufgenommen. Die ursprünglichen Pakete von [Build 19](https://github.com/BedleBanane10/golfgame/releases/tag/v0.5.0-build.19) und die [integrierte Fassung 21](https://github.com/BedleBanane10/golfgame/releases/tag/v0.5.0-build.21) besitzen eigene Prüfsummen. Für P8 ist d588edb der geprüfte Quellstand. Offene native Ergebnisse in der Tabelle vor Archivierung prüfen.
+P0 wurde mit b861aba in main aufgenommen. Die ursprünglichen Pakete von [Build 19](https://github.com/BedleBanane10/golfgame/releases/tag/v0.5.0-build.19) und die [integrierte Fassung 21](https://github.com/BedleBanane10/golfgame/releases/tag/v0.5.0-build.21) besitzen eigene Prüfsummen. Für P8 ist d588edb der geprüfte Quellstand. Alle zehn Archivierungen wurden abgeschlossen. Die acht Stände P1–P8 und die beiden 0.5.0-Builds besitzen jeweils drei geprüfte Downloads und ein eigenes SHA-256-Manifest.
+
+## Dauerhafte Pakete
+
+Die neueste Spielfassung ist 0.9.0, Build 35. Die Nummer gibt die Reihenfolge der CI-Läufe an. Die Quellrevision des Tags steht im jeweiligen Release. Für jeden Stand enthält SHA256SUMS.txt die Hashwerte der drei Downloads.
+
+| Paket | Download | Commit |
+|---|---|---|
+| Original | [Hafengrün 0.5.0 · Build 19](https://github.com/BedleBanane10/golfgame/releases/tag/v0.5.0-build.19) | 696489db34c8 |
+| P0 | [Hafengrün 0.5.0 · Build 21](https://github.com/BedleBanane10/golfgame/releases/tag/v0.5.0-build.21) | a52a795552eb |
+| P1 | [Hafengrün 0.5.1 · Build 41](https://github.com/BedleBanane10/golfgame/releases/tag/v0.5.1-build.41) | 2b4657601ffd |
+| P2 | [Hafengrün 0.5.2 · Build 39](https://github.com/BedleBanane10/golfgame/releases/tag/v0.5.2-build.39) | 9db58bf55510 |
+| P3 | [Hafengrün 0.6.0 · Build 38](https://github.com/BedleBanane10/golfgame/releases/tag/v0.6.0-build.38) | eafae145e422 |
+| P4 | [Hafengrün 0.7.0 · Build 34](https://github.com/BedleBanane10/golfgame/releases/tag/v0.7.0-build.34) | 7d744aa19cc3 |
+| P5 | [Hafengrün 0.7.5 · Build 40](https://github.com/BedleBanane10/golfgame/releases/tag/v0.7.5-build.40) | e5972807127a |
+| P6 | [Hafengrün 0.8.0 · Build 36](https://github.com/BedleBanane10/golfgame/releases/tag/v0.8.0-build.36) | 482f4fa594d2 |
+| P7 | [Hafengrün 0.8.5 · Build 37](https://github.com/BedleBanane10/golfgame/releases/tag/v0.8.5-build.37) | cff93e65a0e1 |
+| P8 | [Hafengrün 0.9.0 · Build 35](https://github.com/BedleBanane10/golfgame/releases/tag/v0.9.0-build.35) | d588edbad8f9 |
 
 ## Lokaler Nachweis
 
