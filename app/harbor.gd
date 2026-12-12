@@ -52,6 +52,12 @@ func _ready():
 	menu()
 	if metrics_enabled: stats = preload("res://app/run_metrics.gd").new()
 	print("GOLF_PROBE_READY ",build)
+	# Only the update fixture provides this sentinel. Record what the menu rendered.
+	if Marker.read()=="0.0.0 · 1":
+		var receipt = FileAccess.open("user://menu-update.txt",FileAccess.WRITE)
+		if receipt:
+			for child in column.get_children():
+				if child is Label: receipt.store_line(child.text)
 
 func clear():
 	board = null
