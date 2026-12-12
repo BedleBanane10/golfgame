@@ -32,6 +32,8 @@ def main():
     bundle = 'org.golfroguelite.probe'
     command('xcrun', 'simctl', 'launch', udid, bundle)
     # The iOS release player may route prints away from stdout. Verify the HUD itself.
+    receipt = marker.with_name('menu-update.txt')
+    expected = current.replace(' · ', ' · Build ') + ' · Marke ' + OLD_MARKER
     with tempfile.TemporaryDirectory() as tmp:
         reader = Path(tmp) / 'read-hud'
         command('xcrun', 'swiftc', 'ci/read_hud.swift', '-o', reader)
@@ -39,12 +41,14 @@ def main():
             command('xcrun', 'simctl', 'io', udid, 'screenshot', output / 'simulator.png')
             result = command(reader, output / 'simulator.png', capture_output=True, text=True)
             log = result.stdout.strip()
-            if ('hafengrün' in log.casefold() and 'hafenrunde' in log.casefold()
-                and 'marke' in log.casefold() and '0.0.0' in log):
+            menu = receipt.read_text() if receipt.exists() else ''
+            if ('neue hafenrunde' in log.casefold() and 'Hafengrün' in menu
+                    and expected in menu):
+                log += '\n' + menu
                 break
             time.sleep(3)
         else:
-            raise RuntimeError('Main HUD not visible in simulator screenshot. Recognized: ' + log)
+            raise RuntimeError('Main HUD not visible in simulator screenshot. Recognized: ' + log + ' Menu: ' + menu)
     if marker.read_bytes() != original:
         raise RuntimeError('The running app changed the saved marker')
     log += f'\nUpdated {OLD_MARKER} to {current} without uninstall. Original marker verified.\n'
