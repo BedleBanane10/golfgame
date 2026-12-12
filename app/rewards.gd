@@ -5,5 +5,5 @@ static func grant(s, event: String, coins: int, strokes: int) -> bool:
 		return false
 	s.paid[event] = true
 	s.coins += coins
-	s.strokes = mini(12, s.strokes + strokes)
+	s.strokes = mini(int(preload("res://content/economy.json").data.cap), s.strokes + strokes)
 	return true

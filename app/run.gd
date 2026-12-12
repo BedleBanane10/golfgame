@@ -7,11 +7,14 @@ var s := State.new()
 var hole := Hole.new()
 var history := []
 var ticks := 0
-var brake_tick := -1
+const Inventory = preload("res://app/inventory.gd")
+const Rules = Inventory.Rules
 
 func start(key: int, gear: String, contract: String) -> bool:
 	if not history.is_empty() or gear not in ["brake_glove","rebound_ball"] or not hole.select_contract(contract):
 		return false
+	s.strokes = int(Rules.data.start)
+	s.coins = int(Rules.data.coins)
 	s.key = key
 	hole.configure("green")
 	s.gear = gear
@@ -48,11 +51,16 @@ func tick() -> void:
 	if holed and s.course == 3:
 		s.phase = "VICTORY"
 		return
+	if holed and hole.contract_id=="master" and hole.banks>0:
+		hole.paid = true
 	if hole.paid:
 		var offer = hole.contracts.offers[hole.contract_id]
-		Rewards.grant(s,"contract%d" % s.course,int(offer.amount) if offer.reward == "coins" else 0,int(offer.amount) if offer.reward == "strokes" else 0)
+		Rewards.grant(s,"contract%d" % s.course,(int(offer.amount) if offer.reward == "coins" else 0)+int("cash" in s.items),int(offer.amount) if offer.reward == "strokes" else 0)
 	if holed:
-		Rewards.grant(s,"cup%d" % s.course,1 if s.course == 1 else 0,1)
+		Rewards.grant(s,"cup%d" % s.course,int(Rules.data.opening) if s.course == 1 else 0,int(Rules.data.cup))
+	if s.strokes==0 and "ring" in s.items and not s.rescued:
+		s.rescued = Rewards.grant(s,"rescue",0,1)
+		hole.state = Hole.State.AIM
 	hole.strokes_left = s.strokes
 	s.phase = "DEFEAT" if s.strokes == 0 else "AIM"
 	if holed:
@@ -61,11 +69,22 @@ func tick() -> void:
 		else:
 			s.route = hole.exit_id
 			s.phase = s.route.to_upper()
+			var pool = Inventory.PASSIVES.duplicate()
+			for i in posmod(s.key,6): pool.push_back(pool.pop_front())
+			Inventory.offer(s,pool)
 
 func decide(id: String) -> bool:
-	if s.phase in ["SHOP","CHEST"] and id=="leave":
-		Rewards.grant(s,"visit",1 if s.route=="shop" else 0,1 if s.route=="chest" else 0)
-		s.phase = "VICTORY"
+	if s.phase in ["SHOP","CHEST","REWARD"]:
+		var leave := id=="leave" and s.phase=="SHOP"
+		if not leave and not Inventory.take(s,id): return false
+		history.append(["choice",id])
+		if leave or s.phase!="SHOP":
+			s.offers = []
+			s.phase = "CONTRACT"
+		return true
+	if s.phase=="CONTRACT":
+		if id not in ["","zone.stroke","master"]: return false
+		new_hole("green",0,id)
 		history.append(["choice",id])
 		return true
 	if s.phase != "PLANNING" or id not in ["0","1","2"] or not hole.depart(int(id)):
@@ -93,3 +112,13 @@ func replay(cmd: Array) -> bool:
 
 func snapshot() -> Array:
 	return [s.phase,s.course,s.route,s.strokes,s.coins,s.gear,s.items,s.offers,s.layout,s.armor,s.rescued,s.paid,hole.ball,hole.brake_ready,hole.contract_id,hole.paid]
+
+func new_hole(name: String, variant: int, contract: String):
+	s.course += 1
+	hole = Hole.new()
+	hole.choose(Hole.GLOVE if s.gear=="brake_glove" else Hole.REBOUND)
+	hole.configure(name,variant)
+	hole.select_contract(contract)
+	Inventory.apply(s,hole)
+	hole.strokes_left = s.strokes
+	s.phase = "AIM"

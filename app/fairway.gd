@@ -96,7 +96,7 @@ func _draw() -> void:
 		for point in [a, b]:
 			draw_circle(point, view_scale, Color("#52392f"))
 			draw_circle(point, 0.55 * view_scale, Color("#f4cf86"))
-	if not hole.contract_id.is_empty() and preview < 0:
+	if hole.contract_id not in ["","master"] and preview < 0:
 		var zone := hole.contracts.zone
 		var corners := quad(zone.position.x, zone.position.y, zone.end.x, zone.end.y)
 		var tint := Color("#f1cd78") if not hole.paid else Color("#c4dcc5")
@@ -115,8 +115,14 @@ func _draw() -> void:
 	var center := project(hole.ball)
 	if hole.state == Hole.State.AIM:
 		var runout := Hole.free_roll_distance(power_fraction)
+		if sim:
+			runout *= Hole.DRAG/sim.drag
+			if sim.compass:
+				var path = sim.projection(direction,runout)
+				draw_line(project(hole.ball),project(path[0]),Color(SUN,0.55),1.5,true)
+				draw_line(project(path[0]),project(path[1]),SUN,2,true)
 		var stop := hole.ball + direction * runout
-		if layout <= 0 and not hole.practice_slope and Rect2(Vector2.ONE * Hole.RADIUS, Hole.SIZE - Vector2.ONE * 2.0 * Hole.RADIUS).has_point(stop):
+		if (not sim or sim.rails.is_empty()) and layout <= 0 and not hole.practice_slope and Rect2(Vector2.ONE * Hole.RADIUS, Hole.SIZE - Vector2.ONE * 2.0 * Hole.RADIUS).has_point(stop):
 			draw_arc(project(stop), maxf(3.0, 1.25 * view_scale), 0, TAU, 20, SUN, 1.5, true)
 		for i in range(1, 5):
 			var dot := hole.ball + direction * minf(runout, 4.0 + 13.0 * power_fraction) * i / 4.0

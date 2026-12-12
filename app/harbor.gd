@@ -109,6 +109,8 @@ func contracts(id):
 	button("Ohne Auftrag",begin.bind(""))
 	button("+2 Münzen",begin.bind("zone.coins"))
 	button("+1 Schlag",begin.bind("zone.stroke"))
+	bar()
+	button("Hafenmeister · Über Bande einlochen +2 Münzen",begin.bind("master"))
 
 func begin(id):
 	run = Run.new()
@@ -132,10 +134,23 @@ func play():
 		button("Menü",menu)
 		return
 	hud = line("Bahn %d   ·   %d Schläge   ·   %d Münzen" % [s.course,s.strokes,s.coins])
-	if s.phase in ["SHOP","CHEST"]:
-		line("Shop · +1 Münze" if s.route=="shop" else "Truhe · +1 Schlag",24)
+	if s.phase in ["SHOP","CHEST","REWARD"]:
+		line("Shop · Mehrfachkauf möglich" if s.phase=="SHOP" else "Ein Fundstück wählen",21)
+		for id in s.offers:
+			var item = Run.Rules.data.stock[id]
+			bar()
+			var price = int(item[2]) if s.phase=="SHOP" else 0
+			button("%s · %s   %s" % [item[0],item[1],str(price)+" Münzen" if price else "Gratis"],choose.bind(id)).disabled = price>s.coins
+		if s.phase=="SHOP":
+			bar()
+			button("Verlassen",choose.bind("leave"))
+		return
+	if s.phase=="CONTRACT":
+		line("Zusatzauftrag",22)
 		bar()
-		button("Annehmen",choose.bind("leave"))
+		button("Ohne",choose.bind(""))
+		button("Zone · +1 Schlag",choose.bind("zone.stroke"))
+		button("Über Bande einlochen · +2 Münzen",choose.bind("master"))
 		return
 	board = Board.new()
 	board.hole = run.hole

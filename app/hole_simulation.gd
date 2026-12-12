@@ -7,6 +7,7 @@ var cups := {}
 var course := ""
 var exit_id := ""
 var boss
+var compass := false
 var banks := 0
 var drag := DRAG
 var capture := CAPTURE_SPEED
@@ -119,3 +120,21 @@ func step(dt: float) -> void:
 	if velocity.is_zero_approx() and (not boss or not boss.active):
 		settle_contract()
 		state = State.AIM if strokes_left>0 else State.EMPTY
+
+func _init():
+	contracts.offers["master"] = preload("res://content/economy.json").data.master
+
+func settle_contract() -> void:
+	if contract_id!="master": super.settle_contract()
+
+func projection(dir: Vector2, distance: float) -> Array:
+	var best := 1.0
+	var normal := Vector2.ZERO
+	for surface in surfaces:
+		var hit := Sweep.rail(ball,dir*distance,surface[0],surface[1],surface[2])
+		if hit.x<best:
+			best = hit.x
+			normal = Vector2(hit.y,hit.z)
+	var point := ball+dir*distance*best
+	var reflected := dir-normal*(1+equipment.wall_retention)*dir.dot(normal)
+	return [point,point+reflected.normalized()*minf(25,distance*(1-best)*reflected.length_squared())]
