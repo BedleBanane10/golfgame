@@ -24,7 +24,7 @@ Vier Bahnen, acht Startschläge und eine Entscheidung am Kai. Spiele ins obere L
 
 ## Teststand
 
-17 Godot-Testsuiten und 15 Python-Tests bestanden. Die [Auswertung](docs/MILESTONE_010.md) umfasst 36.000 simulierte Runs. Die IPA verwendet die geprüfte Gerätelaufzeit aus Build 35 mit den Spieldaten von Build 42. Paketstruktur und Spielstart der enthaltenen Daten wurden geprüft. Tests in LiveContainer auf echten Geräten, Windows-Ausführung und menschlicher Playtest stehen noch aus.
+17 Godot-Testsuiten und 15 Python-Tests bestanden. Die [Auswertung](docs/MILESTONE_010.md) umfasst 36.000 simulierte Runs. Der [GitHub-Build 42](https://github.com/BedleBanane10/golfgame/actions/runs/49030324079) hat die ARM64-IPA mit Xcode gebaut und den Windows-Start sowie das Update im iOS-Simulator erfolgreich geprüft. Die veröffentlichten Download-Dateien wurden erneut geladen und mit den SHA-256-Prüfsummen abgeglichen. Tests in LiveContainer auf echten Geräten und der menschliche Playtest stehen noch aus.
 
 ## Entwicklung
 

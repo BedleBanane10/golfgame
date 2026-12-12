@@ -13,7 +13,7 @@ from godot import ROOT, VERSION, checked_version, export
 
 BASE = "Hafengruen-0.10.0-Build-42-LiveContainer.ipa"
 URL = f"https://github.com/BedleBanane10/golfgame/releases/download/v0.10.0-build.42/{BASE}"
-SHA256 = "23fdf4a782790b56976ac49c7bb6dfdf2e120fa8dc564332190bf9eea90566af"
+SHA256 = "f4bbd28e4aa985a02a1fa453ec7e4e03c91cc903fc301c3edf5f6e842a08029b"
 APP = "Payload/Golf.app/"
 
 

@@ -90,6 +90,6 @@ Der Kontrolllauf variiert ausschließlich das Layout auf der Shoproute. Die Hypo
 - Netto-Routenkosten und Auswahlquoten im nächsten Durchlauf auswerten. Keine Freigabe allein anhand der synthetischen Siegquoten.
 
 
-## Exportstand
+## Veröffentlichtes Release
 
-Mit den SHA-256-geprüften Vorlagen von Godot 4.7.2 wurden eine Windows-x64-EXE und ein iOS-Xcode-Projekt erzeugt. Beim iOS-Export meldete Godot die fehlende Einstellung `application/boot_splash/fullsize`. Der Xcode-Projektexport war erfolgreich. Der lokale LiveContainer-Build 42 kombiniert den geprüften ARM64-Player aus Build 35 mit dem neu exportierten Spielpaket 0.10.0. Der Start des Spielpakets und die IPA-Struktur wurden geprüft. LiveContainer auf einem Gerät steht aus. Windows-Start und iOS-Build stehen aus. Das Xogot-Paket (49 KiB) wurde entpackt und headless bis zum Startsignal von Version 0.10.0 geprüft.
+[Hafengrün 0.10.0 · Build 42](https://github.com/BedleBanane10/golfgame/releases/tag/v0.10.0-build.42) enthält die mit Xcode gebaute unsignierte ARM64-IPA für LiveContainer, die Windows-x64-Version, das Xogot-Projekt und die Prüfsummen. [GitHub Actions](https://github.com/BedleBanane10/golfgame/actions/runs/49030324079) hat den Start unter Windows sowie das Update im iOS-Simulator mit erhaltener Testmarke geprüft. Die vier Downloads stimmen mit ihren GitHub-Prüfsummen überein. Die Prüfung auf echten Geräten steht aus.
