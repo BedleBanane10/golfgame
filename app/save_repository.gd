@@ -1,0 +1,53 @@
+extends RefCounted
+
+const Run = preload("res://app/run.gd")
+const CONTENT = 1
+var path: String
+var warning := ""
+
+func _init(file := "user://harbor.v3"):
+	path = ProjectSettings.globalize_path(file)
+
+func read(file: String):
+	if not FileAccess.file_exists(file):
+		return null
+	var f := FileAccess.open(file,FileAccess.READ)
+	if not f or f.get_length() > 65536:
+		return null
+	var data = f.get_var(false)
+	if not data is Array or data.size()!=4 or data[0]!=3 or data[1]!=CONTENT or not data[2] is Array or data[2].size()>64:
+		return null
+	var run := Run.new()
+	for cmd in data[2]:
+		if not cmd is Array or not run.replay(cmd):
+			return null
+	if run.history.is_empty() or not data[3] is Array or run.snapshot()!=data[3]:
+		return null
+	return run
+
+func resume():
+	var run = read(path)
+	if run == null and (FileAccess.file_exists(path) or FileAccess.file_exists(path+".bak")):
+		warning = "Spielstand beschädigt. Sicherung wird geprüft."
+		run = read(path+".bak")
+	if run and run.s.phase in ["VICTORY","DEFEAT"]:
+		return null
+	return run
+
+func save(run) -> bool:
+	if run.s.phase == "ROLLING" or run.history.is_empty():
+		return false
+	var tmp := path+".tmp"
+	var f := FileAccess.open(tmp,FileAccess.WRITE)
+	if not f or not f.store_var([3,CONTENT,run.history,run.snapshot()]):
+		return false
+	f.close()
+	if FileAccess.file_exists(path):
+		if read(path):
+			if DirAccess.copy_absolute(path,path+".copy") != OK or DirAccess.rename_absolute(path+".copy",path+".bak") != OK:
+				return false
+		else:
+			warning = "Defekte Datei separat gesichert."
+			if DirAccess.rename_absolute(path,path+".corrupt-"+str(Time.get_ticks_usec())) != OK:
+				return false
+	return DirAccess.rename_absolute(tmp,path)==OK

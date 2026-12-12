@@ -1,0 +1,21 @@
+extends SceneTree
+const Run = preload("res://app/run.gd")
+const Saves = preload("res://app/save_repository.gd")
+func _initialize():
+	var repo = Saves.new("user://test-run")
+	var r = Run.new()
+	assert(r.start(42,"brake_glove",""))
+	assert(repo.save(r))
+	assert(r.shoot(Vector2(110,-24),0.68))
+	assert(not repo.save(r))
+	assert(repo.resume().s.strokes==8)
+	while r.s.phase=="ROLLING": r.tick()
+	assert(r.s.phase=="PLANNING" and r.s.strokes==8 and r.s.coins==2)
+	assert(r.decide("0") and repo.save(r))
+	assert(repo.resume().snapshot()==r.snapshot())
+	for i in 8:
+		assert(r.shoot(Vector2.LEFT,0.01))
+		while r.s.phase=="ROLLING": r.tick()
+	assert(r.s.phase=="DEFEAT" and repo.save(r) and not repo.resume())
+	print("RUN OK")
+	quit()

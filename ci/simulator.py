@@ -39,7 +39,7 @@ def main():
             command('xcrun', 'simctl', 'io', udid, 'screenshot', output / 'simulator.png')
             result = command(reader, output / 'simulator.png', capture_output=True, text=True)
             log = result.stdout.strip()
-            if ('hafengrün' in log.casefold() and 'abschlagen' in log.casefold()
+            if ('hafengrün' in log.casefold() and 'hafenrunde' in log.casefold()
                 and 'marke' in log.casefold() and '0.0.0' in log):
                 break
             time.sleep(3)
