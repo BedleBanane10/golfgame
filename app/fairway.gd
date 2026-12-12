@@ -135,7 +135,7 @@ func _draw() -> void:
 	if hole.state==Hole.State.HOLED: return
 	var center := project(hole.ball)
 	if impact>0: draw_arc(center,(6-4*impact)*view_scale,0,TAU,24,Color(SUN,impact),2)
-	if hole.state == Hole.State.AIM:
+	if hole.state == Hole.State.AIM and power_fraction>0:
 		var runout := Hole.free_roll_distance(power_fraction)
 		if sim:
 			runout *= Hole.DRAG/sim.drag

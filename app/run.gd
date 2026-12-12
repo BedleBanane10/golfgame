@@ -135,7 +135,7 @@ func new_hole(name: String, variant: int, contract: String):
 	s.phase = "AIM"
 
 func abandon():
-	if s.phase=="ROLLING": return false
+	if s.phase in ["ROLLING","VICTORY","DEFEAT"] or history.is_empty(): return false
 	s.phase = "DEFEAT"
 	history.append(["choice","abandon"])
 	return true

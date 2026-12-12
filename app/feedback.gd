@@ -26,6 +26,7 @@ func _ready():
 		sounds[hz] = sound
 
 func tone(hz):
+	if DisplayServer.get_name()=="headless": return
 	player.stream = sounds[hz]
 	player.play()
 	if vibration and hz in [170,95,990] and OS.get_name() in ["iOS","Android"]:
@@ -36,3 +37,7 @@ func store():
 	settings.set_value("ui","reduced",reduced)
 	settings.set_value("ui","vibration",vibration)
 	settings.save(PATH)
+
+func _exit_tree():
+	player.stop()
+	player.stream = null

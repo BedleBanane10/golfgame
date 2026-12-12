@@ -4,6 +4,7 @@ const Run = preload("res://app/run.gd")
 const CONTENT = 1
 var path: String
 var warning := ""
+var verified_digest := ""
 
 func _init(file := "user://harbor.v3"):
 	path = ProjectSettings.globalize_path(file)
@@ -12,8 +13,9 @@ func read(file: String):
 	if not FileAccess.file_exists(file):
 		return null
 	var f := FileAccess.open(file,FileAccess.READ)
-	if not f or f.get_length() > 65536:
+	if not f or f.get_length()<12 or f.get_length() > 65536 or f.get_32()!=f.get_length()-4:
 		return null
+	f.seek(0)
 	var data = f.get_var(false)
 	if not data is Array or data.size()!=4 or data[0]!=3 or data[1]!=CONTENT or not data[2] is Array or data[2].size()>64:
 		return null
@@ -23,6 +25,7 @@ func read(file: String):
 			return null
 	if run.history.is_empty() or not data[3] is Array or run.snapshot()!=data[3]:
 		return null
+	if file==path: verified_digest = FileAccess.get_sha256(path)
 	return run
 
 func resume():
@@ -43,11 +46,17 @@ func save(run) -> bool:
 		return false
 	f.close()
 	if FileAccess.file_exists(path):
-		if read(path):
+		if (verified_digest!="" and verified_digest==FileAccess.get_sha256(path)) or read(path):
 			if DirAccess.copy_absolute(path,path+".copy") != OK or DirAccess.rename_absolute(path+".copy",path+".bak") != OK:
 				return false
 		else:
 			warning = "Defekte Datei separat gesichert."
 			if DirAccess.rename_absolute(path,path+".corrupt-"+str(Time.get_ticks_usec())) != OK:
 				return false
-	return DirAccess.rename_absolute(tmp,path)==OK
+	if DirAccess.rename_absolute(tmp,path)!=OK: return false
+	verified_digest = FileAccess.get_sha256(path)
+	if run.s.phase in ["DEFEAT","VICTORY"]:
+		# Never offer a backup from before the terminal shot as a live run.
+		if DirAccess.copy_absolute(path,path+".copy") != OK: return false
+		return DirAccess.rename_absolute(path+".copy",path+".bak")==OK
+	return true

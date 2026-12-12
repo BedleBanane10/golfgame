@@ -3,8 +3,9 @@ config_version=5
 [application]
 config/name="Harbor Links"
 config/icon="res://app/icon.svg"
-config/version="0.8.5"
+config/version="0.9.0"
 config/build_number="local"
+config/test_metrics=true
 config/use_custom_user_dir=true
 config/custom_user_dir_name="GolfRoguelite"
 run/main_scene="res://app/harbor.tscn"

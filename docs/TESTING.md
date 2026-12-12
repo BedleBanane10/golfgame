@@ -1,5 +1,15 @@
 # Prüfen und abnehmen
 
+## Regression der Hafenrunde
+
+Nach dem Import alle GDScript-Suiten mit Zeitlimit ausführen. Jede Assertion und jede Skriptfehlermeldung ist ein Fehler, auch bei Exitcode 0.
+
+    for file in tests/*.gd; do
+      timeout 60 godot --headless --fixed-fps 60 --script "$file" || exit 1
+    done
+
+bench.gd gruppiert vier, zwei oder einen 120-Hz-Tick pro Darstellungsframe. Positionen werden auf 0,001 m gerundet. Phasen, Ereigniszähler und Endzustand müssen identisch sein. rounds.gd prüft Seeds 0–29 physisch, 0–999 strukturell. input_runs.gd sendet Maus-, Touch- und Controllerereignisse ans Fenster. [Geräteanleitung](releases/0.9.0.md).
+
 Für die funktionierende lokale Probe am Repository-Root:
 
     godot --headless --import

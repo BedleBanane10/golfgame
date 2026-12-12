@@ -1,6 +1,7 @@
 extends Control
 var reduced := false
 var time := 0.0
+var last_draw := 0.0
 
 func _ready():
 	mouse_filter = MOUSE_FILTER_IGNORE
@@ -11,7 +12,9 @@ func _ready():
 func _process(dt):
 	if reduced: return
 	time += dt
-	if Engine.get_process_frames()%4==0: queue_redraw()
+	if time-last_draw>=0.066:
+		last_draw=time
+		queue_redraw()
 
 func polygon(points,color):
 	draw_colored_polygon(PackedVector2Array(points),Color(color))

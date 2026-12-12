@@ -26,6 +26,7 @@ var screen := "menu"
 var previous := Vector2.ZERO
 var transient := false
 var stats
+var metrics_enabled := bool(ProjectSettings.get_setting("application/config/test_metrics",false))
 var saved_aim := Vector2(-12.3,60.6)
 
 func _ready():
@@ -49,6 +50,7 @@ func _ready():
 	theme = theme_ui
 	add_child(column)
 	menu()
+	if metrics_enabled: stats = preload("res://app/run_metrics.gd").new()
 	print("GOLF_PROBE_READY ",build)
 
 func clear():
@@ -157,6 +159,7 @@ func begin(id):
 func save():
 	if not repo.save(run):
 		repo.warning = "Speichern fehlgeschlagen"
+		pulse(repo.warning)
 
 func play():
 	screen = "game"
@@ -189,14 +192,17 @@ func play():
 		button("Pause",pause_game)
 		return
 	if s.phase=="CONTRACT":
-		line("Zusatzauftrag",22)
+		line("Zusatzauftrag · "+("Werft" if s.route=="shop" else "Lagune"),22)
+		line("In der Zone anhalten oder ohne Auftrag spielen")
 		bar()
 		button("Ohne",choose.bind(""))
 		button("Zone · +1 Schlag",choose.bind("zone.stroke"))
+		bar()
 		if "master" in run.plan.contracts:
 			button("Über Bande einlochen · +2 Münzen",choose.bind("master"))
 		else:
 			button("Zone · +2 Münzen",choose.bind("zone.coins"))
+		button("Pause",pause_game)
 		return
 	board = Board.new()
 	board.hole = run.hole
@@ -205,6 +211,7 @@ func play():
 	if s.phase=="PLANNING":
 		board.hole = Run.Hole.new()
 		board.set_process_input(false)
+		board.power_fraction = 0.0
 		hud.text = "Planungshalt   ·   Vorschau Kai   ·   %d Schläge" % s.strokes
 		preview(0)
 		line("Kai   ›   Shop → Werft    /    Truhe → Lagune")
@@ -261,7 +268,7 @@ func update_aim(_v):
 	saved_aim = Vector2(angle.value,power.value)
 	var distance = Run.Hole.free_roll_distance(board.power_fraction)*Run.Hole.DRAG/run.hole.drag
 	hud.text = "%d/4  %s    ·    %d Schläge    ·    %d Münzen    |    %.1f°    ·    %.1f m frei" % [run.s.course,Run.Hole.Courses.data[run.hole.course].name,run.s.strokes,run.s.coins,angle.value,distance]
-	action.text = "Abschlagen %d%%" % power.value
+	action.text = "Abschlagen %d%%" % roundi(power.value)
 	board.queue_redraw()
 
 func choose(id):
@@ -271,6 +278,7 @@ func choose(id):
 		play()
 
 func strike():
+	if transient: return
 	if run.s.phase=="ROLLING":
 		if run.brake():
 			fx.tone(95)
@@ -297,7 +305,11 @@ func _physics_process(_dt):
 	var strokes = run.s.strokes
 	var pos = h.ball
 	var velocity = h.velocity
+	var active := 2 if h.boss and h.boss.active else 1
+	var count = h.events.size()
+	var start = Time.get_ticks_usec()
 	run.tick()
+	if stats: stats.record(Time.get_ticks_usec()-start,active,maxi(h.events.size()-count,h.banks-banks))
 	board.queue_redraw()
 	if h.banks>banks:
 		fx.tone(330)
@@ -308,6 +320,7 @@ func _physics_process(_dt):
 	if run.s.phase!="ROLLING":
 		save()
 		transient = true
+		if h.lip_out and h.state!=Run.Hole.State.HOLED: pulse("Lochkante · Weniger Kraft versuchen")
 		if h.state==Run.Hole.State.HOLED:
 			fx.tone(520)
 			if not fx.reduced:
@@ -410,6 +423,7 @@ func settings(paused):
 	button("Bewegung · "+("reduziert" if fx.reduced else "normal"),toggle.bind(true,paused))
 	button("Vibration · "+("an" if fx.vibration else "aus"),toggle.bind(false,paused))
 	bar()
+	if stats: button("Testprotokoll",metrics.bind(paused))
 	button("Zurück",pause_game if paused else menu)
 
 func toggle(motion,paused):
@@ -470,3 +484,19 @@ func _input(event):
 		JOY_BUTTON_DPAD_RIGHT: angle.value += 0.2
 		JOY_BUTTON_DPAD_UP: power.value += 0.5
 		JOY_BUTTON_DPAD_DOWN: power.value -= 0.5
+
+func _process(_dt):
+	if stats: stats.sample()
+
+func metrics(paused):
+	clear()
+	var report = stats.report(build,run.s.key if run else key)
+	line("Testvariante · lokale Messung",21)
+	line(report)
+	bar()
+	button("Kopieren",copy_report.bind(report))
+	button("Zurück",settings.bind(paused))
+
+func copy_report(report):
+	DisplayServer.clipboard_set(report)
+	pulse("Protokoll kopiert")
