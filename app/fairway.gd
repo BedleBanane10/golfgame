@@ -54,6 +54,8 @@ func quad(left: float, top: float, right: float, bottom: float, offset := Vector
 	return PackedVector2Array([project(Vector2(left, top)) + offset, project(Vector2(right, top)) + offset,
 		project(Vector2(right, bottom)) + offset, project(Vector2(left, bottom)) + offset])
 
+var preview := -1
+
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color("#184552"))
 	if hole == null or size.x <= 1 or size.y <= 1:
@@ -75,7 +77,19 @@ func _draw() -> void:
 			draw_polyline(PackedVector2Array([project(Vector2(84,y-2)), project(Vector2(80,y)), project(Vector2(84,y+2))]), TURF, 2, true)
 	if practice_target.is_finite():
 		draw_arc(project(practice_target), 2.0 * view_scale, 0, TAU, 24, Color.WHITE, 2, true)
-	if not hole.contract_id.is_empty():
+	var layout := preview if preview >= 0 else hole.layout
+	if preview >= 0:
+		draw_circle(project(Hole.TEE), Hole.RADIUS * view_scale, hole.equipment.ball_color)
+	if layout > 0:
+		var axis: Vector2 = Hole.RAILS[layout]
+		var a := project(Hole.QUAY - axis)
+		var b := project(Hole.QUAY + axis)
+		draw_line(a, b, Color("#52392f"), 2.0 * view_scale, true)
+		draw_line(a, b, Color("#f4cf86"), view_scale, true)
+		for point in [a, b]:
+			draw_circle(point, view_scale, Color("#52392f"))
+			draw_circle(point, 0.55 * view_scale, Color("#f4cf86"))
+	if not hole.contract_id.is_empty() and preview < 0:
 		var zone := hole.contracts.zone
 		var corners := quad(zone.position.x, zone.position.y, zone.end.x, zone.end.y)
 		var tint := Color("#f1cd78") if not hole.paid else Color("#c4dcc5")
@@ -109,7 +123,7 @@ func _draw() -> void:
 	if hole.state == Hole.State.AIM:
 		var runout := Hole.free_roll_distance(power_fraction)
 		var stop := hole.ball + direction * runout
-		if not hole.practice_slope and Rect2(Vector2.ONE * Hole.RADIUS, Hole.SIZE - Vector2.ONE * 2.0 * Hole.RADIUS).has_point(stop):
+		if layout <= 0 and not hole.practice_slope and Rect2(Vector2.ONE * Hole.RADIUS, Hole.SIZE - Vector2.ONE * 2.0 * Hole.RADIUS).has_point(stop):
 			draw_arc(project(stop), maxf(3.0, 1.25 * view_scale), 0, TAU, 20, SUN, 1.5, true)
 		for i in range(1, 5):
 			var dot := hole.ball + direction * minf(runout, 4.0 + 13.0 * power_fraction) * i / 4.0

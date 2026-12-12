@@ -12,3 +12,4 @@ export_credentials.cfg
 *.p12
 *.mobileprovision
 *.keychain-db
+*.import
