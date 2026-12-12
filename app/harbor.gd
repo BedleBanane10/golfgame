@@ -35,7 +35,6 @@ var hint_button
 var hint_id=""
 var planned=""
 var aim_course=0
-var fine_button
 var map_info
 var layout_note
 var map_view
@@ -182,7 +181,6 @@ func begin(id):
 	aim_course=1
 	selected=0
 	planned=""
-	aim_state.fine=false
 	run = Run.new()
 	if run.start(key,gear,id):
 		save()
@@ -230,7 +228,6 @@ func play():
 	if aim_course!=s.course:
 		aim_course=s.course
 		saved_aim=Vector2(0,55)
-		aim_state.fine=false
 	bar()
 	top_row=row
 	hud=Label.new()
@@ -276,20 +273,11 @@ func play():
 		if job!="": ids.push_front("master" if job=="master" else "zone")
 		show_hint(ids)
 	bar()
-	fine_button=button("Fein",toggle_fine)
-	fine_button.toggle_mode=true
-	fine_button.button_pressed=aim_state.fine
-	board.fine=aim_state.fine
-	for sign_value in [-1,1]:
-		var nudge=button("−" if sign_value<0 else "+",adjust.bind(sign_value*0.1))
-		nudge.action_mode=BaseButton.ACTION_MODE_BUTTON_PRESS
-		nudge.button_down.connect(repeat_adjust.bind(nudge,sign_value*0.1))
 	angle = slider(-180,180,saved_aim.x,0)
 	caption("Kraft")
 	power = slider(1,100,saved_aim.y,0)
 	action = button("Abschlagen",strike)
 	button("Pause",pause_game)
-	board.fine_changed.connect(fine_drag)
 	board.pull_started.connect(begin_drag)
 	board.pull_finished.connect(end_drag)
 	board.aim_changed.connect(aim)
@@ -348,20 +336,6 @@ func update_hud():
 
 func adjust(delta):
 	if run.s.phase in ["AIM","BOSS"]: apply_aim(aim_state.degrees+delta,aim_state.strength)
-
-func repeat_adjust(b,delta):
-	await get_tree().create_timer(0.4).timeout
-	while is_instance_valid(b) and b.button_pressed and not b.disabled:
-		adjust(delta)
-		await get_tree().create_timer(0.07).timeout
-
-func toggle_fine():
-	aim_state.fine=fine_button.button_pressed
-	board.fine=aim_state.fine
-	if board.fine: pulse("Auf der Bahn waagerecht ziehen · Kraft bleibt gleich")
-
-func fine_drag(delta):
-	apply_aim(previous.x+delta,previous.y)
 
 func choose(id):
 	if run.decide(id):
@@ -547,7 +521,7 @@ func end_drag(cancelled):
 	if cancelled:
 		apply_aim(previous.x,previous.y)
 	action.disabled = false
-	if not cancelled and hint_button and hint_id in ["","pull","stop","bank","cup","dynamic"]:
+	if not cancelled and hint_button and hint_id in ["","pull","stop","bank","cup","rim","dynamic"]:
 		hints.finish(hint_id)
 		set_hint([board.Preview.predict(run.hole,board.direction,board.power_fraction).kind])
 

@@ -5,7 +5,10 @@ const Sim = preload("res://app/hole_simulation.gd")
 const Sweep = preload("res://app/sweep.gd")
 
 # Work in world space. The free-roll distance is exact until the first contact.
-static func segment(start:Vector2, delta:Vector2, surfaces, cups):
+static func opacity(distance: float, extension := 1.0) -> float:
+	return 1.0 - smoothstep(12.0, 24.0, distance / maxf(1.0, extension))
+
+static func segment(start:Vector2, delta:Vector2, surfaces, cups, drag:float, limit:float):
 	var t := 1.0
 	var kind := "stop"
 	var normal := Vector2.ZERO
@@ -16,10 +19,17 @@ static func segment(start:Vector2, delta:Vector2, surfaces, cups):
 			kind="bank"
 			normal=Vector2(h.y,h.z)
 	for cup in cups:
-		var hit = 0.0 if start.distance_to(cup)<=Hole.CUP_RADIUS else Sweep.circle(start-cup,delta,Hole.CUP_RADIUS)
+		var hit := Hole.cup_entry(start-cup,delta)
 		if hit<=t:
-			t=hit
-			kind="cup"
+			var speed := sqrt(2.0 * drag * delta.length() * (1.0-hit))
+			var offset := (start-Vector2(cup)).cross(delta.normalized()) / Hole.CUP_RADIUS
+			var contact := Hole.contact_at(speed,offset,limit)
+			if contact==Hole.Contact.DROP:
+				t=hit
+				kind="cup"
+			elif contact==Hole.Contact.LIP:
+				t=hit
+				kind="rim"
 	return {"point":start+delta*t,"kind":kind,"normal":normal,"fraction":t}
 
 static func predict(hole,dir:Vector2,power:float):
@@ -41,7 +51,10 @@ static func predict(hole,dir:Vector2,power:float):
 		if hole.layout>0:
 			var a = Hole.RAILS[hole.layout]
 			surfaces.append([Hole.QUAY-a,Hole.QUAY+a,Hole.RADIUS+1])
-	var result = segment(hole.ball,dir*distance,surfaces,cups)
+	var drag = sim.drag if sim else Hole.DRAG
+	var limit = sim.capture if sim else Hole.CAPTURE_SPEED
+	var result = segment(hole.ball,dir*distance,surfaces,cups,drag,limit)
+	result.alpha=opacity(distance) if hole.state==Hole.State.AIM and power>0 else 0.0
 	result.reflection=null
 	if hole.practice_slope or (sim and sim.boss and sim.boss.armored):
 		result.kind="dynamic" if not hole.practice_slope else "slope"
@@ -49,6 +62,7 @@ static func predict(hole,dir:Vector2,power:float):
 	elif result.kind=="bank" and sim and sim.compass:
 		var n = result.normal
 		var out = dir-(1+hole.equipment.wall_retention)*dir.dot(n)*n
-		var remaining = minf(25,distance*(1-result.fraction)*out.length_squared())
-		result.reflection=segment(result.point+n*0.0001,out.normalized()*remaining,surfaces,cups).point
+		var remaining = distance*(1-result.fraction)*out.length_squared()
+		var end=segment(result.point+n*0.0001,out.normalized()*remaining,surfaces,cups,drag,limit).point
+		result.reflection=result.point+(end-result.point).limit_length(25)
 	return result

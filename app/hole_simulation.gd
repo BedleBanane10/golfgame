@@ -89,7 +89,13 @@ func step(dt: float) -> void:
 				t = hit.x
 				normal = Vector2(hit.y,hit.z)
 				kind = "rail"
-		ball += delta*minf(t,1)
+		var travel := delta * minf(t,1)
+		if not locked_shot and not old_contact:
+			for id in cups:
+				if check_cup(cups[id],ball,travel,speed,drag if iteration==0 else 0.0,capture):
+					exit_id = id
+					return
+		ball += travel
 		if boss: boss.advance(remaining*minf(t,1))
 		if kind=="": break
 		events.append(kind)
@@ -105,26 +111,14 @@ func step(dt: float) -> void:
 				velocity -= (1+equipment.wall_retention)*velocity.dot(normal)*normal
 				ball += normal*0.0001
 		remaining *= 1-t
+		speed = velocity.length()
 		delta = velocity*remaining
-	if not locked_shot:
-		var inside := false
+	if old_contact and not locked_shot:
+		var limit := OLD_LIMIT * (capture / CAPTURE_SPEED)
 		for id in cups:
-			var to_cup: Vector2 = cups[id]-ball
-			if to_cup.length_squared()>CUP_RADIUS*CUP_RADIUS: continue
-			inside = true
-			if rim_rejected: continue
-			var offset := velocity.normalized().cross(to_cup)/CUP_RADIUS
-			if velocity.length()<=capture*(1-0.45*offset*offset):
+			if replay_contact(cups[id],velocity.normalized(),limit,limit if legacy else OLD_LIMIT):
 				exit_id = id
-				ball = cups[id]
-				velocity = Vector2.ZERO
-				state = State.HOLED
 				return
-			if absf(offset)>=0.65 and velocity.length()<=(capture if legacy else CAPTURE_SPEED)*1.6:
-				velocity = velocity.rotated(signf(offset)*deg_to_rad(16)*absf(offset))*0.9
-				rim_rejected = true
-				lip_out = true
-		if not inside: rim_rejected = false
 	if velocity.is_zero_approx() and (not boss or not boss.active):
 		settle_contract()
 		state = State.AIM if strokes_left>0 else State.EMPTY

@@ -1,6 +1,6 @@
 # Hafengrün
 
-**Version 0.10.0 · Build 42** &nbsp; [Aktuelles GitHub-Release](https://github.com/BedleBanane10/golfgame/releases/latest)
+**Version 0.10.1 · Build 43** &nbsp; [Aktuelles GitHub-Release](https://github.com/BedleBanane10/golfgame/releases/latest)
 
 Vier Bahnen, acht Startschläge und eine Entscheidung am Kai. Spiele ins obere Loch, um im einzigen Shop der Runde einzukaufen, oder nimm unten die Truhe mit einem kostenlosen Fund. An der Schleuse brauchst du mindestens zwei Schläge zum Öffnen und Einlochen.
 
@@ -8,23 +8,21 @@ Vier Bahnen, acht Startschläge und eine Entscheidung am Kai. Spiele ins obere L
 
 | Plattform | Download | Start |
 |---|---|---|
-| iPhone und iPad | [LiveContainer-IPA](https://github.com/BedleBanane10/golfgame/releases/download/v0.10.0-build.42/Hafengruen-0.10.0-Build-42-LiveContainer.ipa) | Unsignierte ARM64-IPA in LiveContainer importieren. |
-| Windows x64 | [Windows-ZIP](https://github.com/BedleBanane10/golfgame/releases/download/v0.10.0-build.42/Hafengruen-0.10.0-Build-42-Windows.zip) | Entpacken und Golf.exe starten. |
-| Xogot | [Godot-Projekt](https://github.com/BedleBanane10/golfgame/releases/download/v0.10.0-build.42/Hafengruen-0.10.0-Build-42-Xogot.zip) | Entpacken und HarborLinks/project.godot in Xogot öffnen. |
+| iPhone und iPad | [LiveContainer-IPA](https://github.com/BedleBanane10/golfgame/releases/download/v0.10.1-build.43/Hafengruen-0.10.1-Build-43-LiveContainer.ipa) | Unsignierte ARM64-IPA in LiveContainer importieren. |
+| Windows x64 | [Windows-ZIP](https://github.com/BedleBanane10/golfgame/releases/download/v0.10.1-build.43/Hafengruen-0.10.1-Build-43-Windows.zip) | Entpacken und Golf.exe starten. |
+| Xogot | [Godot-Projekt](https://github.com/BedleBanane10/golfgame/releases/download/v0.10.1-build.43/Hafengruen-0.10.1-Build-43-Xogot.zip) | Entpacken und HarborLinks/project.godot in Xogot öffnen. |
 
-[SHA-256-Prüfsummen](https://github.com/BedleBanane10/golfgame/releases/download/v0.10.0-build.42/SHA256SUMS.txt) · [Änderungsverlauf](CHANGELOG.md)
+[SHA-256-Prüfsummen](https://github.com/BedleBanane10/golfgame/releases/download/v0.10.1-build.43/SHA256SUMS.txt) · [Änderungsverlauf](CHANGELOG.md)
 
-## Neu in 0.10.0
+## Neu in 0.10.1
 
-- Ziehe entgegen der Schlagrichtung. Mit **Fein** korrigierst du den Winkel bei gleichbleibender Kraft.
-- Der Ring zeigt den freien Stopp ohne Bremse. Die Raute markiert den ersten Bandenkontakt.
-- Auf der Hafenkarte kannst du die Route vormerken. Am Planungshalt lässt „Keine“ die direkte Linie zum Shop frei.
-- Vergleiche dauerhafte Änderungen vor der Annahme. Kostenlose Funde kannst du ablehnen.
-- Nach dem Kai bringen Aufträge Schläge oder mehr Auswahl beim nächsten Fund. Laufende 0.9-Runden behalten ihre Regeln.
+- Ziehe entgegen der Schlagrichtung. Auch kurze gültige Züge ändern die Richtung sofort. Die zusätzlichen Winkeltasten und der Feinmodus entfallen.
+- Der Stoppring verblasst zwischen 12 und 24 m freier Rollweite. Die kurze Linie bleibt beim Zielen sichtbar.
+- Beim Einlochen zählen Eintrittstempo und seitlicher Abstand. Die Hafenkarte bleibt unverändert.
 
 ## Teststand
 
-17 Godot-Testsuiten und 15 Python-Tests bestanden. Die [Auswertung](docs/MILESTONE_010.md) umfasst 36.000 simulierte Runs. Der [GitHub-Build 42](https://github.com/BedleBanane10/golfgame/actions/runs/49030324079) hat die ARM64-IPA mit Xcode gebaut und den Windows-Start sowie das Update im iOS-Simulator erfolgreich geprüft. Die veröffentlichten Download-Dateien wurden erneut geladen und mit den SHA-256-Prüfsummen abgeglichen. Tests in LiveContainer auf echten Geräten und der menschliche Playtest stehen noch aus.
+18 Godot-Suiten, 15 Python-Tests, Touch-Sequenzen und Referenzschläge mit 30, 60 und 120 fps bestanden. [Vorher-Nachher-Vergleich und Gerätecheck](docs/PUTTS_0101.md) mit 5.760 Putts und einem Spielstand aus Build 42. Die IPA verwendet die geprüfte Xcode-Laufzeit aus Build 42. LiveContainer, Xogot und Windows müssen noch auf den Zielgeräten getestet werden. Vor einem Downgrade den alten Spielstand sichern.
 
 ## Entwicklung
 
@@ -36,7 +34,7 @@ godot --headless --script tests/milestone.gd
 python3 -m unittest discover -s tools/tests
 ```
 
-Jeder spielbare Build erhält eine unsignierte LiveContainer-IPA. Für reine Spieländerungen mit installierter iOS-Exportvorlage erzeugt `python3 ci/livecontainer.py --build 43` das nächste Paket in `dist/`. Eine freie Buildnummer wählen. Das Werkzeug prüft die Basis-IPA aus Build 42 per SHA-256. Offline ist `--base PFAD` möglich. Bei Änderungen an Engine, Plugins, App-Symbolen oder iOS-Einstellungen den vollständigen Xcode-Build verwenden.
+Jeder spielbare Build erhält eine unsignierte LiveContainer-IPA. Für reine Spieländerungen mit installierter iOS-Exportvorlage erzeugt `python3 ci/livecontainer.py --build 44` das nächste Paket in `dist/`. Eine freie Buildnummer wählen. Das Werkzeug prüft die Basis-IPA aus Build 42 per SHA-256. Offline ist `--base PFAD` möglich. Bei Änderungen an Engine, Plugins, App-Symbolen oder iOS-Einstellungen den vollständigen Xcode-Build verwenden.
 
 | Frage | Dokument |
 |---|---|

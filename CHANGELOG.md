@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.10.1 · Direkte Züge und Einlochen
+
+* Die Richtungsblockade bei kurzen Zügen und die zusätzlichen Winkeltasten entfallen.
+* Die kurze Ziellinie bleibt beim Zielen sichtbar. Die Endpunktvorschau blendet abhängig vom Rollweg aus.
+* Segmentprüfung am Loch mit gemeinsamer Temporegel für Vorschau und Simulation. Historische Schläge behalten beim Laden ihre bisherige Physik.
+
 ## 0.10.0 · Präzision und Routenplanung
 
 * Kontinuierliches Zielen mit Feinmodus und Vorschau bis zum ersten relevanten Kontakt.

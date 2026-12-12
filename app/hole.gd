@@ -14,7 +14,7 @@ const CUP_RADIUS := 4.0
 const STROKES := 4
 const SPEED := 148.0
 const DRAG := 45.0
-const CAPTURE_SPEED := 22.0
+const CAPTURE_SPEED := 39.0
 
 const Contracts := preload("res://app/contracts.gd")
 var contracts := Contracts.new()
@@ -41,7 +41,7 @@ func depart(index: int) -> bool:
 	brake_ready = equipment.brake_retention < 1.0
 	contract_id = ""
 	paid = false
-	rim_rejected = false
+	rejected_cup = Vector2.INF
 	lip_out = false
 	state = State.AIM
 	return true
@@ -78,7 +78,7 @@ func settle_contract() -> void:
 # An optional practice slope, rising towards +x.
 const RAMP := Rect2(65, 16, 32, 32)
 var practice_slope := false
-var rim_rejected := false
+var rejected_cup := Vector2.INF
 var lip_out := false
 
 var equipment: Equipment = GLOVE
@@ -101,7 +101,7 @@ func choose(item: Equipment) -> bool:
 func shoot(direction: Vector2, power: float) -> bool:
 	if state != State.AIM or direction.is_zero_approx() or power <= 0.0:
 		return false
-	rim_rejected = false
+	rejected_cup = Vector2.INF
 	lip_out = false
 	strokes_taken += 1
 	strokes_left -= 1
@@ -116,6 +116,63 @@ func brake() -> bool:
 	brake_ready = false
 	return true
 
+# V3 saves before Build 43 sampled only the step endpoint.
+var old_contact := false
+const OLD_LIMIT := 22.0
+func replay_contact(target: Vector2, direction: Vector2, limit: float, rim_limit: float) -> bool:
+	var relative := target - ball
+	if relative.length_squared() > CUP_RADIUS * CUP_RADIUS:
+		if rejected_cup == target: rejected_cup = Vector2.INF
+		return false
+	if rejected_cup == target: return false
+	var offset := direction.cross(relative) / CUP_RADIUS
+	if velocity.length() <= limit * (1 - 0.45 * offset * offset):
+		ball = target
+		velocity = Vector2.ZERO
+		state = State.HOLED
+		return true
+	if absf(offset) >= 0.65 and velocity.length() <= rim_limit * 1.6:
+		velocity = velocity.rotated(signf(offset) * deg_to_rad(16) * absf(offset)) * 0.9
+		rejected_cup = target
+		lip_out = true
+	return false
+
+# One decision per crossing, at the first contact with the physical opening.
+static func cup_entry(relative: Vector2, travel: Vector2) -> float:
+	var length := travel.length()
+	if relative.length_squared() > (CUP_RADIUS + length) ** 2:
+		return INF
+	if relative.length_squared() <= CUP_RADIUS * CUP_RADIUS:
+		return 0.0
+	return preload("res://app/sweep.gd").circle(relative, travel, CUP_RADIUS)
+
+enum Contact { PASS, DROP, LIP }
+static func contact_at(entry_speed: float, offset: float, limit: float) -> Contact:
+	if entry_speed <= limit * (1.0 - 0.77 * offset * offset): return Contact.DROP
+	if absf(offset) >= 0.65 and entry_speed <= OLD_LIMIT * 1.6: return Contact.LIP
+	return Contact.PASS
+
+func check_cup(target: Vector2, start: Vector2, travel: Vector2, speed: float, friction: float, limit: float) -> bool:
+	var relative := start - target
+	if rejected_cup == target:
+		if relative.length_squared() <= CUP_RADIUS * CUP_RADIUS: return false
+		rejected_cup = Vector2.INF
+	var t := cup_entry(relative, travel)
+	if t > 1.0: return false
+	var offset := relative.cross(travel.normalized()) / CUP_RADIUS
+	var entry_speed := sqrt(maxf(0, speed * speed - 2 * friction * travel.length() * t))
+	var contact := contact_at(entry_speed, offset, limit)
+	if contact == Contact.DROP:
+		ball = target
+		velocity = Vector2.ZERO
+		state = State.HOLED
+		return true
+	rejected_cup = target
+	if contact == Contact.LIP:
+		velocity = velocity.rotated(signf(offset) * deg_to_rad(16) * absf(offset)) * 0.9
+		lip_out = true
+	return false
+
 func step(dt: float) -> void:
 	if state != State.ROLL or dt <= 0.0:
 		return
@@ -125,8 +182,10 @@ func step(dt: float) -> void:
 	var next_speed := maxf(speed - DRAG * dt, 0.0)
 	var moving_time := minf(dt, speed / DRAG)
 	var direction := velocity.normalized()
-	ball += direction * (speed + next_speed) * 0.5 * moving_time
+	var travel := direction * (speed + next_speed) * 0.5 * moving_time
 	velocity = direction * next_speed
+	if not old_contact and check_cup(CUP, ball, travel, speed, DRAG, CAPTURE_SPEED): return
+	ball += travel
 	if layout > 0:
 		bounce_rail()
 	if ball.x < RADIUS or ball.x > SIZE.x - RADIUS:
@@ -135,21 +194,7 @@ func step(dt: float) -> void:
 	if ball.y < RADIUS or ball.y > SIZE.y - RADIUS:
 		ball.y = clampf(ball.y, RADIUS, SIZE.y - RADIUS)
 		velocity.y *= -equipment.wall_retention
-	var to_cup := CUP - ball
-	if to_cup.length_squared() > CUP_RADIUS * CUP_RADIUS:
-		rim_rejected = false
-	elif not rim_rejected:
-		var offset := direction.cross(to_cup) / CUP_RADIUS
-		var catch_speed := CAPTURE_SPEED * (1.0 - 0.45 * offset * offset)
-		if velocity.length() <= catch_speed:
-			ball = CUP
-			velocity = Vector2.ZERO
-			state = State.HOLED
-			return
-		if absf(offset) >= 0.65 and velocity.length() <= CAPTURE_SPEED * 1.6:
-			velocity = velocity.rotated(signf(offset) * deg_to_rad(16) * absf(offset)) * 0.9
-			rim_rejected = true
-			lip_out = true
+	if old_contact and replay_contact(CUP, direction, OLD_LIMIT, OLD_LIMIT): return
 	if next_speed == 0.0 and not (practice_slope and RAMP.has_point(ball)):
 		settle_contract()
 		state = State.AIM if strokes_left > 0 else State.EMPTY

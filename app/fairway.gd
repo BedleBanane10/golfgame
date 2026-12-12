@@ -146,22 +146,22 @@ func _draw() -> void:
 		if metrics: metrics.measure("preview",start)
 		var tip = project(prediction.point)
 		var radius = maxf(4,1.25*view_scale)
+		var guide = project(hole.ball+direction*clampf(hole.ball.distance_to(prediction.point),6,16))
+		draw_line(center,guide,Color(SUN,0.8),1.6,true)
+		var marker := Color(SUN,prediction.alpha)
 		if prediction.kind=="stop":
-			draw_line(center,tip,Color(SUN,0.6),1.4,true)
-			draw_arc(tip,radius,0,TAU,32,SUN,2,true)
-		else:
-			draw_dashed_line(center,tip,Color("#fff6cc"),1.7,5)
-			if prediction.kind=="bank":
-				var a = Vector2.RIGHT*radius
-				var b = Vector2.DOWN*radius
-				draw_polyline(PackedVector2Array([tip-a,tip-b,tip+a,tip+b,tip-a]),SUN,2,true)
-			elif prediction.kind=="cup":
-				draw_arc(tip,radius,0,PI,16,SUN,2,true)
-			else:
-				for i in range(-2,3):
-					draw_line(tip+Vector2(i*3-2,4),tip+Vector2(i*3+2,-4),SUN,1.5)
+			if marker.a>0: draw_arc(tip,radius,0,TAU,32,marker,2,true)
+		elif prediction.kind=="bank":
+			var a = Vector2.RIGHT*radius
+			var b = Vector2.DOWN*radius
+			draw_polyline(PackedVector2Array([tip-a,tip-b,tip+a,tip+b,tip-a]),SUN,2,true)
 			if prediction.reflection!=null:
 				draw_line(tip,project(prediction.reflection),SUN,2,true)
+		elif prediction.kind in ["cup","rim"]:
+			if marker.a>0: draw_arc(tip,radius,0,PI,16,marker,2,true)
+		else:
+			for i in range(-2,3):
+				draw_line(tip+Vector2(i*3-2,4),tip+Vector2(i*3+2,-4),SUN,1.5)
 	draw_circle(center + Vector2(1.1, 1.3) * view_scale, (Hole.RADIUS + 0.1) * view_scale, Color("#4a7953"), true, -1, true)
 	draw_circle(center, Hole.RADIUS * view_scale, hole.equipment.ball_color, true, -1, true)
 
