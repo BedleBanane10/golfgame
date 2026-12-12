@@ -2,7 +2,7 @@
 
 ## Hafengrün · 0.9.0
 
-[Die erste Hafenrunde](docs/releases/0.9.0.md) führt über vier Bahnen bis zur Schleuse. [Versionsakte](docs/releases/HAFENRUNDE.md) · [Test-Releases](https://github.com/BedleBanane10/golfgame/releases)
+[Die erste Hafenrunde](docs/releases/0.9.0.md) führt über vier Bahnen bis zur Schleuse. [Versionsakte](docs/releases/HAFENRUNDE.md) · [Downloads zu Build 35](https://github.com/BedleBanane10/golfgame/releases/tag/v0.9.0-build.35)
 
 ## Frühere Prüfstände
 
