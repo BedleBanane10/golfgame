@@ -7,6 +7,7 @@ var cups := {}
 var course := ""
 var exit_id := ""
 var boss
+var locked_shot := false
 var compass := false
 var banks := 0
 var drag := DRAG
@@ -43,7 +44,9 @@ func shoot(dir: Vector2, power: float) -> bool:
 	if not super.shoot(dir,power): return false
 	banks = 0
 	events.clear()
-	if boss: boss.attack(ball)
+	if boss:
+		locked_shot = boss.armored
+		boss.attack(ball)
 	return true
 
 func step(dt: float) -> void:
@@ -102,7 +105,7 @@ func step(dt: float) -> void:
 				ball += normal*0.0001
 		remaining *= 1-t
 		delta = velocity*remaining
-	if not boss or not boss.armored:
+	if not locked_shot:
 		var inside := false
 		for id in cups:
 			var to_cup: Vector2 = cups[id]-ball

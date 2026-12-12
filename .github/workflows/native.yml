@@ -30,6 +30,7 @@ jobs:
           timeout 30 "$GODOT" --headless --script tests/routes.gd
           timeout 30 "$GODOT" --headless --script tests/economy.gd
           timeout 60 "$GODOT" --headless --script tests/rounds.gd
+          timeout 30 "$GODOT" --headless --script tests/finale.gd
           python3 tools/package_mobile.py dist/Hafengruen-Xogot.zip
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with: {name: mobile-project, path: dist/Hafengruen-Xogot.zip, retention-days: 30, if-no-files-found: error}

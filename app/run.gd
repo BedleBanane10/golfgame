@@ -26,7 +26,7 @@ func start(key: int, gear: String, contract: String) -> bool:
 	return true
 
 func shoot(direction: Vector2, power: float) -> bool:
-	if history.is_empty() or s.phase != "AIM" or not direction.is_finite() or not is_finite(power) or power > 1 or not hole.shoot(direction,power):
+	if history.is_empty() or s.phase not in ["AIM","BOSS"] or not direction.is_finite() or not is_finite(power) or power > 1 or not hole.shoot(direction,power):
 		return false
 	history.append(["shot", direction, power, -1])
 	ticks = 0
@@ -50,6 +50,11 @@ func tick() -> void:
 		return
 	s.phase = "RESOLVING"
 	var holed := hole.state == Hole.State.HOLED
+	if hole.boss:
+		s.armor = hole.boss.armored
+		if holed:
+			s.phase = "VICTORY"
+			return
 	if holed and hole.contract_id=="master" and hole.banks>0:
 		hole.paid = true
 	if hole.paid:
@@ -62,6 +67,7 @@ func tick() -> void:
 		hole.state = Hole.State.AIM
 	hole.strokes_left = s.strokes
 	s.phase = "DEFEAT" if s.strokes == 0 else "AIM"
+	if hole.boss and s.strokes>0: s.phase = "BOSS"
 	if holed:
 		if s.course == 1:
 			s.phase = "PLANNING"
@@ -80,7 +86,10 @@ func decide(id: String) -> bool:
 		history.append(["choice",id])
 		if leave or s.phase!="SHOP":
 			s.offers = []
-			s.phase = "VICTORY" if s.phase=="REWARD" else "CONTRACT"
+			if s.phase=="REWARD":
+				new_hole("lock",plan.attack,"")
+				s.phase = "BOSS"
+			else: s.phase = "CONTRACT"
 		return true
 	if s.phase=="CONTRACT":
 		if id not in plan.contracts: return false

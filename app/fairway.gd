@@ -104,6 +104,22 @@ func _draw() -> void:
 		corners.append(corners[0])
 		draw_polyline(corners, tint, 2, true)
 	var targets: Dictionary = sim.cups if sim else {"":Hole.CUP}
+	if sim and sim.boss and sim.boss.armored:
+		var boss = sim.boss
+		targets = {}
+		var a = project(boss.plate[0])
+		var b = project(boss.plate[1])
+		draw_line(a,b,Color("#463b38"),view_scale*3,true)
+		draw_line(a,b,SUN,view_scale*1.8,true)
+		for i in 5:
+			draw_circle(a.lerp(b,(i+0.5)/5),view_scale*0.55,Color("#72402a"))
+		var start := project(boss.origin)
+		if hole.state==Hole.State.AIM:
+			draw_dashed_line(start,project(hole.ball),Color("#863727"),2,6)
+		if boss.active or hole.state==Hole.State.AIM:
+			var pos := project(boss.pos) if boss.active else start
+			draw_circle(pos,view_scale*boss.R,Color("#2c3441"))
+			draw_circle(pos-Vector2.ONE*view_scale,view_scale*0.75,SUN)
 	for id in targets:
 		var rim = draw_target(targets[id])
 		if targets.size()>1:

@@ -128,6 +128,9 @@ func play():
 	if s.phase in ["VICTORY","DEFEAT"]:
 		line("Sieg" if s.phase=="VICTORY" else "Keine Schläge mehr",28)
 		line("Seed %d · %d Abschläge · %d Münzen" % [s.key,s.shots,s.coins])
+		line("Route · "+route_label()+"   /   "+build_label())
+		if s.phase=="DEFEAT":
+			line("Tipp · "+("Mit voller Kraft auf die dunkle Kugel zielen." if s.course==4 and s.armor else "Reserve im Zonenstopp verdienen oder im Shop kaufen."))
 		bar()
 		button("Neue Runde",setup.bind(randi()))
 		button("Gleiche Runde",setup.bind(s.key))
@@ -169,6 +172,8 @@ func play():
 			button(["Keine","Flach","Steil"][i],preview.bind(i))
 		button("Zum Kai",depart)
 		return
+	if run.hole.boss:
+		line("Angriff beim Abschlag · Kugel zurückspielen oder über Bande zur Platte" if s.armor else "Schleuse offen · Jetzt einlochen!")
 	bar()
 	angle = slider(-180,180,-12.3,0.1)
 	power = slider(1,100,68,0.1)
@@ -236,3 +241,11 @@ func preview(i):
 
 func depart():
 	choose(str(selected))
+
+func route_label():
+	return {"shop":"Shop → Werft","chest":"Truhe → Lagune","":"Hafengrün → Kai"}[run.s.route]
+
+func build_label():
+	var parts = ["Handschuh" if run.s.gear=="brake_glove" else "Abprall-Ball"]
+	for id in run.s.items: parts.append(Run.Rules.data.stock[id][0])
+	return " · ".join(parts)
