@@ -45,7 +45,7 @@ func tick() -> void:
 		return
 	s.phase = "RESOLVING"
 	var holed := hole.state == Hole.State.HOLED
-	if holed and s.course == 2:
+	if holed and s.course == 3:
 		s.phase = "VICTORY"
 		return
 	if hole.paid:
@@ -54,9 +54,20 @@ func tick() -> void:
 	if holed:
 		Rewards.grant(s,"cup%d" % s.course,1 if s.course == 1 else 0,1)
 	hole.strokes_left = s.strokes
-	s.phase = "DEFEAT" if s.strokes == 0 else ("PLANNING" if holed else "AIM")
+	s.phase = "DEFEAT" if s.strokes == 0 else "AIM"
+	if holed:
+		if s.course == 1:
+			s.phase = "PLANNING"
+		else:
+			s.route = hole.exit_id
+			s.phase = s.route.to_upper()
 
 func decide(id: String) -> bool:
+	if s.phase in ["SHOP","CHEST"] and id=="leave":
+		Rewards.grant(s,"visit",1 if s.route=="shop" else 0,1 if s.route=="chest" else 0)
+		s.phase = "VICTORY"
+		history.append(["choice",id])
+		return true
 	if s.phase != "PLANNING" or id not in ["0","1","2"] or not hole.depart(int(id)):
 		return false
 	s.course += 1

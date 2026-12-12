@@ -1,5 +1,5 @@
 {
  "green":{"name":"Hafengrün","tee":[18,42],"cups":{"stop":[128,18]},"rails":[]},
- "quay":{"name":"Kai","tee":[18,42],"cups":{"finish":[128,18]},"rails":[]},
+ "quay":{"name":"Kai","tee":[18,42],"cups":{"shop":[129,14],"chest":[118,50]},"rails":[[99,3,99,15],[99,28,102,34]]},
  "lock":{"name":"Schleuse","tee":[18,32],"cups":{"exit":[134,32]},"rails":[],"plate":[121,18,121,46],"launch":[[115,27],[115,37]],"speed":48,"mass":1.4}
 }

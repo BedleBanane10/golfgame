@@ -1,5 +1,6 @@
 extends Control
 
+const Sim = preload("res://app/hole_simulation.gd")
 const Hole := preload("res://app/hole.gd")
 const TURF := Color("#67af79")
 const SUN := Color("#fbda93")
@@ -77,13 +78,19 @@ func _draw() -> void:
 			draw_polyline(PackedVector2Array([project(Vector2(84,y-2)), project(Vector2(80,y)), project(Vector2(84,y+2))]), TURF, 2, true)
 	if practice_target.is_finite():
 		draw_arc(project(practice_target), 2.0 * view_scale, 0, TAU, 24, Color.WHITE, 2, true)
+	var sim = hole if hole is Sim else null
 	var layout := preview if preview >= 0 else hole.layout
 	if preview >= 0:
 		draw_circle(project(Hole.TEE), Hole.RADIUS * view_scale, hole.equipment.ball_color)
-	if layout > 0:
+	var segments := []
+	if sim:
+		segments = sim.rails
+	elif layout>0:
 		var axis: Vector2 = Hole.RAILS[layout]
-		var a := project(Hole.QUAY - axis)
-		var b := project(Hole.QUAY + axis)
+		segments.append([Hole.QUAY-axis,Hole.QUAY+axis])
+	for segment in segments:
+		var a := project(segment[0])
+		var b := project(segment[1])
 		draw_line(a, b, Color("#52392f"), 2.0 * view_scale, true)
 		draw_line(a, b, Color("#f4cf86"), view_scale, true)
 		for point in [a, b]:
@@ -96,29 +103,15 @@ func _draw() -> void:
 		draw_colored_polygon(corners, Color(tint, 0.45))
 		corners.append(corners[0])
 		draw_polyline(corners, tint, 2, true)
-	var cup := project(Hole.CUP)
-	var rim := PackedVector2Array()
-	for i in 32:
-		rim.append(project(Hole.CUP + Vector2.from_angle(i * TAU / 32) * Hole.CUP_RADIUS))
-	draw_colored_polygon(rim, Color("#172e29"))
-	# A lit rear wall and dark floor give the opening a recessed profile.
-	var wall := PackedVector2Array()
-	for i in range(16, 33):
-		wall.append(rim[i % 32])
-	for i in range(32, 15, -1):
-		var point := rim[i % 32]
-		wall.append(point.lerp(cup, 0.22) + Vector2.DOWN * view_scale * 0.55)
-	draw_colored_polygon(wall, Color("#665b43"))
-	rim.append(rim[0])
-	draw_polyline(rim, Color("#ffb366") if fast_pass else Color("#527454"), maxf(1.0, view_scale * 0.28), true)
-	var pole_top := cup - Vector2(0, 11 * view_scale)
-	draw_line(cup, pole_top, Color("#fff2d4"), maxf(1.2, view_scale * 0.7), true)
-	draw_colored_polygon(PackedVector2Array([pole_top, pole_top + Vector2(7.2, 2.1) * view_scale,
-		pole_top + Vector2(0, 4.0) * view_scale]), Color("#ec6e50"))
-	if hole.state == Hole.State.HOLED:
-		if drop_time < DROP_DURATION:
+	var targets: Dictionary = sim.cups if sim else {"":Hole.CUP}
+	for id in targets:
+		var rim = draw_target(targets[id])
+		if targets.size()>1:
+			var title := "Shop" if id=="shop" else "Truhe"
+			draw_string(get_theme_default_font(),project(targets[id])+Vector2(-60,-9),title,HORIZONTAL_ALIGNMENT_LEFT,-1,15,Color("#0c323b"))
+		if hole.state==Hole.State.HOLED and drop_time<DROP_DURATION and hole.ball==targets[id]:
 			draw_drop(rim)
-		return
+	if hole.state==Hole.State.HOLED: return
 	var center := project(hole.ball)
 	if hole.state == Hole.State.AIM:
 		var runout := Hole.free_roll_distance(power_fraction)
@@ -136,7 +129,7 @@ func draw_drop(rim: PackedVector2Array) -> void:
 	var t := drop_time / DROP_DURATION
 	# Cubic approach preserves the incoming velocity at the lip, then settles inside.
 	var point := entry_point.bezier_interpolate(entry_point + entry_velocity * (DROP_DURATION / 3.0),
-		Hole.CUP, Hole.CUP, t)
+		hole.ball, hole.ball, t)
 	var center := project(point) + Vector2.DOWN * view_scale * (5.5 * t * t)
 	var radius := Hole.RADIUS * view_scale * (1.0 - 0.25 * t)
 	var ball_shape := PackedVector2Array()
@@ -144,7 +137,7 @@ func draw_drop(rim: PackedVector2Array) -> void:
 		ball_shape.append(center + Vector2.from_angle(i * TAU / 32) * radius)
 	# Only the foreground turf hides the sinking ball. The rear edge stays behind it.
 	var foreground := rim.slice(0, 17)
-	var bottom := maxf(center.y + radius, project(Hole.CUP).y) + 10.0 * view_scale
+	var bottom := maxf(center.y + radius, project(hole.ball).y) + 10.0 * view_scale
 	foreground.append(Vector2(foreground[-1].x, bottom))
 	foreground.append(Vector2(foreground[0].x, bottom))
 	var shade := hole.equipment.ball_color.lerp(Color("#35483b"), smoothstep(0.1, 1.0, t))
@@ -154,3 +147,25 @@ func draw_drop(rim: PackedVector2Array) -> void:
 		for visible in Geometry2D.clip_polygons(ball_shape, foreground):
 			if visible.size() >= 3:
 				draw_colored_polygon(visible, shade)
+
+func draw_target(target: Vector2):
+	var cup := project(target)
+	var rim := PackedVector2Array()
+	for i in 32:
+		rim.append(project(target + Vector2.from_angle(i * TAU / 32) * Hole.CUP_RADIUS))
+	draw_colored_polygon(rim, Color("#172e29"))
+	# A lit rear wall and dark floor give the opening a recessed profile.
+	var wall := PackedVector2Array()
+	for i in range(16, 33):
+		wall.append(rim[i % 32])
+	for i in range(32, 15, -1):
+		var point := rim[i % 32]
+		wall.append(point.lerp(cup, 0.22) + Vector2.DOWN * view_scale * 0.55)
+	draw_colored_polygon(wall, Color("#665b43"))
+	rim.append(rim[0])
+	draw_polyline(rim, Color("#ffb366") if fast_pass else Color("#527454"), maxf(1.0, view_scale * 0.28), true)
+	var pole_top := cup - Vector2(0, 11 * view_scale)
+	draw_line(cup, pole_top, Color("#fff2d4"), maxf(1.2, view_scale * 0.7), true)
+	draw_colored_polygon(PackedVector2Array([pole_top, pole_top + Vector2(7.2, 2.1) * view_scale,
+		pole_top + Vector2(0, 4.0) * view_scale]), Color("#ec6e50"))
+	return rim

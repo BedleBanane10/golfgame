@@ -132,15 +132,24 @@ func play():
 		button("Menü",menu)
 		return
 	hud = line("Bahn %d   ·   %d Schläge   ·   %d Münzen" % [s.course,s.strokes,s.coins])
+	if s.phase in ["SHOP","CHEST"]:
+		line("Shop · +1 Münze" if s.route=="shop" else "Truhe · +1 Schlag",24)
+		bar()
+		button("Annehmen",choose.bind("leave"))
+		return
 	board = Board.new()
 	board.hole = run.hole
 	board.size_flags_vertical = SIZE_EXPAND_FILL
 	column.add_child(board)
 	if s.phase=="PLANNING":
-		line("Zum Kai · Zusatzbande wählen")
+		board.hole = Run.Hole.new()
+		board.set_process_input(false)
+		preview(0)
+		line("Kai   ›   Shop → Werft    /    Truhe → Lagune")
 		bar()
 		for i in 3:
-			button(["Keine","Flach","Steil"][i],choose.bind(str(i)))
+			button(["Keine","Flach","Steil"][i],preview.bind(i))
+		button("Zum Kai",depart)
 		return
 	bar()
 	angle = slider(-180,180,-12.3,0.1)
@@ -200,3 +209,12 @@ func _physics_process(_dt):
 		if run.s.phase!="ROLLING":
 			save()
 			play()
+
+var selected := 0
+func preview(i):
+	selected = i
+	board.hole.configure("quay",0,i)
+	board.queue_redraw()
+
+func depart():
+	choose(str(selected))
