@@ -44,6 +44,7 @@ def prepare_fixture(source):
                             config, flags=re.MULTILINE)
     if count != 1:
         raise ValueError('Expected one application version')
+    config = config.replace("res://app/harbor.tscn", "res://app/main.tscn")
     (source / 'project.godot').write_text(config)
     (source / 'app/fixture.gd').write_text(
         'extends "res://app/main.gd"\n\n'
