@@ -1,9 +1,6 @@
 name: Native checks
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: [app/**, assets/**, content/**, locales/**, project.godot, tests/**, tools/**, ci/**, .github/workflows/native.yml]
   pull_request:
     paths: [app/**, assets/**, content/**, locales/**, project.godot, tests/**, tools/**, ci/**, .github/workflows/native.yml]
 permissions:
@@ -17,7 +14,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with: {persist-credentials: false}
       - run: python3 ci/godot.py install
       - run: |
@@ -29,14 +26,14 @@ jobs:
           "$GODOT" --headless --script tests/short_putts.gd
           timeout 30 "$GODOT" --headless --script tests/quay.gd
           python3 tools/package_mobile.py dist/Hafengruen-Xogot.zip
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with: {name: mobile-project, path: dist/Hafengruen-Xogot.zip, retention-days: 3, if-no-files-found: error}
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with: {name: mobile-project, path: dist/Hafengruen-Xogot.zip, retention-days: 30, if-no-files-found: error}
   windows:
     needs: rules
     runs-on: windows-2025
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with: {persist-credentials: false}
       - run: python ci/godot.py install
       - run: python ci/godot.py export windows dist
@@ -47,14 +44,14 @@ jobs:
           $p = Start-Process -FilePath .\dist\Golf.exe -ArgumentList @('--headless','--quit-after','12','--log-file',"`"$log`"") -PassThru
           if (-not $p.WaitForExit(30000)) { $p.Kill(); throw 'Startup timed out' }
           if ($p.ExitCode -ne 0 -or -not (Select-String -Path $log -Pattern 'GOLF_PROBE_READY' -Quiet)) { throw 'Exported game failed startup' }
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with: {name: windows-x64, path: dist/Golf.exe, retention-days: 3, if-no-files-found: error}
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with: {name: windows-x64, path: dist/Golf.exe, retention-days: 30, if-no-files-found: error}
   ios-simulator:
     needs: rules
     runs-on: macos-15-intel
     timeout-minutes: 55
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with: {persist-credentials: false}
       - run: python3 ci/godot.py install
       - run: python3 ci/godot.py export ios build/xcode
@@ -62,11 +59,11 @@ jobs:
       - run: python3 ci/device_ipa.py
         env:
           DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with: {name: ios-device-unsigned, path: dist-device/*.ipa, retention-days: 3, if-no-files-found: error}
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with: {name: ios-device-unsigned, path: dist-device/*.ipa, retention-days: 30, if-no-files-found: error}
       - run: python3 ci/simulator.py
         if: ${{ !cancelled() && steps.xcode_project.outcome == 'success' }}
         id: simulator
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         if: ${{ !cancelled() && steps.simulator.outcome == 'success' }}
-        with: {name: ios-simulator-proof, path: dist/, retention-days: 3, if-no-files-found: error}
+        with: {name: ios-simulator-proof, path: dist/, retention-days: 30, if-no-files-found: error}
