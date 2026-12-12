@@ -48,4 +48,4 @@ jobs:
           unzip -p ios-device-unsigned.zip '*.ipa' > "$base-LiveContainer.ipa"
           unzip -tq "$base-LiveContainer.ipa"
           (cd release && sha256sum * > SHA256SUMS.txt)
-          gh release create "v$version-build.$build" release/* --target "$sha" --prerelease --title "Hafengrün $version · Build $build" --notes "Commit $sha · https://github.com/$GITHUB_REPOSITORY/actions/runs/$RUN · Unsigned IPA für LiveContainer. Geräteabnahme offen. Testanleitung im Repository unter docs/releases/."
+          gh release create "v$version-build.$build" release/* --target "$sha" --latest --title "Hafengrün $version · Build $build" --notes "Commit $sha · https://github.com/$GITHUB_REPOSITORY/actions/runs/$RUN · Unsigned IPA für LiveContainer. Geräteabnahme offen. Testanleitung im Repository unter docs/releases/."
