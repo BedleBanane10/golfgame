@@ -56,6 +56,10 @@ func quad(left: float, top: float, right: float, bottom: float, offset := Vector
 		project(Vector2(right, bottom)) + offset, project(Vector2(left, bottom)) + offset])
 
 var preview := -1
+var planned := ""
+var prediction := {}
+var metrics
+const Preview = preload("res://app/trajectory_preview.gd")
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color("#184552"))
@@ -129,6 +133,7 @@ func _draw() -> void:
 		var rim = draw_target(targets[id])
 		if targets.size()>1:
 			var title := "Shop" if id=="shop" else "Truhe"
+			if id==planned: draw_arc(project(targets[id]),6*view_scale,0,TAU,32,SUN,3,true)
 			draw_string(get_theme_default_font(),project(targets[id])+Vector2(-60,-9),title,HORIZONTAL_ALIGNMENT_LEFT,-1,15,Color("#0c323b"))
 		if hole.state==Hole.State.HOLED and drop_time<DROP_DURATION and hole.ball==targets[id]:
 			draw_drop(rim)
@@ -136,20 +141,27 @@ func _draw() -> void:
 	var center := project(hole.ball)
 	if impact>0: draw_arc(center,(6-4*impact)*view_scale,0,TAU,24,Color(SUN,impact),2)
 	if hole.state == Hole.State.AIM and power_fraction>0:
-		var runout := Hole.free_roll_distance(power_fraction)
-		if sim:
-			runout *= Hole.DRAG/sim.drag
-			if sim.compass:
-				var path = sim.projection(direction,runout)
-				draw_line(project(hole.ball),project(path[0]),Color(SUN,0.55),1.5,true)
-				draw_line(project(path[0]),project(path[1]),SUN,2,true)
-		var stop := hole.ball + direction * runout
-		if (not sim or sim.rails.is_empty()) and layout <= 0 and not hole.practice_slope and Rect2(Vector2.ONE * Hole.RADIUS, Hole.SIZE - Vector2.ONE * 2.0 * Hole.RADIUS).has_point(stop):
-			draw_arc(project(stop), maxf(3.0, 1.25 * view_scale), 0, TAU, 20, SUN, 1.5, true)
-		for i in range(1, 5):
-			var dot := hole.ball + direction * minf(runout, 4.0 + 13.0 * power_fraction) * i / 4.0
-			if Rect2(Vector2.ZERO, Hole.SIZE).has_point(dot):
-				draw_circle(project(dot), maxf(1.0, view_scale * 0.55), Color("#fff6cc"), true, -1, true)
+		var start = Time.get_ticks_usec()
+		prediction = Preview.predict(hole,direction,power_fraction)
+		if metrics: metrics.measure("preview",start)
+		var tip = project(prediction.point)
+		var radius = maxf(4,1.25*view_scale)
+		if prediction.kind=="stop":
+			draw_line(center,tip,Color(SUN,0.6),1.4,true)
+			draw_arc(tip,radius,0,TAU,32,SUN,2,true)
+		else:
+			draw_dashed_line(center,tip,Color("#fff6cc"),1.7,5)
+			if prediction.kind=="bank":
+				var a = Vector2.RIGHT*radius
+				var b = Vector2.DOWN*radius
+				draw_polyline(PackedVector2Array([tip-a,tip-b,tip+a,tip+b,tip-a]),SUN,2,true)
+			elif prediction.kind=="cup":
+				draw_arc(tip,radius,0,PI,16,SUN,2,true)
+			else:
+				for i in range(-2,3):
+					draw_line(tip+Vector2(i*3-2,4),tip+Vector2(i*3+2,-4),SUN,1.5)
+			if prediction.reflection!=null:
+				draw_line(tip,project(prediction.reflection),SUN,2,true)
 	draw_circle(center + Vector2(1.1, 1.3) * view_scale, (Hole.RADIUS + 0.1) * view_scale, Color("#4a7953"), true, -1, true)
 	draw_circle(center, Hole.RADIUS * view_scale, hole.equipment.ball_color, true, -1, true)
 

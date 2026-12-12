@@ -3,31 +3,58 @@ const Rules = preload("res://content/economy.json")
 const Rewards = preload("res://app/rewards.gd")
 const PASSIVES = ["cork","brass","net","compass","cash","ring"]
 
+static func price(s,id):
+	if s.phase!="SHOP": return 0
+	return 2 if id=="cash" and s.rules==1 else int(Rules.data.stock[id][2])
+
+static func values(gear,items):
+	var stock = Rules.data.stock
+	var wall = stock.hardened[3] if "hardened" in items else gear.wall_retention
+	return {
+		"wall":minf(0.99,wall+(stock.brass[3] if "brass" in items else 0.0)),
+		"brake":stock.precision[3] if "precision" in items else gear.brake_retention,
+		"drag":stock.cork[3] if "cork" in items else 1.0,
+		"catch":stock.net[3] if "net" in items else 1.0
+	}
+
+static func useful(s,id):
+	if id in s.items or (id=="cash" and s.phase=="REWARD"): return false
+	if s.rules==1: return true
+	if id in ["brass","hardened"]:
+		var gear = preload("res://content/equipment/rebound_ball.tres") if s.gear=="rebound_ball" else preload("res://content/equipment/brake_glove.tres")
+		return values(gear,s.items+[id]).wall-values(gear,s.items).wall>=0.01999
+	return true
+
 static func offer(s, pool):
 	s.offers = []
 	for id in pool:
-		if id in s.items or (id=="cash" and s.phase=="REWARD"): continue
+		if not useful(s,id): continue
 		s.offers.append(id)
-		if s.offers.size()==2: break
+		if s.offers.size()==(3 if s.phase=="REWARD" and s.extra_choice else 2): break
 	if s.phase=="SHOP":
-		s.offers.append("precision" if s.gear=="brake_glove" else "hardened")
+		var gear_id = "precision" if s.gear=="brake_glove" else "hardened"
+		if useful(s,gear_id): s.offers.append(gear_id)
 		s.offers.append("stroke")
 
 static func take(s,id):
 	if id not in s.offers or s.phase not in ["SHOP","CHEST","REWARD"]: return false
-	var cost := int(Rules.data.stock[id][2]) if s.phase=="SHOP" else 0
+	var cost = price(s,id)
 	if id=="stroke" and s.strokes>=Rules.data.cap: return false
 	if not Rewards.grant(s,"item."+id,-cost,1 if id=="stroke" else 0): return false
 	if id!="stroke": s.items.append(id)
 	s.offers.erase(id)
+	if s.rules>=2:
+		for other in s.offers.duplicate():
+			if not useful(s,other): s.offers.erase(other)
 	return true
 
 static func apply(s,hole):
-	var stock = Rules.data.stock
-	hole.equipment = hole.equipment.duplicate()
-	if "precision" in s.items: hole.equipment.brake_retention = stock.precision[3]
-	if "hardened" in s.items: hole.equipment.wall_retention = stock.hardened[3]
-	if "cork" in s.items: hole.drag *= stock.cork[3]
-	if "net" in s.items: hole.capture *= stock.net[3]
-	if "brass" in s.items: hole.equipment.wall_retention = minf(0.99,hole.equipment.wall_retention+stock.brass[3])
+	var base = hole.GLOVE if s.gear=="brake_glove" else hole.REBOUND
+	var v = values(base,s.items)
+	hole.equipment = base.duplicate()
+	hole.equipment.wall_retention = v.wall
+	hole.equipment.brake_retention = v.brake
+	hole.drag = hole.DRAG*v.drag
+	hole.capture = hole.CAPTURE_SPEED*v.catch
 	hole.compass = "compass" in s.items
+	hole.legacy = s.rules==1

@@ -10,6 +10,7 @@ var boss
 var locked_shot := false
 var compass := false
 var banks := 0
+var legacy := false
 var drag := DRAG
 var capture := CAPTURE_SPEED
 var events := []
@@ -119,7 +120,7 @@ func step(dt: float) -> void:
 				velocity = Vector2.ZERO
 				state = State.HOLED
 				return
-			if absf(offset)>=0.65 and velocity.length()<=capture*1.6:
+			if absf(offset)>=0.65 and velocity.length()<=(capture if legacy else CAPTURE_SPEED)*1.6:
 				velocity = velocity.rotated(signf(offset)*deg_to_rad(16)*absf(offset))*0.9
 				rim_rejected = true
 				lip_out = true

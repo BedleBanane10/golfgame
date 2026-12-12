@@ -19,7 +19,7 @@ def main():
     build = os.environ["GITHUB_RUN_NUMBER"]
     output = Path("dist-device").resolve()
     output.mkdir(exist_ok=True)
-    ipa = output / f"Hafengruen-{version}-Build-{build}.ipa"
+    ipa = output / f"Hafengruen-{version}-Build-{build}-LiveContainer.ipa"
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
         products = work / "products"

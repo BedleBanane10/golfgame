@@ -39,10 +39,18 @@ static func summary(values):
 	series.sort()
 	return "%.3f / %.3f ms" % [series[ceili(series.size()*0.95)-1]/1000.0,series[ceili(series.size()*0.99)-1]/1000.0]
 
+var timings := {"preview":[],"input":[],"hud":[],"map":[]}
+
+func measure(id,start):
+	var values = timings[id]
+	if values.size()<CAPACITY: values.append(Time.get_ticks_usec()-start)
+
 func report(build,key):
 	return "\n".join(["Hafengrün · %s · Seed %s" % [build,key],
 		"Start %d ms · %d Frames · %d Physikticks" % [start_ms,frame_count,tick_count],
 		"Frame p95 / p99   "+summary(frames),
 		"Physik p95 / p99   "+summary(physics),
+		"Eingabe "+summary(timings.input)+" · HUD "+summary(timings.hud),
+		"Vorschau "+summary(timings.preview)+" · Karte "+summary(timings.map),
 		"Max. Kugeln %d · Kontakte %d" % [balls,contacts],
 		"Godot-Speicher Start / Spitze %.1f / %.1f MiB" % [initial/1048576.0,peak/1048576.0] if initial else "Speichermessung nicht verfügbar"])

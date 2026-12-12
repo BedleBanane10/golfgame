@@ -1,5 +1,12 @@
 # Änderungen
 
+## 0.10.0 · Präzision und Routenplanung
+
+* Kontinuierliches Zielen mit Feinmodus und Vorschau bis zum ersten relevanten Kontakt.
+* Interaktive Hafenkarte, dauerhafte Modifikationen mit Vorschau und ablehnbare Funde.
+* Einziger Shop am Kai, spätere Auftragsprämien als Schläge oder zusätzliche Auswahl. Bestehende 0.9-Runs behalten ihre Regeln.
+* [Messwerte, Testbefehle und offene Geräteprüfung](docs/MILESTONE_010.md).
+
 ## 0.9.0 · Die erste Hafenrunde
 
 * P1–P3 verbinden den gemeinsamen Schlagvorrat, Ruhepunkte in v3 und zwei gleichzeitig erreichbare Ausgänge.

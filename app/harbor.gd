@@ -27,6 +27,21 @@ var previous := Vector2.ZERO
 var transient := false
 var stats
 var metrics_enabled := bool(ProjectSettings.get_setting("application/config/test_metrics",false))
+const Compare=preload("res://app/comparison.gd")
+const Map=preload("res://app/run_map.gd")
+var aim_state=preload("res://app/aim_state.gd").new()
+var hints=preload("res://app/hints.gd").new()
+var hint_button
+var hint_id=""
+var planned=""
+var aim_course=0
+var fine_button
+var map_info
+var layout_note
+var map_view
+var map_plan_button
+var top_row
+var hud_dirty=false
 var saved_aim := Vector2(-12.3,60.6)
 
 func _ready():
@@ -40,8 +55,8 @@ func _ready():
 		var box := StyleBoxFlat.new()
 		box.bg_color = Color({"normal":"235360","pressed":"187965","hover":"276d72","disabled":"153641","focus":"00000000"}[mode])
 		box.set_corner_radius_all(9)
-		box.content_margin_left = 14
-		box.content_margin_right = 14
+		box.content_margin_left = 9
+		box.content_margin_right = 9
 		if mode=="focus":
 			box.border_color = Color("#ffda8b")
 			box.set_border_width_all(2)
@@ -60,6 +75,10 @@ func _ready():
 				if child is Label: receipt.store_line(child.text)
 
 func clear():
+	hud_dirty=false
+	hint_button=null
+	top_row=null
+	hint_id=""
 	board = null
 	row = null
 	action = null
@@ -136,6 +155,9 @@ func setup(seed_value):
 	clear()
 	key = seed_value
 	line("Hafenrunde · Startausrüstung",24)
+	if run and run.s.key==key and run.s.phase in ["VICTORY","DEFEAT"]:
+		line("Letzter Versuch · "+route_label()+" · "+("Sieg" if run.s.phase=="VICTORY" else "Abbruch" if run.s.abandoned else "Schläge aufgebraucht"),14)
+	line("Handschuh · einmal bremsen pro Bahn    /    Ball · stärkerer Abprall (95 %)",14)
 	bar()
 	button("Bremshandschuh",contracts.bind("brake_glove"))
 	button("Abprall-Ball",contracts.bind("rebound_ball"))
@@ -147,7 +169,7 @@ func contracts(id):
 	clear()
 	gear = id
 	line("Freiwilliger Auftrag",24)
-	line("In der markierten Zone anhalten")
+	line("Zone · Ball darin stoppen    /    Hafenmeister · im Einlochschlag über Bande",14)
 	bar()
 	button("Ohne Auftrag",begin.bind(""))
 	button("+2 Münzen",begin.bind("zone.coins"))
@@ -157,6 +179,10 @@ func contracts(id):
 
 func begin(id):
 	saved_aim = Vector2(-12.3,60.6)
+	aim_course=1
+	selected=0
+	planned=""
+	aim_state.fine=false
 	run = Run.new()
 	if run.start(key,gear,id):
 		save()
@@ -173,72 +199,97 @@ func play():
 	var s = run.s
 	if s.phase in ["VICTORY","DEFEAT"]:
 		screen = "result"
-		line("Sieg" if s.phase=="VICTORY" else "Keine Schläge mehr",28)
-		line("Seed %d · %d Abschläge · %d Münzen" % [s.key,s.shots,s.coins])
-		line("Route · "+route_label()+"   /   "+build_label())
-		if s.phase=="DEFEAT":
-			line("Tipp · "+("Mit voller Kraft auf die dunkle Kugel zielen." if s.course==4 and s.armor else "Reserve im Zonenstopp verdienen oder im Shop kaufen."))
+		line("Sieg" if s.phase=="VICTORY" else ("Abgebrochen" if s.abandoned else "Keine Schläge mehr"),26)
+		line("Seed %d · %d Abschläge · %d Münzen übrig" % [s.key,s.shots,s.coins])
+		line(route_label()+"   /   "+build_label(),14)
+		if s.course==4: line("Vor der Schleuse · %d Abschläge · %d Schläge übrig" % [shots_before_boss(),s.boss_entry],14)
+		if s.phase=="DEFEAT" and not s.abandoned: line(lessons(),15)
 		bar()
 		button("Neue Runde",setup.bind(randi()))
 		button("Gleiche Runde",setup.bind(s.key))
 		button("Menü",menu)
 		return
-	hud = line("%d · %s   |   %d Schläge   ·   %d Münzen" % [s.course,Run.Hole.Courses.data[run.hole.course].name,s.strokes,s.coins])
 	if s.phase in ["SHOP","CHEST","REWARD"]:
-		line("Shop · Mehrfachkauf möglich" if s.phase=="SHOP" else ("Truhe · Wähle einen Fund" if s.phase=="CHEST" else "Vor der Schleuse · Wähle einen Fund"),20)
-		for id in s.offers:
-			var item = Run.Rules.data.stock[id]
-			bar()
-			var price = int(item[2]) if s.phase=="SHOP" else 0
-			button("%s · %s   %s" % [item[0],item[1],str(price)+" Münzen" if price else "Gratis"],choose.bind(id)).disabled = price>s.coins
-		if s.phase=="SHOP":
-			bar()
-			button("Verlassen",choose.bind("leave")).grab_focus()
-		else: bar()
-		button("Pause",pause_game)
+		offers()
 		return
 	if s.phase=="CONTRACT":
 		line("Zusatzauftrag · "+("Werft" if s.route=="shop" else "Lagune"),22)
-		line("In der Zone anhalten oder ohne Auftrag spielen")
+		line("Zone · darin stoppen    /    Hafenmeister · beim Einlochen über Bande",14)
+		if "cash" in s.items and s.rules>=2: line("Auftragsbonus · bei Erfolg zusätzlich +1 Schlag",14)
 		bar()
 		button("Ohne",choose.bind(""))
 		button("Zone · +1 Schlag",choose.bind("zone.stroke"))
 		bar()
-		if "master" in run.plan.contracts:
-			button("Über Bande einlochen · +2 Münzen",choose.bind("master"))
-		else:
-			button("Zone · +2 Münzen",choose.bind("zone.coins"))
+		var job=run.plan.contracts[2]
+		button(job_text(job),choose.bind(job))
+		bar()
+		button("Karte",show_map)
+		button("Ausrüstung",equipment)
 		button("Pause",pause_game)
 		return
+	if aim_course!=s.course:
+		aim_course=s.course
+		saved_aim=Vector2(0,55)
+		aim_state.fine=false
+	bar()
+	top_row=row
+	hud=Label.new()
+	hud.size_flags_horizontal=SIZE_EXPAND_FILL
+	hud.add_theme_font_size_override("font_size",14)
+	hud.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	row.add_child(hud)
+	button("Karte",show_map)
+	button("Ausrüstung · %d" % s.items.size(),equipment)
 	board = Board.new()
 	board.hole = run.hole
+	board.metrics=stats
+	board.planned=planned
 	board.size_flags_vertical = SIZE_EXPAND_FILL
 	column.add_child(board)
 	if s.phase=="PLANNING":
 		board.hole = Run.Hole.new()
 		board.set_process_input(false)
 		board.power_fraction = 0.0
-		hud.text = "Planungshalt   ·   Vorschau Kai   ·   %d Schläge" % s.strokes
-		preview(0)
-		line("Kai   ›   Shop → Werft    /    Truhe → Lagune")
+		hud.text = "Halt · Vorschau Kai   /   %d Schläge · %d Münzen" % [s.strokes,s.coins]
+		layout_note=line("",14)
+		preview(selected)
+		line("Shop → Werft · einziger Einkauf    /    Truhe → Lagune · %d Münzen ungenutzt" % s.coins,14)
+		show_hint(["coins","kai"])
 		bar()
 		for i in 3:
 			button(["Keine","Flach","Steil"][i],preview.bind(i))
-		button("Zum Kai",depart)
+		button("Zum Kai",depart).grab_focus()
 		button("Pause",pause_game)
 		return
 	if run.hole.boss:
-		line("Angriff beim Abschlag · Kugel zurückspielen oder über Bande zur Platte" if s.armor else "Schleuse offen · Jetzt einlochen!")
+		line("1 · Kugel zur Platte zurückspielen oder über Bande zur Platte    2 · Einlochen" if s.armor else "Schleuse offen · Jetzt einlochen!",14)
+		show_hint(["boss","dynamic"])
+	elif s.course==2:
+		line("Shop oben · einziger Einkauf    /    Truhe unten · %d Münzen ungenutzt" % s.coins,14)
+		show_hint(["kai","coins"])
 	else:
-		var job = {"":"Gegen die Spielrichtung ziehen","zone.coins":"Zonenstopp +2 Münzen","zone.stroke":"Zonenstopp +1 Schlag","master":"Über Bande einlochen +2 Münzen"}[run.hole.contract_id]
-		line(("Erfüllt · " if run.hole.paid else "")+job+"   /   "+route_hint(),14)
+		var job=run.hole.contract_id
+		var next=route_hint()
+		if s.course==3 and s.reserve()<=3: next="Schleuse · mind. 2 Schläge, besser 4"
+		line(("Erfüllt · " if run.hole.paid else "")+job_text(job)+"   /   "+next,14)
+		var ids=["pull","brake" if run.hole.brake_ready else ""]
+		if job!="": ids.push_front("master" if job=="master" else "zone")
+		show_hint(ids)
 	bar()
-	caption("Winkel")
-	angle = slider(-180,180,saved_aim.x,0.1)
+	fine_button=button("Fein",toggle_fine)
+	fine_button.toggle_mode=true
+	fine_button.button_pressed=aim_state.fine
+	board.fine=aim_state.fine
+	for sign_value in [-1,1]:
+		var nudge=button("−" if sign_value<0 else "+",adjust.bind(sign_value*0.1))
+		nudge.action_mode=BaseButton.ACTION_MODE_BUTTON_PRESS
+		nudge.button_down.connect(repeat_adjust.bind(nudge,sign_value*0.1))
+	angle = slider(-180,180,saved_aim.x,0)
 	caption("Kraft")
-	power = slider(1,100,saved_aim.y,0.1)
+	power = slider(1,100,saved_aim.y,0)
 	action = button("Abschlagen",strike)
 	button("Pause",pause_game)
+	board.fine_changed.connect(fine_drag)
 	board.pull_started.connect(begin_drag)
 	board.pull_finished.connect(end_drag)
 	board.aim_changed.connect(aim)
@@ -259,26 +310,62 @@ func slider(lo,hi,value,step_size):
 	control.max_value = hi
 	control.step = step_size
 	control.value = value
-	control.custom_minimum_size = Vector2(90,44)
+	control.custom_minimum_size = Vector2(64,44)
+	control.scrollable=false
 	control.size_flags_horizontal = SIZE_EXPAND_FILL
 	row.add_child(control)
 	return control
 
 func aim(dir,fraction):
-	angle.value = rad_to_deg(dir.angle())
-	power.value = fraction*100
+	apply_aim(rad_to_deg(dir.angle()),fraction*100)
 
 func update_aim(_v):
-	board.direction = Vector2.from_angle(deg_to_rad(angle.value))
-	board.power_fraction = LegacyUI.launch_power(power.value/100)
-	saved_aim = Vector2(angle.value,power.value)
-	var distance = Run.Hole.free_roll_distance(board.power_fraction)*Run.Hole.DRAG/run.hole.drag
-	hud.text = "%d/4  %s    ·    %d Schläge    ·    %d Münzen    |    %.1f°    ·    %.1f m frei" % [run.s.course,Run.Hole.Courses.data[run.hole.course].name,run.s.strokes,run.s.coins,angle.value,distance]
-	action.text = "Abschlagen %d%%" % roundi(power.value)
+	apply_aim(angle.value,power.value)
+
+func apply_aim(degrees,strength):
+	var start=Time.get_ticks_usec()
+	aim_state.set_aim(degrees,strength,run.hole.drag)
+	angle.set_value_no_signal(180 if degrees==180 else aim_state.degrees)
+	power.set_value_no_signal(aim_state.strength)
+	board.direction=aim_state.direction
+	board.power_fraction=aim_state.speed/Run.Hole.SPEED
+	saved_aim=Vector2(aim_state.degrees,aim_state.strength)
+	hud_dirty=true
 	board.queue_redraw()
+	if stats: stats.measure("input",start)
+
+func update_hud():
+	var start=Time.get_ticks_usec()
+	hud_dirty=false
+	var s=run.s
+	var wallet=" · %d Münzen" % s.coins if s.course<=2 else ""
+	var ability=""
+	if s.gear=="brake_glove": ability=" · Bremse "+("1" if run.hole.brake_ready else "0")
+	if "ring" in s.items and not s.rescued: ability+=" · Ring"
+	hud.text="%d/4 %s · %d Schläge%s%s
+%.2f°   /   %.1f %% Kraft   /   %.1f m frei" % [s.course,Run.Hole.Courses.data[run.hole.course].name,s.strokes,wallet,ability,aim_state.degrees,aim_state.strength,aim_state.distance]
+	if stats: stats.measure("hud",start)
+
+func adjust(delta):
+	if run.s.phase in ["AIM","BOSS"]: apply_aim(aim_state.degrees+delta,aim_state.strength)
+
+func repeat_adjust(b,delta):
+	await get_tree().create_timer(0.4).timeout
+	while is_instance_valid(b) and b.button_pressed and not b.disabled:
+		adjust(delta)
+		await get_tree().create_timer(0.07).timeout
+
+func toggle_fine():
+	aim_state.fine=fine_button.button_pressed
+	board.fine=aim_state.fine
+	if board.fine: pulse("Auf der Bahn waagerecht ziehen · Kraft bleibt gleich")
+
+func fine_drag(delta):
+	apply_aim(previous.x+delta,previous.y)
 
 func choose(id):
 	if run.decide(id):
+		hints.finish(hint_id)
 		if Run.Rules.data.stock.has(id): fx.tone(780)
 		save()
 		play()
@@ -288,12 +375,17 @@ func strike():
 	if run.s.phase=="ROLLING":
 		if run.brake():
 			fx.tone(95)
-			pulse("Bremse")
+			pulse("Präzisionshandschuh · Bremse verbraucht" if "precision" in run.s.items else "Bremse verbraucht")
 	elif board.pointer == Board.NONE:
 		save()
 		if not run.shoot(board.direction,board.power_fraction): return
+		hints.finish(hint_id)
+		hud_dirty=false
+		if hint_button: hint_button.disabled=true
+		for b in top_row.get_children():
+			if b is Button: b.disabled=true
 		fx.tone(170)
-		hud.text = "Noch %d Schläge    ·    %d Münzen" % [run.s.strokes,run.s.coins]
+		hud.text = "Noch %d Schläge" % run.s.strokes
 	if run.s.phase=="ROLLING":
 		for c in row.get_children():
 			if c is Slider:
@@ -307,8 +399,7 @@ func _physics_process(_dt):
 	var h = run.hole
 	var banks = h.banks
 	var armor = h.boss and h.boss.armored
-	var coins = run.s.coins
-	var strokes = run.s.strokes
+	var prior_events=run.s.events.size()
 	var pos = h.ball
 	var velocity = h.velocity
 	var active := 2 if h.boss and h.boss.active else 1
@@ -332,9 +423,8 @@ func _physics_process(_dt):
 			if not fx.reduced:
 				board.start_drop(pos,velocity)
 				await board.drop_finished
-		if coins!=run.s.coins or strokes!=run.s.strokes:
-			fx.tone(780)
-			pulse("+%d Münzen    +%d Schläge" % [run.s.coins-coins,run.s.strokes-strokes])
+		if prior_events<run.s.events.size():
+			show_events(run.s.events.slice(prior_events))
 		transient = false
 		play()
 
@@ -342,6 +432,8 @@ var selected := 0
 func preview(i):
 	selected = i
 	board.hole.configure("quay",0,i)
+	board.preview=i
+	layout_note.text=["Keine Zusatzbande · freie Linie zum Shop","Flache Bande · direkter Weg zum Shop blockiert","Steile Bande · direkter Weg zum Shop blockiert"][i]
 	board.queue_redraw()
 
 func depart():
@@ -352,7 +444,7 @@ func route_label():
 
 func build_label():
 	var parts = ["Handschuh" if run.s.gear=="brake_glove" else "Abprall-Ball"]
-	for id in run.s.items: parts.append(Run.Rules.data.stock[id][0])
+	for id in run.s.items: parts.append(Compare.title(run.s,id))
 	return " · ".join(parts)
 
 func update_insets() -> void:
@@ -372,16 +464,20 @@ func update_insets() -> void:
 func pulse(message):
 	var label := Label.new()
 	label.text = message
+	label.add_theme_font_size_override("font_size",14)
+	label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	label.size.x=size.x-40
 	label.mouse_filter = MOUSE_FILTER_IGNORE
 	label.add_theme_color_override("font_color",Color("#ffe29d"))
 	label.add_theme_color_override("font_outline_color",Color("#0c3439"))
 	label.add_theme_constant_override("outline_size",5)
 	label.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	add_sibling(label)
-	label.position = Vector2((size.x-label.get_minimum_size().x)/2,48)
+	label.position = Vector2(20,48)
 	var tween := label.create_tween()
 	if not fx.reduced: tween.tween_property(label,"position:y",27,0.45)
-	tween.tween_interval(0.5)
+	tween.tween_interval(1.4)
 	tween.tween_callback(label.queue_free)
 
 func request_new():
@@ -413,6 +509,8 @@ func pause_game():
 	line(route_hint())
 	bar()
 	button("Fortsetzen",play)
+	button("Karte",show_map)
+	button("Ausrüstung",equipment)
 	button("Einstellungen",settings.bind(true))
 	button("Menü",menu)
 	bar()
@@ -429,6 +527,9 @@ func settings(paused):
 	button("Bewegung · "+("reduziert" if fx.reduced else "normal"),toggle.bind(true,paused))
 	button("Vibration · "+("an" if fx.vibration else "aus"),toggle.bind(false,paused))
 	bar()
+	button("Hilfe",help_page.bind(paused))
+	button("Tipps zurücksetzen",reset_hints)
+	bar()
 	if stats: button("Testprotokoll",metrics.bind(paused))
 	button("Zurück",pause_game if paused else menu)
 
@@ -444,9 +545,11 @@ func begin_drag():
 
 func end_drag(cancelled):
 	if cancelled:
-		angle.value = previous.x
-		power.value = previous.y
+		apply_aim(previous.x,previous.y)
 	action.disabled = false
+	if not cancelled and hint_button and hint_id in ["","pull","stop","bank","cup","dynamic"]:
+		hints.finish(hint_id)
+		set_hint([board.Preview.predict(run.hole,board.direction,board.power_fraction).kind])
 
 func _notification(what):
 	if what==NOTIFICATION_APPLICATION_PAUSED and run and run.s.phase!="ROLLING":
@@ -461,7 +564,7 @@ func _input(event):
 		get_viewport().set_input_as_handled()
 		match screen:
 			"game": pause_game()
-			"pause","confirm": play()
+			"pause","confirm","info": play()
 			"options": pause_game()
 			_: menu()
 		return
@@ -486,19 +589,22 @@ func _input(event):
 		return
 	match event.button_index:
 		JOY_BUTTON_A: strike()
-		JOY_BUTTON_DPAD_LEFT: angle.value -= 0.2
-		JOY_BUTTON_DPAD_RIGHT: angle.value += 0.2
+		JOY_BUTTON_Y: show_map()
+		JOY_BUTTON_X: equipment()
+		JOY_BUTTON_DPAD_LEFT: adjust(-0.2)
+		JOY_BUTTON_DPAD_RIGHT: adjust(0.2)
 		JOY_BUTTON_DPAD_UP: power.value += 0.5
 		JOY_BUTTON_DPAD_DOWN: power.value -= 0.5
 
 func _process(_dt):
 	if stats: stats.sample()
+	if hud_dirty: update_hud()
 
 func metrics(paused):
 	clear()
 	var report = stats.report(build,run.s.key if run else key)
 	line("Testvariante · lokale Messung",21)
-	line(report)
+	line(report,13)
 	bar()
 	button("Kopieren",copy_report.bind(report))
 	button("Zurück",settings.bind(paused))
@@ -506,3 +612,205 @@ func metrics(paused):
 func copy_report(report):
 	DisplayServer.clipboard_set(report)
 	pulse("Protokoll kopiert")
+
+func job_text(id):
+	var late=run.s.course>=3 or run.s.phase=="CONTRACT"
+	var extra="3 statt 2 Angebote" if run.can_expand() else "+1 Schlag"
+	match id:
+		"zone.stroke": return "Zone · +1 Schlag"
+		"zone.coins": return "Zone · "+(extra if late and run.s.rules>=2 else "+2 Münzen")
+		"master": return "Über Bande einlochen · "+("+1 Schlag und "+extra if late and run.s.rules>=2 else "+2 Münzen")
+	return "Freies Spiel"
+
+func offers():
+	var s=run.s
+	var shop=s.phase=="SHOP"
+	var heading="Shop · %d Münzen · %d Schläge" % [s.coins,s.strokes] if shop else "Truhe · einen Fund wählen"
+	if s.phase=="REWARD": heading="Schleuse · "+s.preparation()
+	line(heading,16)
+	if shop:
+		line("Letzte Gelegenheit · Reserve kaufen!" if s.strokes<=3 and "stroke" in s.offers and s.coins>0 else "Einziger Shop · Mehrfachkauf möglich",14)
+	else: show_hint(["fund"])
+	var ids=s.offers.duplicate()
+	if shop and "stroke" in ids:
+		ids.erase("stroke")
+		ids.push_front("stroke")
+	var first
+	for id in ids:
+		bar()
+		var cost=Run.Inventory.price(s,id)
+		var limit=id=="stroke" and s.strokes>=Run.Rules.data.cap
+		var amount="Limit 12" if limit else ("1 Münze" if cost==1 else "%d Münzen" % cost if shop else "Gratis")
+		var b=button(Compare.title(s,id)+" · "+amount,choose.bind(id))
+		b.disabled=limit or cost>s.coins
+		b.custom_minimum_size.x=244
+		b.add_theme_font_size_override("font_size",14)
+		if first==null and not b.disabled: first=b
+		var detail=button(Compare.describe(s,id)+"  ›",compare.bind(id,0))
+		detail.size_flags_horizontal=SIZE_EXPAND_FILL
+		detail.add_theme_font_size_override("font_size",13)
+		detail.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		if id in Compare.MODS:
+			detail.text="Dauerhaft · "+detail.text
+		elif id=="cash" and s.rules>=2 and shop and "stroke" in ids:
+			detail.text="Risiko · Reserve sicher, Bonus nur bei Erfolg  ›"
+		if shop and cost<=s.coins and not limit: b.text+=" → %d übrig" % (s.coins-cost)
+	bar()
+	if shop: button("Verlassen",choose.bind("leave"))
+	elif s.rules>=2: button("Fund ablehnen",choose.bind("decline"))
+	button("Karte",show_map)
+	button("Ausrüstung",equipment)
+	button("Pause",pause_game)
+	if first: first.grab_focus()
+
+func compare(id,example):
+	clear()
+	screen="info"
+	var s=run.s
+	line(Compare.title(s,id)+"   /   "+Compare.category(id),19)
+	line(Compare.describe(s,id),15)
+	line(Compare.detail(id) if s.rules>=2 or id!="cash" else "Regeln der Hafenrunde 0.9",14)
+	if id in Compare.MODS:
+		var demo=Compare.new()
+		demo.compare(run,id,example)
+		column.add_child(demo)
+		line("Creme · bisher    /    Gold · nach Annahme    /    gleicher Schlag",13)
+		bar()
+		for i in 3: button(["Nächste Bahn","Kurzer Putt","Bande"][i],compare.bind(id,i))
+	bar()
+	var cost=Run.Inventory.price(s,id)
+	button("Zurück",play).grab_focus()
+	var buy=button("Kaufen · %d → %d Münzen" % [s.coins,s.coins-cost] if cost<=s.coins and cost>0 else "Zu wenig Münzen" if cost>0 else "Annehmen",choose.bind(id))
+	buy.disabled=cost>s.coins or (id=="stroke" and s.strokes>=Run.Rules.data.cap)
+
+func equipment():
+	clear()
+	screen="info"
+	var s=run.s
+	var h=run.hole
+	var gear=Run.Hole.GLOVE if s.gear=="brake_glove" else Run.Hole.REBOUND
+	var v=Run.Inventory.values(gear,s.items)
+	line("Ausrüstung · "+gear.display_name,21)
+	line("Bande %.0f %% · Reibung %.2f m/s² · Loch %.1f m/s" % [v.wall*100,v.drag*h.DRAG,v.catch*h.CAPTURE_SPEED])
+	if s.gear=="brake_glove": line("Bremse · %.0f %% Resttempo · " % (100*v.brake)+("bereit" if h.brake_ready else "verbraucht"),14)
+	for id in s.items:
+		var state="aktiv"
+		if id=="ring": state="verbraucht" if s.rescued else "bereit"
+		if id=="cash" and s.rules>=2: state="verbraucht" if s.paid.has("bonus") else ("verfallen" if s.course>=4 or s.phase=="REWARD" or (s.course==3 and h.contract_id=="") else "offen")
+		line(Compare.title(s,id)+" · "+state+" · "+Compare.describe(s,id),14)
+	if s.items.is_empty(): line("Noch keine Funde",15)
+	bar()
+	button("Zurück",play)
+
+func show_map():
+	clear()
+	screen="info"
+	line("Hafenkarte   /   Shop am Kai · einziger Einkauf",18)
+	var container=HBoxContainer.new() if size.x>=800 or size.y>=450 else VBoxContainer.new()
+	container.size_flags_vertical=SIZE_EXPAND_FILL
+	column.add_child(container)
+	map_view=Map.new()
+	map_view.metrics=stats
+	map_view.configure(run.s,planned)
+	map_view.inspect.connect(map_details)
+	container.add_child(map_view)
+	map_info=Label.new()
+	map_info.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	map_info.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+	map_info.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	map_info.add_theme_font_size_override("font_size",14)
+	if container is HBoxContainer: map_info.custom_minimum_size.x=minf(220,size.x-542)
+	container.add_child(map_info)
+	bar()
+	map_plan_button=button("Route merken",mark_route)
+	button("Zurück",play)
+	map_details(map_view.current)
+
+func map_details(i):
+	var options="Zone oder "+("Hafenmeister" if "master" in run.plan.contracts else "größere Fundauswahl")
+	var info=["Hafengrün · Auftrag und erste Münzen","Kai planen · keine, flache oder steile Bande","Oben Shop, unten Truhe. Das Loch entscheidet.","Shop → Werft · Reserve 1 Münze, Ausrüstung 2 Münzen.","Truhe → Lagune · kostenloser Fund. Münzen bleiben ungenutzt.","Werft · viele Banden · "+options,"Lagune · Zone am Südufer · "+options,"Ein Fund vor dem Boss. Ablehnen ist möglich.","Schleuse · erst öffnen, dann einlochen. Mindestens 2 Schläge."]
+	if run.s.rules==1:
+		info[7]="Ein Fund vor der Schleuse · Regeln 0.9"
+	if i==3 and run.s.route=="chest": info[i]="Shop verpasst · das untere Loch führte zur Truhe."
+	if i==4 and run.s.route=="shop": info[i]="Truhe verpasst · das obere Loch führte zum Shop."
+	map_info.text=map_view.status(i)+"  /  "+info[i]
+	map_plan_button.visible=run.s.route=="" and i in [3,4,5,6]
+	map_plan_button.text="Shop merken" if i in [3,5] else "Truhe merken"
+
+func mark_route():
+	planned="shop" if map_view.selected in [3,5] else "chest"
+	play()
+
+func show_hint(ids):
+	bar()
+	hint_button=button("",dismiss_hint)
+	hint_button.add_theme_font_size_override("font_size",13)
+	hint_button.gui_input.connect(hint_input)
+	set_hint(ids)
+
+func set_hint(ids):
+	hint_id=""
+	for id in ids:
+		if hints.TIPS.has(id) and not hints.seen(id):
+			hint_id=id
+			break
+	hint_button.get_parent().visible=hint_id!=""
+	if hint_id!="": hint_button.text=hints.TIPS[hint_id]+"    ×"
+
+func hint_input(e):
+	if e is InputEventScreenDrag and absf(e.relative.x)>3: dismiss_hint()
+
+func dismiss_hint():
+	hints.finish(hint_id)
+	hint_button.get_parent().hide()
+
+func reset_hints():
+	hints.reset()
+	pulse("Tipps zurückgesetzt")
+
+func help_page(paused):
+	clear()
+	line("Hilfe · Hafenrunde",20)
+	var scroll=ScrollContainer.new()
+	scroll.size_flags_vertical=SIZE_EXPAND_FILL
+	scroll.follow_focus=true
+	column.add_child(scroll)
+	var list=VBoxContainer.new()
+	list.size_flags_horizontal=SIZE_EXPAND_FILL
+	scroll.add_child(list)
+	for text in hints.TIPS.values():
+		var entry=Label.new()
+		entry.text="•  "+text
+		entry.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		list.add_child(entry)
+	bar()
+	button("Zurück",settings.bind(paused))
+
+func show_events(events):
+	var labels=[]
+	for event in events:
+		var name={"rescue":"Rettungsring","bonus":"Auftragsbonus","plate":"Erst über Bande"}.get(event.id,"Auftrag" if event.id.begins_with("contract") else "Loch")
+		if event.coins: name+=" +%d Münzen" % event.coins
+		if event.strokes: name+=" +%d Schlag" % event.strokes
+		if event.id=="contract3" and run.s.extra_choice: name+=" · mehr Auswahl"
+		labels.append(name)
+	fx.tone(780)
+	pulse("   /   ".join(labels))
+
+func shots_before_boss():
+	return run.s.shots-run.hole.strokes_taken
+
+func lessons():
+	var s=run.s
+	var tips=[]
+	if s.course==4:
+		if s.armor and run.hole.events.has("plate"): tips.append("Platte direkt getroffen · erst über eine Bande spielen.")
+		elif s.armor: tips.append("Schleuse geschlossen · Kugel zur Platte zurückspielen oder erst eine Bande treffen.")
+		else: tips.append("Schleuse geöffnet · für das Einlochen einen weiteren Schlag einplanen.")
+	if s.course==2 and s.layout>0: tips.append("Am Planungshalt hält „Keine“ die direkte Linie zum Shop frei.")
+	elif s.route=="chest" and s.coins>0: tips.append("Shop verpasst · am Kai oben einlochen. 1 Münze kauft 1 Schlag.")
+	elif s.route=="shop" and s.coins>0 and not s.paid.has("item.stroke"): tips.append("Reserve ungenutzt · im Shop 1 Münze gegen 1 Schlag tauschen.")
+	elif run.hole.brake_ready: tips.append("Bremse ungenutzt · während des Rollens einmal bremsen.")
+	elif run.hole.contract_id.begins_with("zone") and not run.hole.paid: tips.append("Für die Zone darin stehen bleiben.")
+	if tips.is_empty(): tips.append("Der Zonenstopp kann einen Schlag zurückgeben.")
+	return "\n".join(tips)

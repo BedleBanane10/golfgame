@@ -1,5 +1,7 @@
 extends "res://app/fairway.gd"
 
+signal fine_changed(delta:float)
+var fine := false
 signal pull_started
 signal aim_changed(world_direction: Vector2, fraction: float)
 signal pull_finished(cancelled: bool)
@@ -35,7 +37,7 @@ func handle_button(id: int, point: Vector2, down: bool, cancelled: bool) -> void
 		start = point
 		pull_started.emit()
 	elif pointer == id and (not down or cancelled):
-		var too_short := start.distance_to(point) <= DEAD_ZONE
+		var too_short := not fine and start.distance_to(point) <= DEAD_ZONE
 		if not cancelled and not too_short:
 			update_pull(point)
 		finish_pull(cancelled or too_short)
@@ -52,11 +54,17 @@ func handle_motion(id: int, point: Vector2) -> void:
 
 func update_pull(point: Vector2) -> void:
 	var offset := point - start
+	if fine:
+		fine_changed.emit(offset.x*0.025)
+		return
 	if offset.length() <= DEAD_ZONE:
 		return
-	var fraction := clampf((offset.length() - DEAD_ZONE) / (FULL_PULL - DEAD_ZONE), 0.01, 1.0)
+	# Input coordinates already use the stretched logical viewport.
+	var reach := FULL_PULL*minf(get_viewport_rect().size.x/640.0,get_viewport_rect().size.y/360.0)
+	var fraction := clampf((offset.length() - DEAD_ZONE) / (reach - DEAD_ZONE), 0.01, 1.0)
 	var inverse := get_global_transform_with_canvas().affine_inverse()
-	aim_changed.emit(unproject_direction(inverse * start - inverse * point), fraction)
+	var dir := unproject_direction(inverse * start - inverse * point)
+	aim_changed.emit(direction if offset.length()<7 else dir, fraction)
 
 func finish_pull(cancelled: bool) -> void:
 	if pointer != NONE:

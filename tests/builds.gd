@@ -15,9 +15,9 @@ func _initialize():
 			while r.s.phase=="ROLLING": r.tick()
 			print(variant," ",gear," ",r.hole.banks," ",r.hole.ball)
 			if gear=="rebound_ball":
-				assert(r.hole.banks>=2 and r.hole.paid and r.s.coins==4)
+				assert(r.hole.banks>=2 and r.hole.paid and r.s.coins==1 and r.s.strokes==10 and r.s.extra_choice)
 				r.tick()
-				assert(r.s.coins==4)
+				assert(r.s.coins==1 and r.s.strokes==10 and r.s.extra_choice)
 			else:
 				assert(not r.hole.paid and r.s.coins==1)
 	for layout in 3:

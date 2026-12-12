@@ -1,20 +1,42 @@
-# Harbor Links · Golf-Roguelite
+# Hafengrün
 
-## Hafengrün · 0.9.0
+**Version 0.10.0 · Build 42** &nbsp; [Aktuelles GitHub-Release](https://github.com/BedleBanane10/golfgame/releases/latest)
 
-[Die erste Hafenrunde](docs/releases/0.9.0.md) führt über vier Bahnen bis zur Schleuse. [Versionsakte](docs/releases/HAFENRUNDE.md) · [Downloads zu Build 35](https://github.com/BedleBanane10/golfgame/releases/tag/v0.9.0-build.35)
+Vier Bahnen, acht Startschläge und eine Entscheidung am Kai. Spiele ins obere Loch, um im einzigen Shop der Runde einzukaufen, oder nimm unten die Truhe mit einem kostenlosen Fund. An der Schleuse brauchst du mindestens zwei Schläge zum Öffnen und Einlochen.
 
-## Frühere Prüfstände
+## Spielen
 
-Hafengrün ist die erste spielbare Messbahn. Am Abschlag zwischen Bremshandschuh und Abprall-Ball wählen. Der Handschuh bremst einmal je Bahn. Der goldene Ball erhält an der Bande mehr Schwung. „Bandenlinie“ stellt für beide denselben Versuch ein. [Kurztest 0.2.0](docs/releases/0.2.0.md) Vier Schläge, Banden und ein erreichbares Loch genügen, um Eingabe, Stoppen und Neustart zu beurteilen. Der langfristige Entwurf verbindet erreichbare Golfwege mit Routenwahl und Build-Synergien.
+| Plattform | Download | Start |
+|---|---|---|
+| iPhone und iPad | [LiveContainer-IPA](https://github.com/BedleBanane10/golfgame/releases/download/v0.10.0-build.42/Hafengruen-0.10.0-Build-42-LiveContainer.ipa) | Unsignierte ARM64-IPA in LiveContainer importieren. |
+| Windows x64 | [Windows-ZIP](https://github.com/BedleBanane10/golfgame/releases/download/v0.10.0-build.42/Hafengruen-0.10.0-Build-42-Windows.zip) | Entpacken und Golf.exe starten. |
+| Xogot | [Godot-Projekt](https://github.com/BedleBanane10/golfgame/releases/download/v0.10.0-build.42/Hafengruen-0.10.0-Build-42-Xogot.zip) | Entpacken und HarborLinks/project.godot in Xogot öffnen. |
 
-In 0.3.0 lässt sich am Tee ein freiwilliger Auftrag wählen. Ein Stopp auf der markierten Fläche bringt zwei Münzen oder einen zusätzlichen Schlag. [Zonenstopp ausprobieren](docs/releases/0.3.0.md)
-[0.5.0 · Planungshalt und Kai testen](docs/releases/0.5.0.md)
+[SHA-256-Prüfsummen](https://github.com/BedleBanane10/golfgame/releases/download/v0.10.0-build.42/SHA256SUMS.txt) · [Änderungsverlauf](CHANGELOG.md)
 
+## Neu in 0.10.0
 
-## Schnellstart
+- Ziehe entgegen der Schlagrichtung. Mit **Fein** korrigierst du den Winkel bei gleichbleibender Kraft.
+- Der Ring zeigt den freien Stopp ohne Bremse. Die Raute markiert den ersten Bandenkontakt.
+- Auf der Hafenkarte kannst du die Route vormerken. Am Planungshalt lässt „Keine“ die direkte Linie zum Shop frei.
+- Vergleiche dauerhafte Änderungen vor der Annahme. Kostenlose Funde kannst du ablehnen.
+- Nach dem Kai bringen Aufträge Schläge oder mehr Auswahl beim nächsten Fund. Laufende 0.9-Runden behalten ihre Regeln.
 
-Godot **4.7.2 Standard**. Projekt am Root öffnen oder dort godot starten. Auf iPhone/iPad das kleine Projektpaket in Dateien entpacken, den Projektordner in den lokalen Xogot-Ordner kopieren, im Projektmanager öffnen und ▶ drücken. Kleine Projekte können in Xogot Lite laufen. Drittanbieter-Host und eigenständig signierte App haben eigene Abnahmen. Die Paketgröße und Engine-Version sind im Testprotokoll festzuhalten.
+## Teststand
+
+17 Godot-Testsuiten und 15 Python-Tests bestanden. Die [Auswertung](docs/MILESTONE_010.md) umfasst 36.000 simulierte Runs. Die IPA verwendet die geprüfte Gerätelaufzeit aus Build 35 mit den Spieldaten von Build 42. Paketstruktur und Spielstart der enthaltenen Daten wurden geprüft. Tests in LiveContainer auf echten Geräten, Windows-Ausführung und menschlicher Playtest stehen noch aus.
+
+## Entwicklung
+
+Projekt mit Godot 4.7.2 Standard öffnen. Für einen lokalen Schnelltest im Projektverzeichnis ausführen.
+
+```sh
+godot --headless --import
+godot --headless --script tests/milestone.gd
+python3 -m unittest discover -s tools/tests
+```
+
+Jeder spielbare Build erhält eine unsignierte LiveContainer-IPA. Für reine Spieländerungen mit installierter iOS-Exportvorlage erzeugt `python3 ci/livecontainer.py --build 43` das nächste Paket in `dist/`. Eine freie Buildnummer wählen. Das Werkzeug prüft die Basis-IPA aus Build 42 per SHA-256. Offline ist `--base PFAD` möglich. Bei Änderungen an Engine, Plugins, App-Symbolen oder iOS-Einstellungen den vollständigen Xcode-Build verwenden.
 
 | Frage | Dokument |
 |---|---|

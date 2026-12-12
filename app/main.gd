@@ -21,13 +21,7 @@ var errors: Array[float] = [0.0, 0.0]
 # Fine putts use the original response. Blend the distance slope continuously
 # over 25–45% pull; thereafter each unit of pull adds the same distance.
 static func launch_power(fraction: float) -> float:
-	var x := clampf(fraction, 0.0, 1.0)
-	if x <= 0.25:
-		return x
-	var blend := minf(x - 0.25, 0.20)
-	var slope := (1.0 - 0.0625 - 0.05) / 0.65
-	var distance := 0.0625 + 0.5 * blend + (slope - 0.5) * blend * blend / 0.40
-	return sqrt(distance + slope * maxf(x - 0.45, 0.0))
+	return preload("res://app/aim_state.gd").launch_power(fraction)
 
 func set_launch_power(target: float) -> void:
 	var low := 0.0
@@ -134,9 +128,16 @@ func _ready() -> void:
 	var settings := HBoxContainer.new()
 	settings.add_theme_constant_override("separation", 16)
 	column.add_child(settings)
+	var fine=Button.new()
+	fine.text="Fein"
+	fine.toggle_mode=true
+	fine.custom_minimum_size=Vector2(48,44)
+	fine.toggled.connect(func(enabled): board.fine=enabled)
+	board.fine_changed.connect(func(delta): angle.value=fposmod(previous_angle+delta+180,360)-180)
+	settings.add_child(fine)
 	add_slider(settings, angle, angle_label, -180, 180, -12)
 	add_slider(settings, power, power_label, 1, 100, 68)
-	power.step = 0.000001
+	power.step = 0
 	power.scrollable = false
 	power.gui_input.connect(power_shortcut)
 	set_launch_power(0.68)
@@ -179,7 +180,7 @@ func add_slider(parent: Control, slider: HSlider, label: Label, low: int, high: 
 	box.add_child(label)
 	slider.min_value = low
 	slider.max_value = high
-	slider.step = 1
+	slider.step = 0
 	slider.value = initial
 	slider.custom_minimum_size.y = 35
 	box.add_child(slider)
@@ -206,7 +207,7 @@ func update_insets() -> void:
 func update_aim() -> void:
 	board.direction = Vector2.from_angle(deg_to_rad(angle.value))
 	board.power_fraction = power.value / 100.0 if practice == "Putt-Test A" else launch_power(power.value / 100.0)
-	angle_label.text = "Richtung  %d°" % roundi(angle.value)
+	angle_label.text = "Richtung  %.2f°" % angle.value
 	power_label.text = "%d %% · Rollweg %.1f m · Loch %.1f m" % [roundi(power.value), Hole.free_roll_distance(board.power_fraction), hole.ball.distance_to(Hole.CUP)]
 	board.queue_redraw()
 
@@ -216,7 +217,7 @@ func begin_pull() -> void:
 	stroke_button.disabled = true
 
 func set_pull_aim(direction: Vector2, fraction: float) -> void:
-	angle.value = roundi(rad_to_deg(direction.angle()))
+	angle.value = rad_to_deg(direction.angle())
 	power.value = fraction * 100.0
 
 func end_pull(cancelled: bool) -> void:

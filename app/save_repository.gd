@@ -1,7 +1,7 @@
 extends RefCounted
 
 const Run = preload("res://app/run.gd")
-const CONTENT = 1
+const CONTENT = 2
 var path: String
 var warning := ""
 var verified_digest := ""
@@ -17,9 +17,10 @@ func read(file: String):
 		return null
 	f.seek(0)
 	var data = f.get_var(false)
-	if not data is Array or data.size()!=4 or data[0]!=3 or data[1]!=CONTENT or not data[2] is Array or data[2].size()>64:
+	if not data is Array or data.size()!=4 or data[0]!=3 or data[1] not in [1,CONTENT] or not data[2] is Array or data[2].size()>64:
 		return null
 	var run := Run.new()
+	run.s.rules = data[1]
 	for cmd in data[2]:
 		if not cmd is Array or not run.replay(cmd):
 			return null
@@ -42,7 +43,7 @@ func save(run) -> bool:
 		return false
 	var tmp := path+".tmp"
 	var f := FileAccess.open(tmp,FileAccess.WRITE)
-	if not f or not f.store_var([3,CONTENT,run.history,run.snapshot()]):
+	if not f or not f.store_var([3,run.s.rules,run.history,run.snapshot()]):
 		return false
 	f.close()
 	if FileAccess.file_exists(path):

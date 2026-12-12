@@ -18,6 +18,7 @@ func start(key: int, gear: String, contract: String) -> bool:
 	s.coins = int(Rules.data.coins)
 	s.key = key
 	plan = preload("res://app/route_plan.gd").new(key)
+	hole.legacy = s.rules==1
 	hole.configure("green")
 	s.gear = gear
 	hole.choose(Hole.GLOVE if gear == "brake_glove" else Hole.REBOUND)
@@ -49,6 +50,7 @@ func tick() -> void:
 	if hole.state == Hole.State.ROLL:
 		return
 	s.phase = "RESOLVING"
+	if hole.boss and "plate" in hole.events and hole.boss.armored: s.event("plate")
 	var holed := hole.state == Hole.State.HOLED
 	if hole.boss:
 		s.armor = hole.boss.armored
@@ -57,15 +59,24 @@ func tick() -> void:
 			return
 	if holed and hole.contract_id=="master" and hole.banks>0:
 		hole.paid = true
-	if hole.paid:
+	if hole.paid and not s.paid.has("contract%d" % s.course):
 		var offer = hole.contracts.offers[hole.contract_id]
-		Rewards.grant(s,"contract%d" % s.course,(int(offer.amount) if offer.reward == "coins" else 0)+int("cash" in s.items),int(offer.amount) if offer.reward == "strokes" else 0)
+		if s.course==3 and s.rules>=2:
+			var award = int(hole.contract_id!="zone.coins")
+			if hole.contract_id!="zone.stroke":
+				s.extra_choice = can_expand()
+				if not s.extra_choice: award += 1
+			Rewards.grant(s,"contract3",0,award)
+			if "cash" in s.items: Rewards.grant(s,"bonus",0,1)
+		else:
+			Rewards.grant(s,"contract%d" % s.course,(int(offer.amount) if offer.reward == "coins" else 0)+int("cash" in s.items),int(offer.amount) if offer.reward == "strokes" else 0)
 	if holed:
 		Rewards.grant(s,"cup%d" % s.course,int(Rules.data.opening) if s.course == 1 else 0,int(Rules.data.cup))
 	if s.strokes==0 and "ring" in s.items and not s.rescued:
 		s.rescued = Rewards.grant(s,"rescue",0,1)
 		hole.state = Hole.State.AIM
 	hole.strokes_left = s.strokes
+	if hole.state==Hole.State.EMPTY and s.strokes>0: hole.state=Hole.State.AIM
 	s.phase = "DEFEAT" if s.strokes == 0 else "AIM"
 	if hole.boss and s.strokes>0: s.phase = "BOSS"
 	if holed:
@@ -79,15 +90,25 @@ func tick() -> void:
 			s.phase = "REWARD"
 			Inventory.offer(s,plan.offers.REWARD)
 
+func can_expand():
+	var available = 0
+	for id in plan.offers.REWARD:
+		if id!="cash" and Inventory.useful(s,id): available+=1
+	return available>=3
+
 func decide(id: String) -> bool:
 	if id=="abandon" and not history.is_empty(): return abandon()
 	if s.phase in ["SHOP","CHEST","REWARD"]:
 		var leave := id=="leave" and s.phase=="SHOP"
-		if not leave and not Inventory.take(s,id): return false
+		var decline = id=="decline" and s.rules>=2 and s.phase!="SHOP"
+		if not leave and not decline and not Inventory.take(s,id): return false
+		if decline: s.event("decline")
+		if leave: s.event("leave")
 		history.append(["choice",id])
 		if leave or s.phase!="SHOP":
 			s.offers = []
 			if s.phase=="REWARD":
+				s.boss_entry = s.strokes
 				new_hole("lock",plan.attack,"")
 				s.phase = "BOSS"
 			else: s.phase = "CONTRACT"
@@ -122,7 +143,9 @@ func replay(cmd: Array) -> bool:
 	return s.phase != "ROLLING" and history.back()[3] == cmd[3]
 
 func snapshot() -> Array:
-	return [plan.snapshot(),s.phase,s.course,s.route,s.strokes,s.coins,s.gear,s.items,s.offers,s.layout,s.armor,s.rescued,s.paid,hole.ball,hole.brake_ready,hole.contract_id,hole.paid]
+	var data = [plan.snapshot(),s.phase,s.course,s.route,s.strokes,s.coins,s.gear,s.items,s.offers,s.layout,s.armor,s.rescued,s.paid,hole.ball,hole.brake_ready,hole.contract_id,hole.paid]
+	if s.rules>=2: data.append([s.extra_choice,s.abandoned,s.boss_entry,s.events])
+	return data
 
 func new_hole(name: String, variant: int, contract: String):
 	s.course += 1
@@ -137,5 +160,6 @@ func new_hole(name: String, variant: int, contract: String):
 func abandon():
 	if s.phase in ["ROLLING","VICTORY","DEFEAT"] or history.is_empty(): return false
 	s.phase = "DEFEAT"
+	s.abandoned = true
 	history.append(["choice","abandon"])
 	return true

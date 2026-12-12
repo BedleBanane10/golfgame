@@ -1,5 +1,9 @@
 # Balancing und statistische Auswertung
 
+## Hafenrunde 0.10.0
+
+[Neue Regeln, Strategiesimulation und offene Abnahmekriterien](MILESTONE_010.md). Die folgenden Werte zu Münzaufträgen nach dem Kai gelten für alte Runs.
+
 ## Hafenrunde 0.9.0
 
 content/economy.json setzt acht Schläge, maximal zwölf, eine Startmünze und je einen Schlag pro normalem Loch. Hafengrün zahlt eine Münze. Der Zonenstopp bringt zwei Münzen oder einen Schlag. Hafenmeister verlangt mindestens eine Bande im erfolgreichen Schlag. Ein Kauf kostet zwei Münzen, der einmalige Reserveschlag eine. Zuerst Ausrüstung aufwerten, dann passive Faktoren anwenden. Bandenerhalt ist auf 0,99 begrenzt.
