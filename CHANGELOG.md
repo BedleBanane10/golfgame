@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.11.0 · Technische Spielprobe
+
+* Sechs passive Gegenstände und zwei Aufwertungen über registrierte Operationen auswerten. Alte Wertberechnung für laufende Runs beibehalten.
+* Neue Spielstände mit Container 4, Regelversion 3 und zeitgestempelter Bremsaktion. Alte Container 3 bleiben beim Weiterspielen unverändert.
+* Build-42-Shopstand und 512 Vergleiche beider Startausrüstungen als Regression ergänzt.
+
 ## 0.10.0 · Präzision und Routenplanung
 
 * Kontinuierliches Zielen mit Feinmodus und Vorschau bis zum ersten relevanten Kontakt.

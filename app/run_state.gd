@@ -15,7 +15,8 @@ var layout := 0
 var armor := true
 var rescued := false
 
-var rules := 2
+var rules := 3
+var effects := {}
 var extra_choice := false
 var abandoned := false
 var events := []

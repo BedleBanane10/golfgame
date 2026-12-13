@@ -1,5 +1,13 @@
 # Content hinzufügen
 
+## Produktiver Katalog ab 0.11.0
+
+content/builds.json (Schema 2) verknüpft die vorhandenen IDs in content/economy.json mit Regeln. Name, Beschreibung, Preis und Zahlenwert stehen weiterhin im deutschen Shopdatensatz. Das englische Namensfeld dient der Content-Pflege. Die Reihenfolge der passiven Definitionen beeinflusst die Angebote je Seed. Die vier Seltenheiten sind Metadaten und ändern die Gewichte der kurzen Runde noch nicht.
+
+Bei equip sind set_wall, set_brake, add_wall, multiply_drag, multiply_capture und show_bank registriert. Alle numerischen Operationen einer Definition teilen sich den vierten Shopwert. contract_completed und budget_empty erlauben je eine einmalige Schlagbuchung. Für Beispiele zur Kombination siehe tests/build_effects.gd und tools/tests/test_builds.py. Vor dem Export python3 tools/validate_content.py ausführen. Neue sichtbare Angebote benötigen zusätzlich passende Vergleichstexte und eine Prüfung des historischen Pools.
+
+## Separater Autorenprototyp
+
 Der lauffähige Autoren-Prototyp liegt in tools/fixtures/catalog. Er wird separat vom Spiel ausgeliefert. Eine Definition pro Datei unter defs/, deutsche und englische Texte unter locale/. Das Schema 1 besitzt id, name, tags, rarity, requires und rules. IDs wie ability.brake bleiben nach Veröffentlichung stabil. Für Schemawechsel eine Migration und einen alten Testkatalog behalten.
 
 Jede Regel enthält on, all, none, limit_per_hole und effects in Ausführungsreihenfolge. Erlaubte Ereignisse, Prädikate, Wertebereiche und Bausteine sind in tools/validate_content.py registriert. Beispiel: challenge.zone_stop hört auf ball_stopped, fordert in_target_zone, zahlt höchstens einmal zwei Münzen. ability.brake fordert rolling und skaliert die Geschwindigkeit einmal auf 28 %. Das sind Autorentestwerte. Abweichende Tuningwerte der Messbahn sind kein freigegebenes Balancing.

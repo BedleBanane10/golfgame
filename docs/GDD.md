@@ -1,5 +1,9 @@
 # Golf-Roguelite · Spielentwurf
 
+## Spielbare Regeln 0.11.0
+
+Die Regeln von [Build 42](MILESTONE_010.md) bleiben für die kurze Hafenrunde maßgeblich. Die Bremse behält 27 % Tempo und ist genau einmal je Bahn verfügbar. Die vorhandene Aktionstaste bleibt die einzige Rolltaste. Weitere Fähigkeiten sollen vor der Schlagfreigabe vorbereitet werden. Die große Hafenrunde mit acht Bahnen ist geplant.
+
 ## Spielbare Regeln 0.9.0
 
 Hafengrün lässt die Wahl zwischen direktem Loch und Auftragsprämie. Der Planungshalt verändert die nächste Geometrie. Am Kai entscheidet das Loch über Kaufkontrolle im Shop oder kostenlosen Fund aus der Truhe. Die Werft belohnt eine vorbereitete Mehrfachbande, die Lagune einen gezielten Stopp vor dem Winkelwechsel. Nach dem gemeinsamen Fund verlangt die Schleuse einen Rückstoß gegen die Platte oder einen eigenen Bandentreffer, dann einen separaten Putt.

@@ -10,7 +10,7 @@ static func stream(key: int, name: String):
 	rng.seed = ("%d/%s" % [key,name]).sha256_text().left(15).hex_to_int()
 	return rng
 
-func _init(key: int):
+func _init(key: int, rules := 3):
 	var layouts = stream(key,"layout")
 	for name in ["yard","lagoon"]:
 		variant[name] = layouts.randi_range(0,1)
@@ -19,7 +19,7 @@ func _init(key: int):
 	contracts = ["", "zone.stroke", "master" if jobs.randi_range(0,1) else "zone.coins"]
 	var rewards = stream(key,"rewards")
 	for room in ["SHOP","CHEST","REWARD"]:
-		var pool = Inventory.PASSIVES.duplicate()
+		var pool = Inventory.Effects.passive_ids() if rules >= 3 else Inventory.PASSIVES.duplicate()
 		var order = []
 		while pool.size():
 			order.append(pool.pop_at(rewards.randi_range(0,pool.size()-1)))

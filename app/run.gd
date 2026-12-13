@@ -17,7 +17,7 @@ func start(key: int, gear: String, contract: String) -> bool:
 	s.strokes = int(Rules.data.start)
 	s.coins = int(Rules.data.coins)
 	s.key = key
-	plan = preload("res://app/route_plan.gd").new(key)
+	plan = preload("res://app/route_plan.gd").new(key,s.rules)
 	hole.legacy = s.rules==1
 	hole.configure("green")
 	s.gear = gear
@@ -29,7 +29,10 @@ func start(key: int, gear: String, contract: String) -> bool:
 func shoot(direction: Vector2, power: float) -> bool:
 	if history.is_empty() or s.phase not in ["AIM","BOSS"] or not direction.is_finite() or not is_finite(power) or power > 1 or not hole.shoot(direction,power):
 		return false
-	history.append(["shot", direction, power, -1])
+	if s.rules >= 3:
+		history.append(["shot", direction, power, []])
+	else:
+		history.append(["shot", direction, power, -1])
 	ticks = 0
 	s.strokes -= 1
 	s.shots += 1
@@ -37,9 +40,15 @@ func shoot(direction: Vector2, power: float) -> bool:
 	return true
 
 func brake() -> bool:
-	if s.phase != "ROLLING" or not hole.brake():
+	return activate_ability("ability.brake")
+
+func activate_ability(id: String) -> bool:
+	if s.phase != "ROLLING" or id != "ability.brake" or not hole.brake():
 		return false
-	history.back()[3] = ticks
+	if s.rules >= 3:
+		history.back()[3].append([ticks, id])
+	else:
+		history.back()[3] = ticks
 	return true
 
 func tick() -> void:
@@ -67,14 +76,20 @@ func tick() -> void:
 				s.extra_choice = can_expand()
 				if not s.extra_choice: award += 1
 			Rewards.grant(s,"contract3",0,award)
-			if "cash" in s.items: Rewards.grant(s,"bonus",0,1)
+			if s.rules >= 3:
+				Inventory.Effects.trigger(s,"contract_completed")
+			elif "cash" in s.items:
+				Rewards.grant(s,"bonus",0,1)
 		else:
 			Rewards.grant(s,"contract%d" % s.course,(int(offer.amount) if offer.reward == "coins" else 0)+int("cash" in s.items),int(offer.amount) if offer.reward == "strokes" else 0)
 	if holed:
 		Rewards.grant(s,"cup%d" % s.course,int(Rules.data.opening) if s.course == 1 else 0,int(Rules.data.cup))
-	if s.strokes==0 and "ring" in s.items and not s.rescued:
-		s.rescued = Rewards.grant(s,"rescue",0,1)
-		hole.state = Hole.State.AIM
+	if s.strokes==0 and not s.rescued:
+		if s.rules >= 3:
+			s.rescued = Inventory.Effects.trigger(s,"budget_empty")
+		elif "ring" in s.items:
+			s.rescued = Rewards.grant(s,"rescue",0,1)
+		if s.rescued: hole.state = Hole.State.AIM
 	hole.strokes_left = s.strokes
 	if hole.state==Hole.State.EMPTY and s.strokes>0: hole.state=Hole.State.AIM
 	s.phase = "DEFEAT" if s.strokes == 0 else "AIM"
@@ -134,17 +149,35 @@ func replay(cmd: Array) -> bool:
 		return start(cmd[1],cmd[2],cmd[3])
 	if cmd.size() == 2 and cmd[0] == "choice" and cmd[1] is String:
 		return decide(cmd[1])
-	if cmd.size() != 4 or cmd[0] != "shot" or not cmd[1] is Vector2 or not cmd[2] is float or not cmd[3] is int or not shoot(cmd[1],cmd[2]):
+	if cmd.size() != 4 or cmd[0] != "shot" or not cmd[1] is Vector2 or not cmd[2] is float:
 		return false
-	while s.phase == "ROLLING" and ticks < 1200:
-		if ticks == cmd[3] and not brake():
+	var actions := []
+	if s.rules >= 3:
+		if not cmd[3] is Array or cmd[3].size() > 1:
 			return false
+		actions = cmd[3]
+	elif not cmd[3] is int or cmd[3] < -1:
+		return false
+	elif cmd[3] >= 0:
+		actions.append([cmd[3], "ability.brake"])
+	for action in actions:
+		if not action is Array or action.size() != 2 or not action[0] is int or action[0] < 0 or action[0] >= 1200 or action[1] != "ability.brake":
+			return false
+	if not shoot(cmd[1],cmd[2]):
+		return false
+	var cursor := 0
+	while s.phase == "ROLLING" and ticks < 1200:
+		if cursor < actions.size() and ticks == actions[cursor][0]:
+			if not activate_ability(actions[cursor][1]):
+				return false
+			cursor += 1
 		tick()
 	return s.phase != "ROLLING" and history.back()[3] == cmd[3]
 
 func snapshot() -> Array:
 	var data = [plan.snapshot(),s.phase,s.course,s.route,s.strokes,s.coins,s.gear,s.items,s.offers,s.layout,s.armor,s.rescued,s.paid,hole.ball,hole.brake_ready,hole.contract_id,hole.paid]
 	if s.rules>=2: data.append([s.extra_choice,s.abandoned,s.boss_entry,s.events])
+	if s.rules >= 3: data.append(int(Inventory.Effects.Catalog.data.version))
 	return data
 
 func new_hole(name: String, variant: int, contract: String):

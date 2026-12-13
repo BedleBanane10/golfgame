@@ -1,5 +1,11 @@
 # Architektur
 
+## Hafenrunde 0.11.0
+
+Regel 3 entnimmt den Angebotspool der Definitionsreihenfolge von content/builds.json. Beim Anlegen der Ausrüstung gruppiert BuildEffects die Operationen nach Ereignis. Aufwertungen kommen vor passiven Teilen, innerhalb jeder Gruppe gelten stabile ID und Regelreihenfolge. Aus dem Inventar rekonstruierbare Effekte werden nicht separat gespeichert. Vergleich und Spiel verwenden dieselbe Auswertung. Die bestehenden Prämien-IDs verhindern doppelte Buchungen.
+
+Der Dateiname harbor.v3 bleibt für die automatische Übernahme bestehen. Container 3 akzeptiert Regeln 1 und 2 samt einzelnem Bremstick. Container 4 akzeptiert Regel 3 mit höchstens 512 Kommandos und 512 KiB. Das vierte Feld eines Schlags ist eine Liste von [Tick, Fähigkeits-ID]. Bislang ist nur eine Aktion ability.brake erlaubt. Der Vergleichszustand enthält die Katalogversion. Vor inkompatiblen Katalogänderungen eine weitere Regelversion und den zugehörigen historischen Katalog sichern.
+
 ## Hafenrunde 0.9.0
 
 harbor.gd übersetzt Eingaben in Kommandos. run.gd koordiniert run_state, route_plan, rewards und inventory. Die deterministischen Ströme für Layout, Aufträge, Angebote und Angriff entstehen einmal aus dem Seed. hole_simulation erweitert den alten Kern um die Geometrie aus content/courses.json. fairway liest dieselben Segmente und Ziele. Die 120-Hz-Simulation läuft nur beim Rollen.

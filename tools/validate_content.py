@@ -107,6 +107,47 @@ def validate(root=EXAMPLE):
 
 
 
+def validate_builds(catalog, stock):
+    fields = {'schema', 'version', 'definitions'}
+    check(isinstance(catalog, dict) and set(catalog) == fields and
+          type(catalog['schema']) is int and catalog['schema'] == 2 and
+          type(catalog['version']) is int and catalog['version'] > 0, 'invalid build schema')
+    entries = catalog['definitions']
+    check(isinstance(entries, list) and entries, 'empty build catalog')
+    bounds = {'multiply_drag': (0.45, 3), 'multiply_capture': (1, 1.4),
+              'add_wall': (0, 0.99), 'set_wall': (0, 0.99),
+              'set_brake': (0.01, 1), 'show_bank': (1, 1)}
+    ids, grants = set(), set()
+    for entry in entries:
+        check(isinstance(entry, dict) and set(entry) == {'id', 'kind', 'rarity', 'en', 'rules'},
+              'invalid build definition')
+        key = entry['id']
+        check(isinstance(key, str) and KEY.fullmatch(key) and key in stock and key not in ids,
+              'unknown or duplicate build ID')
+        ids.add(key)
+        check(entry['kind'] in ('upgrade', 'item') and isinstance(entry['en'], str) and
+              entry['en'].strip() and isinstance(entry['rarity'], str) and
+              entry['rarity'] in RARITIES | {'legendary'}, 'invalid build metadata')
+        rules = entry['rules']
+        check(isinstance(rules, list) and 1 <= len(rules) <= 8, 'invalid build rules')
+        amount = stock[key][3]
+        for rule in rules:
+            check(isinstance(rule, dict), 'invalid build rule')
+            if rule.get('on') == 'equip':
+                check(set(rule) == {'on', 'op'} and isinstance(rule['op'], str) and
+                      rule['op'] in bounds, 'unknown equipment operation')
+                low, high = bounds[rule['op']]
+                check(low <= amount <= high, 'invalid modifier')
+            else:
+                event = rule.get('on')
+                check(event in ('budget_empty', 'contract_completed') and
+                      rule == {'on': event, 'op': 'grant_stroke',
+                               'once': 'rescue' if event == 'budget_empty' else 'bonus'} and
+                      event not in grants and amount == 1, 'invalid one-shot reward')
+                grants.add(event)
+    check(ids == set(stock) - {'stroke'}, 'incomplete build catalog')
+
+
 def validate_harbor(root):
     """Only registered run operations and fixed exit IDs can enter a player build."""
     courses = load(root / 'courses.json')
@@ -143,11 +184,12 @@ def validate_harbor(root):
         point(origin)
     economy = load(root / 'economy.json')
     ids = {'cork', 'net', 'brass', 'cash', 'ring', 'compass', 'precision', 'hardened', 'stroke'}
-    check(set(economy['stock']) == ids, 'unknown effect')
+    check(ids <= set(economy['stock']), 'missing classic stock')
     for name, text, price, amount in economy['stock'].values():
         check(name and text and type(price) is int and 0 < price <= 9 and
               type(amount) in (int, float) and 0 < amount <= 2, 'invalid item')
     check(0 < economy['start'] <= economy['cap'] <= 24 and economy['coins'] >= 0, 'invalid budget')
+    validate_builds(load(root / 'builds.json'), economy['stock'])
     jobs = load(root / 'contracts/hafengruen.json')['offers']
     check([job['id'] for job in jobs] == ['zone.coins', 'zone.stroke'], 'invalid contracts')
     for job in [*jobs, economy['master']]:

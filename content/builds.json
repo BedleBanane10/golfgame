@@ -1,0 +1,14 @@
+{
+  "schema": 2,
+  "version": 1,
+  "definitions": [
+    {"id":"cork","kind":"item","rarity":"common","en":"Cork core","rules":[{"on":"equip","op":"multiply_drag"}]},
+    {"id":"brass","kind":"item","rarity":"common","en":"Brass rim","rules":[{"on":"equip","op":"add_wall"}]},
+    {"id":"net","kind":"item","rarity":"common","en":"Catch net","rules":[{"on":"equip","op":"multiply_capture"}]},
+    {"id":"compass","kind":"item","rarity":"common","en":"Bank compass","rules":[{"on":"equip","op":"show_bank"}]},
+    {"id":"cash","kind":"item","rarity":"common","en":"Contract bonus","rules":[{"on":"contract_completed","op":"grant_stroke","once":"bonus"}]},
+    {"id":"ring","kind":"item","rarity":"common","en":"Life buoy","rules":[{"on":"budget_empty","op":"grant_stroke","once":"rescue"}]},
+    {"id":"precision","kind":"upgrade","rarity":"common","en":"Precision glove","rules":[{"on":"equip","op":"set_brake"}]},
+    {"id":"hardened","kind":"upgrade","rarity":"common","en":"Hardened ball","rules":[{"on":"equip","op":"set_wall"}]}
+  ]
+}

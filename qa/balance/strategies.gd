@@ -87,7 +87,11 @@ func play(key,gear,route):
 	if profile=="reference": assert(s.phase=="VICTORY")
 	var brakes=0
 	for cmd in r.history:
-		if cmd[0]=="shot" and cmd[3]>=0: brakes+=1
+		if cmd[0] != "shot": continue
+		if cmd[3] is Array:
+			for action in cmd[3]:
+				if action[1] == "ability.brake": brakes += 1
+		elif cmd[3] >= 0: brakes += 1
 	return [key,profile,gear,route,s.route,s.phase,s.course,s.shots,attempts[0],attempts[1],attempts[2],attempts[3],wallet,s.coins,int(s.paid.has("item.stroke")),s.boss_entry,boss_method,int(s.rescued),brakes,int(s.paid.has("contract1")),int(s.paid.has("contract3")),"+".join(s.items)]
 
 func _initialize():

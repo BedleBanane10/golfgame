@@ -21,8 +21,8 @@ static func describe(s,id):
 	var gear=Hole.GLOVE if s.gear=="brake_glove" else Hole.REBOUND
 	var items=s.items.duplicate()
 	items.erase(id)
-	var a=Inv.values(gear,items)
-	var b=Inv.values(gear,items+[id])
+	var a=Inv.values(gear,items,s.rules)
+	var b=Inv.values(gear,items+[id],s.rules)
 	match id:
 		"brass","hardened": return "Bande %.0f → %.0f %% · längere Abpraller, schwerer zu stoppen" % [100*a.wall,100*b.wall]
 		"cork": return "Freier Rollweg 100 → %.1f m · kurze Stopps, weniger Reichweite" % (100/b.drag)

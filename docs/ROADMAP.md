@@ -1,5 +1,9 @@
 # Von der Prüf-App bis zur Veröffentlichung
 
+## 0.11.0 · Fundament der großen Hafenrunde
+
+Die Vier-Bahnen-Runde dient als Referenz für den neuen Effektkatalog. Als Nächstes folgen die erste spielbare Auswahl mit zwölf passiven Gegenständen, drei Starts und vier Fähigkeiten sowie ein persönlicher Linienvergleich. Danach ist eine zusätzliche Acht-Bahnen-Runde mit zwei Shops vorgesehen. Ziel des gesamten Meilensteins sind fünf Starts, 30 passive Teile und acht Fähigkeiten.
+
 ## Phase 3 · Entwicklungskandidat 0.9.0
 
 [Die erste Hafenrunde](releases/0.9.0.md) deckt die beiden Wege bis zum gemeinsamen Boss ab. [Nachweise](releases/HAFENRUNDE.md). Vor dem Vertical Slice werden Linienwahl, Lesbarkeit und Spielgefühl auf echten Geräten bewertet. Weitere Biome und Meta-Fortschritt bleiben zurückgestellt.

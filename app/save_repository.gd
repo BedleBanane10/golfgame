@@ -1,7 +1,7 @@
 extends RefCounted
 
 const Run = preload("res://app/run.gd")
-const CONTENT = 2
+const CONTENT = 3
 var path: String
 var warning := ""
 var verified_digest := ""
@@ -13,11 +13,16 @@ func read(file: String):
 	if not FileAccess.file_exists(file):
 		return null
 	var f := FileAccess.open(file,FileAccess.READ)
-	if not f or f.get_length()<12 or f.get_length() > 65536 or f.get_32()!=f.get_length()-4:
+	if not f or f.get_length()<12 or f.get_length() > 524288 or f.get_32()!=f.get_length()-4:
 		return null
 	f.seek(0)
 	var data = f.get_var(false)
-	if not data is Array or data.size()!=4 or data[0]!=3 or data[1] not in [1,CONTENT] or not data[2] is Array or data[2].size()>64:
+	if not data is Array or data.size()!=4 or not data[0] is int or not data[1] is int or not data[2] is Array:
+		return null
+	if data[0] == 3:
+		if data[1] not in [1,2] or f.get_length()>65536 or data[2].size()>64:
+			return null
+	elif data[0] != 4 or data[1] != CONTENT or data[2].size()>512:
 		return null
 	var run := Run.new()
 	run.s.rules = data[1]
@@ -43,7 +48,7 @@ func save(run) -> bool:
 		return false
 	var tmp := path+".tmp"
 	var f := FileAccess.open(tmp,FileAccess.WRITE)
-	if not f or not f.store_var([3,run.s.rules,run.history,run.snapshot()]):
+	if not f or not f.store_var([4 if run.s.rules >= 3 else 3,run.s.rules,run.history,run.snapshot()]):
 		return false
 	f.close()
 	if FileAccess.file_exists(path):

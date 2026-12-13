@@ -1,6 +1,12 @@
 # Hafengrün
 
-**Version 0.10.0 · Build 42** &nbsp; [Aktuelles GitHub-Release](https://github.com/BedleBanane10/golfgame/releases/latest)
+**Entwicklungsstand 0.11.0 · lokaler Build 43**
+
+Die bekannte Vier-Bahnen-Runde verwendet für neue Runs einen [Effektkatalog](docs/CONTENT_GUIDE.md) und versionierte Fähigkeitsaktionen. Die Angebote, Schlagregeln und Startausrüstungen bleiben gleich. Der Umbau umfasst noch keine zusätzlichen Items oder längeren Routen. Alte Runs behalten ihre Regeln. Neue Spielstände benötigen 0.11.0 oder neuer. Vor einem Downgrade den Spielstand sichern.
+
+Lokale Prüfung von Build 43 mit Godot 4.7.2 unter Linux bestanden. 18 Godot-Suiten, 18 Python-Tests, Touchfolgen, Replays bei 30/60/120 FPS und 840 Strategieläufe. Die 512 Wertevergleiche stimmen mit Regelversion 2 überein. Vorschau p95 lokal 0,050 ms. Die Pakete für LiveContainer, Windows und Xogot liegen nach dem Export unter `dist/`. Gerätetest und Start unter Windows stehen für diesen Build aus.
+
+**Veröffentlichte Version 0.10.0 · Build 42** &nbsp; [Aktuelles GitHub-Release](https://github.com/BedleBanane10/golfgame/releases/latest)
 
 Vier Bahnen, acht Startschläge und eine Entscheidung am Kai. Spiele ins obere Loch, um im einzigen Shop der Runde einzukaufen, oder nimm unten die Truhe mit einem kostenlosen Fund. An der Schleuse brauchst du mindestens zwei Schläge zum Öffnen und Einlochen.
 
@@ -24,7 +30,7 @@ Vier Bahnen, acht Startschläge und eine Entscheidung am Kai. Spiele ins obere L
 
 ## Teststand
 
-17 Godot-Testsuiten und 15 Python-Tests bestanden. Die [Auswertung](docs/MILESTONE_010.md) umfasst 36.000 simulierte Runs. Der [GitHub-Build 42](https://github.com/BedleBanane10/golfgame/actions/runs/49030324079) hat die ARM64-IPA mit Xcode gebaut und den Windows-Start sowie das Update im iOS-Simulator erfolgreich geprüft. Die veröffentlichten Download-Dateien wurden erneut geladen und mit den SHA-256-Prüfsummen abgeglichen. Tests in LiveContainer auf echten Geräten und der menschliche Playtest stehen noch aus.
+Build 42 bestand 17 Godot-Testsuiten und 15 Python-Tests. Die [Auswertung](docs/MILESTONE_010.md) umfasst 36.000 simulierte Runs. Der [GitHub-Build 42](https://github.com/BedleBanane10/golfgame/actions/runs/49030324079) hat die ARM64-IPA mit Xcode gebaut und den Windows-Start sowie das Update im iOS-Simulator erfolgreich geprüft. Die veröffentlichten Download-Dateien wurden erneut geladen und mit den SHA-256-Prüfsummen abgeglichen. Tests in LiveContainer auf echten Geräten und der menschliche Playtest stehen noch aus.
 
 ## Entwicklung
 

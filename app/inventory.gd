@@ -1,13 +1,17 @@
 extends RefCounted
 const Rules = preload("res://content/economy.json")
 const Rewards = preload("res://app/rewards.gd")
+const Effects = preload("res://app/build_effects.gd")
 const PASSIVES = ["cork","brass","net","compass","cash","ring"]
 
 static func price(s,id):
 	if s.phase!="SHOP": return 0
 	return 2 if id=="cash" and s.rules==1 else int(Rules.data.stock[id][2])
 
-static func values(gear,items):
+static func values(gear,items,rules := 3):
+	if rules >= 3:
+		return Effects.modifiers(gear, Effects.compile(items))
+
 	var stock = Rules.data.stock
 	var wall = stock.hardened[3] if "hardened" in items else gear.wall_retention
 	return {
@@ -22,7 +26,7 @@ static func useful(s,id):
 	if s.rules==1: return true
 	if id in ["brass","hardened"]:
 		var gear = preload("res://content/equipment/rebound_ball.tres") if s.gear=="rebound_ball" else preload("res://content/equipment/brake_glove.tres")
-		return values(gear,s.items+[id]).wall-values(gear,s.items).wall>=0.01999
+		return values(gear,s.items+[id],s.rules).wall-values(gear,s.items,s.rules).wall>=0.01999
 	return true
 
 static func offer(s, pool):
@@ -50,11 +54,18 @@ static func take(s,id):
 
 static func apply(s,hole):
 	var base = hole.GLOVE if s.gear=="brake_glove" else hole.REBOUND
-	var v = values(base,s.items)
+	var v: Dictionary
+	if s.rules >= 3:
+		var effects = Effects.compile(s.items)
+		if s is Object:
+			s.effects = effects
+		v = Effects.modifiers(base,effects)
+	else:
+		v = values(base,s.items,s.rules)
 	hole.equipment = base.duplicate()
 	hole.equipment.wall_retention = v.wall
 	hole.equipment.brake_retention = v.brake
 	hole.drag = hole.DRAG*v.drag
 	hole.capture = hole.CAPTURE_SPEED*v.catch
-	hole.compass = "compass" in s.items
+	hole.compass = v.get("compass", "compass" in s.items)
 	hole.legacy = s.rules==1
