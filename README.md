@@ -25,7 +25,7 @@ Vier Bahnen, acht Startschläge und eine Entscheidung am Kai. Spiele ins obere L
 
 ## Teststand
 
-19 Godot-Suiten, 15 Python-Tests, Touch-Sequenzen und Referenzschläge mit 30, 60 und 120 fps bestanden. [Vorher-Nachher-Vergleich und Gerätecheck](docs/PUTTS_0101.md) mit 5.760 Putts und einem Spielstand aus Build 42. Die IPA verwendet die geprüfte Xcode-Laufzeit aus Build 42. LiveContainer, Xogot und Windows müssen noch auf den Zielgeräten getestet werden. Vor einem Downgrade den alten Spielstand sichern.
+19 Godot-Suiten, 15 Python-Tests, Touch-Sequenzen und Referenzschläge mit 30, 60 und 120 fps bestanden. [Früherer Vergleich für Build 43](docs/PUTTS_0101.md) mit 5.760 Putts und einem Spielstand aus Build 42. Build 44 wurde mit Xcode gebaut. Windows-Start und iOS-Simulator bestanden. Alle drei veröffentlichten Downloads per SHA-256 geprüft. LiveContainer, Xogot und Windows müssen noch auf den Zielgeräten getestet werden. Vor einem Downgrade den alten Spielstand sichern.
 
 ## Entwicklung
 
