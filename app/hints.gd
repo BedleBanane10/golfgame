@@ -3,7 +3,7 @@ const PATH="user://harbor-hints.cfg"
 const TIPS={
 	"pull":"Gegen die Spielrichtung ziehen.",
 	"stop":"Kurze Putts zeigen den Stopp. Ab 12 m verblasst der Ring bis 24 m.",
-	"bank":"Raute = erster Kontakt. Danach kann der Ball die Richtung ändern.",
+	"bank":"Raute = Bandenkontakt. Abprallvorschau mit Ball oder Kompass.",
 	"cup":"Halbkreis = Lochkontakt. Tempo und Eintritt entscheiden.",
 	"rim":"Lochkante · Mittiger oder langsamer spielen.",
 	"dynamic":"Schraffur = unsicherer Weg durch die bewegliche Kugel.",

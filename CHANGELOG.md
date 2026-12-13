@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.10.2 · Kraft und Banden
+
+Kurze, rollweitenabhängige Kraftlinie mit bis zu drei Strichen. Abprall-Ball und Bandenkompass zeigen je einen Abprall. Physik und Speicherformat bleiben gleich.
+
 ## 0.10.1 · Direkte Züge und Einlochen
 
 * Die Richtungsblockade bei kurzen Zügen und die zusätzlichen Winkeltasten entfallen.

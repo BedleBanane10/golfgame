@@ -59,10 +59,28 @@ static func predict(hole,dir:Vector2,power:float):
 	if hole.practice_slope or (sim and sim.boss and sim.boss.armored):
 		result.kind="dynamic" if not hole.practice_slope else "slope"
 		result.point=hole.ball+dir*minf(16,hole.ball.distance_to(result.point))
-	elif result.kind=="bank" and sim and sim.compass:
-		var n = result.normal
+	# Compress long rolls continuously after the short-putt range.
+	result.effect=clampf(distance/Hole.free_roll_distance(1.0),0,1)
+	var reach = distance if distance<=12 else 12+16*(distance-12)/(distance+48)
+	result.guide=minf(reach,hole.ball.distance_to(result.point))
+	result.banks=[]
+	var count = hole.equipment.preview_banks
+	if sim and sim.compass:
+		count+=int(preload("res://content/economy.json").data.stock.compass[3])
+	var hit=result
+	var budget=25.0
+	for i in clampi(count,0,2):
+		if hit.kind!="bank" or budget<=0: break
+		var n = hit.normal
 		var out = dir-(1+hole.equipment.wall_retention)*dir.dot(n)*n
-		var remaining = distance*(1-result.fraction)*out.length_squared()
-		var end=segment(result.point+n*0.0001,out.normalized()*remaining,surfaces,cups,drag,limit).point
-		result.reflection=result.point+(end-result.point).limit_length(25)
+		distance *= (1-hit.fraction)*out.length_squared()
+		if distance<0.001: break
+		dir=out.normalized()
+		var origin=hit.point
+		hit=segment(origin+n*0.0001,dir*distance,surfaces,cups,drag,limit)
+		var leg=(hit.point-origin).limit_length(budget)
+		result.banks.append(origin+leg)
+		if i==0: result.reflection=origin+leg
+		if origin.distance_to(hit.point)>=budget: break
+		budget-=leg.length()
 	return result

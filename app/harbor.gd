@@ -156,7 +156,9 @@ func setup(seed_value):
 	line("Hafenrunde · Startausrüstung",24)
 	if run and run.s.key==key and run.s.phase in ["VICTORY","DEFEAT"]:
 		line("Letzter Versuch · "+route_label()+" · "+("Sieg" if run.s.phase=="VICTORY" else "Abbruch" if run.s.abandoned else "Schläge aufgebraucht"),14)
-	line("Handschuh · einmal bremsen pro Bahn    /    Ball · stärkerer Abprall (95 %)",14)
+	line("Handschuh · 1× pro Bahn auf 27 % Tempo bremsen · Bande 75 %",14)
+	line("Ball · keine Bremse · Bande 95 % · 1 Abprall sichtbar (bis 25 m)",14)
+	line("Bande = Resttempo senkrecht zur Wand. Vorschau nur an festen Banden.",14)
 	bar()
 	button("Bremshandschuh",contracts.bind("brake_glove"))
 	button("Abprall-Ball",contracts.bind("rebound_ball"))
@@ -331,7 +333,7 @@ func update_hud():
 	if s.gear=="brake_glove": ability=" · Bremse "+("1" if run.hole.brake_ready else "0")
 	if "ring" in s.items and not s.rescued: ability+=" · Ring"
 	hud.text="%d/4 %s · %d Schläge%s%s
-%.2f°   /   %.1f %% Kraft   /   %.1f m frei" % [s.course,Run.Hole.Courses.data[run.hole.course].name,s.strokes,wallet,ability,aim_state.degrees,aim_state.strength,aim_state.distance]
+%.2f°   /   %.2f %% Kraft   /   %.1f m frei" % [s.course,Run.Hole.Courses.data[run.hole.course].name,s.strokes,wallet,ability,aim_state.degrees,aim_state.strength,aim_state.distance]
 	if stats: stats.measure("hud",start)
 
 func adjust(delta):

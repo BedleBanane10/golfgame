@@ -8,3 +8,4 @@ id = &"rebound_ball"
 display_name = "Abprall-Ball"
 wall_retention = 0.95
 ball_color = Color(1, 0.77, 0.34, 1)
+preview_banks = 1
