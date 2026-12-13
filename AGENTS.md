@@ -1,7 +1,12 @@
 # Entwicklungsregeln
 
-* Bei jeder Änderung README.md im selben Änderungsstand aktualisieren. Aktuellen Spielstand, Downloads, Tests und offene Einschränkungen pflegen. Historie im Changelog lassen. Für Veröffentlichungen GitHub Releases mit Latest-Markierung, Versions-Tag, Release Notes, IPA, Windows-ZIP, Xogot-ZIP und SHA256SUMS.txt verwenden. Vor dem Entfernen alter Releases alle Downloads prüfen und die geprüfte Laufzeit in ci/livecontainer.py auf das verbleibende Release umstellen. Git-Tags erhalten.
+## Verbindlich vor Abschluss jedes Auftrags
+
+* Bei jeder Änderung README.md im selben Branch aktualisieren und den README-Diff vor Abschluss prüfen. Aktuellen Spielstand, Downloads, Tests und offene Einschränkungen pflegen. Historie im Changelog lassen.
+* Jeden zur Auslieferung bestimmten spielbaren Build über GitHub Releases bereitstellen. Keine temporären CI-Artefakte als Ersatz verlinken. GitHub Releases mit Latest-Markierung, Versions-Tag, Release Notes, IPA, Windows-ZIP, Xogot-ZIP und SHA256SUMS.txt verwenden. Nach Veröffentlichung alle Downloadlinks der README gegen die Release-Dateien prüfen und den Release-Link im Abschlussbericht nennen. Vor dem Entfernen alter Releases alle Downloads prüfen und die geprüfte Laufzeit in ci/livecontainer.py auf das verbleibende Release umstellen. Git-Tags erhalten.
 * Zu jedem spielbaren Hafengrün-Build eine unsignierte ARM64-Geräte-IPA für LiveContainer erstellen, prüfen und als Download bereitstellen. Lokaler Ablauf siehe README. Kein Upload ohne Auftrag.
+
+## Arbeitsweise
 
 Lies zuerst den konkreten Auftrag. Suche betroffene Symbole und lies nur relevante Dateibereiche. Nutze README, ROADMAP, GDD, Changelog oder andere Projektdokumente nur für die jeweils nötige Frage (Routing: docs/TOKEN_EFFICIENCY.md). Entscheidend für die Freigabe sind reproduzierbare Belege.
 
