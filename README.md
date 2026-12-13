@@ -28,6 +28,8 @@ Vier Bahnen, acht Startschläge und eine Entscheidung am Kai. Spiele ins obere L
 
 ## Entwicklung
 
+Jede Änderung umfasst ein README-Update. Spielbare Versionen werden über [GitHub Releases](https://github.com/BedleBanane10/golfgame/releases) verteilt. Die Downloadtabelle verweist auf die zuletzt veröffentlichte Version.
+
 Projekt mit Godot 4.7.2 Standard öffnen. Für einen lokalen Schnelltest im Projektverzeichnis ausführen.
 
 ```sh
