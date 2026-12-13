@@ -10,6 +10,9 @@ func _initialize():
 	assert(old and old.s.rules == 2 and old.s.gear == "rebound_ball")
 	assert(old.s.items == ["hardened"] and old.s.coins == 2)
 	assert(old.decide("stroke") and repo.save(old) and repo.resume().s.rules == 2)
+	var latest = repo.read("res://tests/fixtures/build44.v3")
+	assert(latest and latest.s.rules == 2 and latest.history[1][0]=="shot2")
+	assert(latest.decide("stroke") and repo.save(latest) and repo.resume().s.rules == 2)
 	assert(Effects.passive_ids() == Inv.PASSIVES)
 	var ids = Inv.PASSIVES + ["precision","hardened"]
 	for gear in [Run.Hole.GLOVE, Run.Hole.REBOUND]:

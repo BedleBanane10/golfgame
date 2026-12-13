@@ -30,9 +30,9 @@ func shoot(direction: Vector2, power: float) -> bool:
 	if history.is_empty() or s.phase not in ["AIM","BOSS"] or not direction.is_finite() or not is_finite(power) or power > 1 or not hole.shoot(direction,power):
 		return false
 	if s.rules >= 3:
-		history.append(["shot", direction, power, []])
+		history.append(["shot2", direction, power, []])
 	else:
-		history.append(["shot", direction, power, -1])
+		history.append(["shot2", direction, power, -1])
 	ticks = 0
 	s.strokes -= 1
 	s.shots += 1
@@ -149,7 +149,7 @@ func replay(cmd: Array) -> bool:
 		return start(cmd[1],cmd[2],cmd[3])
 	if cmd.size() == 2 and cmd[0] == "choice" and cmd[1] is String:
 		return decide(cmd[1])
-	if cmd.size() != 4 or cmd[0] != "shot" or not cmd[1] is Vector2 or not cmd[2] is float:
+	if cmd.size() != 4 or cmd[0] not in ["shot","shot2"] or not cmd[1] is Vector2 or not cmd[2] is float:
 		return false
 	var actions := []
 	if s.rules >= 3:
@@ -165,6 +165,9 @@ func replay(cmd: Array) -> bool:
 			return false
 	if not shoot(cmd[1],cmd[2]):
 		return false
+	var replay_hole = hole
+	replay_hole.old_contact = cmd[0]=="shot"
+	history.back()[0] = cmd[0]
 	var cursor := 0
 	while s.phase == "ROLLING" and ticks < 1200:
 		if cursor < actions.size() and ticks == actions[cursor][0]:
@@ -172,6 +175,7 @@ func replay(cmd: Array) -> bool:
 				return false
 			cursor += 1
 		tick()
+	replay_hole.old_contact = false
 	return s.phase != "ROLLING" and history.back()[3] == cmd[3]
 
 func snapshot() -> Array:

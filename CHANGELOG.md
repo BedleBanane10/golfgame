@@ -1,10 +1,18 @@
 # Änderungen
 
-## 0.11.0 · Technische Spielprobe
+## 0.11.0 · Effektkatalog
 
-* Sechs passive Gegenstände und zwei Aufwertungen über registrierte Operationen auswerten. Alte Wertberechnung für laufende Runs beibehalten.
-* Neue Spielstände mit Container 4, Regelversion 3 und zeitgestempelter Bremsaktion. Alte Container 3 bleiben beim Weiterspielen unverändert.
-* Build-42-Shopstand und 512 Vergleiche beider Startausrüstungen als Regression ergänzt.
+Sechs passive Gegenstände und zwei Aufwertungen, versionierte Bremsaktionen und Container 4. Beide historischen Schlagformate werden einzeln rekonstruiert. Grundlage der Bedienung ist 0.10.2.
+
+## 0.10.2 · Kraft und Banden
+
+Kurze, rollweitenabhängige Kraftlinie mit bis zu drei Strichen. Abprall-Ball und Bandenkompass zeigen je einen Abprall. Physik und Speicherformat bleiben gleich.
+
+## 0.10.1 · Direkte Züge und Einlochen
+
+* Die Richtungsblockade bei kurzen Zügen und die zusätzlichen Winkeltasten entfallen.
+* Die kurze Ziellinie bleibt beim Zielen sichtbar. Die Endpunktvorschau blendet abhängig vom Rollweg aus.
+* Segmentprüfung am Loch mit gemeinsamer Temporegel für Vorschau und Simulation. Historische Schläge behalten beim Laden ihre bisherige Physik.
 
 ## 0.10.0 · Präzision und Routenplanung
 

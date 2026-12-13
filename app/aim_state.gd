@@ -6,7 +6,6 @@ var strength := 60.6
 var direction := Vector2.RIGHT
 var speed := 0.0
 var distance := 0.0
-var fine := false
 
 static func launch_power(fraction: float) -> float:
 	var x := clampf(fraction, 0.0, 1.0)

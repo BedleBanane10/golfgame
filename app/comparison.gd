@@ -29,7 +29,7 @@ static func describe(s,id):
 		"precision": return "Bremse %.0f → %.0f %% Resttempo · früherer Stopp" % [a.brake*100,b.brake*100]
 		"net": return "Mittig einlochen bis %.1f → %.1f m/s" % [Hole.CAPTURE_SPEED,Hole.CAPTURE_SPEED*b.catch]
 		"cash": return "Nächster Auftrag erfüllt → einmal +1 Schlag" if s.rules>=2 else "+1 Münze pro Auftrag"
-		"compass": return "Erster Abprall sichtbar · bis 25 m oder zum nächsten Kontakt"
+		"compass": return "+1 Abprall · maximal 2, zusammen bis 25 m"
 		"ring": return "Einmal bei 0 Schlägen → 1 Schlag"
 		"stroke": return "Einmalig · %d → %d Schläge" % [s.strokes,mini(s.strokes+1,Run.Rules.data.cap)]
 	return ""

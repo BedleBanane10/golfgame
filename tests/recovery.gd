@@ -26,5 +26,12 @@ func _initialize():
 	assert(repo.resume().s.strokes==8)
 	assert(backup.abandon() and repo.save(backup))
 	assert(not repo.resume())
+	var old=repo.read("res://tests/fixtures/build42.v3")
+	assert(old and old.s.phase=="AIM" and old.hole.ball.x>138)
+	var delta=old.hole.CUP-old.hole.ball
+	assert(old.shoot(delta.normalized(),sqrt(36*36+90*(delta.length()-4))/148))
+	while old.s.phase=="ROLLING": old.tick()
+	assert(old.s.phase=="PLANNING" and repo.save(old))
+	assert(repo.resume().snapshot()==old.snapshot())
 	print("RECOVERY OK")
 	quit()

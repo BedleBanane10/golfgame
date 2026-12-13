@@ -128,13 +128,6 @@ func _ready() -> void:
 	var settings := HBoxContainer.new()
 	settings.add_theme_constant_override("separation", 16)
 	column.add_child(settings)
-	var fine=Button.new()
-	fine.text="Fein"
-	fine.toggle_mode=true
-	fine.custom_minimum_size=Vector2(48,44)
-	fine.toggled.connect(func(enabled): board.fine=enabled)
-	board.fine_changed.connect(func(delta): angle.value=fposmod(previous_angle+delta+180,360)-180)
-	settings.add_child(fine)
 	add_slider(settings, angle, angle_label, -180, 180, -12)
 	add_slider(settings, power, power_label, 1, 100, 68)
 	power.step = 0
@@ -384,7 +377,7 @@ func refresh_round() -> void:
 func _physics_process(delta: float) -> void:
 	var before := hole.ball
 	var velocity := hole.velocity
-	var fast_inside := hole.ball.distance_squared_to(Hole.CUP) <= Hole.CUP_RADIUS * Hole.CUP_RADIUS and hole.velocity.length() > Hole.CAPTURE_SPEED
+	var fast_inside := hole.rejected_cup == Hole.CUP and not hole.lip_out
 	hole.step(delta)
 	if hole.lip_out:
 		status.text = "Am Lochrand abgelenkt"

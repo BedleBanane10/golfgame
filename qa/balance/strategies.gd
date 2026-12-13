@@ -87,7 +87,7 @@ func play(key,gear,route):
 	if profile=="reference": assert(s.phase=="VICTORY")
 	var brakes=0
 	for cmd in r.history:
-		if cmd[0] != "shot": continue
+		if cmd[0] not in ["shot","shot2"]: continue
 		if cmd[3] is Array:
 			for action in cmd[3]:
 				if action[1] == "ability.brake": brakes += 1

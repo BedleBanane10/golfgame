@@ -5,7 +5,10 @@ const Sim = preload("res://app/hole_simulation.gd")
 const Sweep = preload("res://app/sweep.gd")
 
 # Work in world space. The free-roll distance is exact until the first contact.
-static func segment(start:Vector2, delta:Vector2, surfaces, cups):
+static func opacity(distance: float, extension := 1.0) -> float:
+	return 1.0 - smoothstep(12.0, 24.0, distance / maxf(1.0, extension))
+
+static func segment(start:Vector2, delta:Vector2, surfaces, cups, drag:float, limit:float):
 	var t := 1.0
 	var kind := "stop"
 	var normal := Vector2.ZERO
@@ -16,10 +19,17 @@ static func segment(start:Vector2, delta:Vector2, surfaces, cups):
 			kind="bank"
 			normal=Vector2(h.y,h.z)
 	for cup in cups:
-		var hit = 0.0 if start.distance_to(cup)<=Hole.CUP_RADIUS else Sweep.circle(start-cup,delta,Hole.CUP_RADIUS)
+		var hit := Hole.cup_entry(start-cup,delta)
 		if hit<=t:
-			t=hit
-			kind="cup"
+			var speed := sqrt(2.0 * drag * delta.length() * (1.0-hit))
+			var offset := (start-Vector2(cup)).cross(delta.normalized()) / Hole.CUP_RADIUS
+			var contact := Hole.contact_at(speed,offset,limit)
+			if contact==Hole.Contact.DROP:
+				t=hit
+				kind="cup"
+			elif contact==Hole.Contact.LIP:
+				t=hit
+				kind="rim"
 	return {"point":start+delta*t,"kind":kind,"normal":normal,"fraction":t}
 
 static func predict(hole,dir:Vector2,power:float):
@@ -41,14 +51,36 @@ static func predict(hole,dir:Vector2,power:float):
 		if hole.layout>0:
 			var a = Hole.RAILS[hole.layout]
 			surfaces.append([Hole.QUAY-a,Hole.QUAY+a,Hole.RADIUS+1])
-	var result = segment(hole.ball,dir*distance,surfaces,cups)
+	var drag = sim.drag if sim else Hole.DRAG
+	var limit = sim.capture if sim else Hole.CAPTURE_SPEED
+	var result = segment(hole.ball,dir*distance,surfaces,cups,drag,limit)
+	result.alpha=opacity(distance) if hole.state==Hole.State.AIM and power>0 else 0.0
 	result.reflection=null
 	if hole.practice_slope or (sim and sim.boss and sim.boss.armored):
 		result.kind="dynamic" if not hole.practice_slope else "slope"
 		result.point=hole.ball+dir*minf(16,hole.ball.distance_to(result.point))
-	elif result.kind=="bank" and sim and sim.compass:
-		var n = result.normal
+	# Compress long rolls continuously after the short-putt range.
+	result.effect=clampf(distance/Hole.free_roll_distance(1.0),0,1)
+	var reach = distance if distance<=12 else 12+16*(distance-12)/(distance+48)
+	result.guide=minf(reach,hole.ball.distance_to(result.point))
+	result.banks=[]
+	var count = hole.equipment.preview_banks
+	if sim and sim.compass:
+		count+=int(preload("res://content/economy.json").data.stock.compass[3])
+	var hit=result
+	var budget=25.0
+	for i in clampi(count,0,2):
+		if hit.kind!="bank" or budget<=0: break
+		var n = hit.normal
 		var out = dir-(1+hole.equipment.wall_retention)*dir.dot(n)*n
-		var remaining = minf(25,distance*(1-result.fraction)*out.length_squared())
-		result.reflection=segment(result.point+n*0.0001,out.normalized()*remaining,surfaces,cups).point
+		distance *= (1-hit.fraction)*out.length_squared()
+		if distance<0.001: break
+		dir=out.normalized()
+		var origin=hit.point
+		hit=segment(origin+n*0.0001,dir*distance,surfaces,cups,drag,limit)
+		var leg=(hit.point-origin).limit_length(budget)
+		result.banks.append(origin+leg)
+		if i==0: result.reflection=origin+leg
+		if origin.distance_to(hit.point)>=budget: break
+		budget-=leg.length()
 	return result

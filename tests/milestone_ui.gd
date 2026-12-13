@@ -34,6 +34,33 @@ func test():
 		assert(absf(ui.aim_state.degrees+179.985)<0.0001 and ui.aim_state.strength==12.6)
 		# Identical final position with sparse and dense event streams.
 		var origin=ui.board.get_global_rect().get_center()
+		# Feed real viewport events through projection, HUD state and launch.
+		for reach in [5,80]:
+			var press=InputEventScreenTouch.new()
+			press.position=origin
+			press.pressed=true
+			view.push_input(press,true)
+			var last_tip=Vector2.INF
+			var last_angle=0.0
+			for i in 101:
+				var drag=InputEventScreenDrag.new()
+				drag.position=origin+Vector2(reach,i*0.01)
+				view.push_input(drag,true)
+				var dir=ui.board.direction
+				var tip=ui.board.project(ui.run.hole.ball+dir*16)
+				assert(tip!=last_tip)
+				assert(absf((tip-ui.board.project(ui.run.hole.ball)).angle_to(origin-drag.position))<0.00001)
+				if i>0:
+					var step=angle_difference(last_angle,dir.angle())
+					assert(step>0 and step<0.003)
+				last_angle=dir.angle()
+				last_tip=tip
+				var h=ui.run.Hole.new()
+				assert(h.shoot(dir,ui.board.power_fraction) and absf(h.velocity.angle_to(dir))<0.000001)
+			press.pressed=false
+			press.position=origin+Vector2(reach,1)
+			view.push_input(press,true)
+			assert(ui.board.pointer==ui.board.NONE)
 		var final
 		for samples in [1,30,60,120,240]:
 			ui.board.handle_button(0,origin,true,false)
@@ -42,10 +69,9 @@ func test():
 			ui.board.handle_button(0,origin+Vector2(51,29),false,false)
 			if final!=null: assert(final==ui.saved_aim)
 			final=ui.saved_aim
-		ui.board.fine=true
 		ui.board.handle_button(0,origin,true,false)
 		ui.board.handle_motion(0,origin+Vector2(4,80))
-		assert(absf(ui.saved_aim.x-final.x-0.1)<0.0001 and ui.saved_aim.y==final.y)
+		assert(ui.saved_aim!=final)
 		ui.board.handle_button(0,origin,true,true)
 		assert(ui.saved_aim==final)
 		ui.hints.finish("kai")

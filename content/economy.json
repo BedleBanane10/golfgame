@@ -5,7 +5,7 @@
   "cork":["Korkkern","15 % mehr Rollwiderstand",2,1.15],
   "brass":["Messingrand","+0,08 Bandenerhalt",2,0.08],
   "net":["Fangnetz","15 % höhere Einlochgeschwindigkeit",2,1.15],
-  "compass":["Bandenkompass","Ersten Abprall sehen",2,1],
+  "compass":["Bandenkompass","+1 Abprall (max. 2)",2,1],
   "cash":["Auftragsbonus","Einmal +1 Schlag bei Auftragserfolg",1,1],
   "ring":["Rettungsring","Einmal vor Niederlage +1 Schlag",2,1],
   "precision":["Präzisionshandschuh","Bremst auf 18 %",2,0.18],
