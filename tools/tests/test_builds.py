@@ -1,6 +1,6 @@
 import unittest
 from pathlib import Path
-from tools.validate_content import load, validate_builds
+from tools.validate_content import load, validate_builds, validate_trial
 
 
 class BuildTests(unittest.TestCase):
@@ -27,3 +27,10 @@ class BuildTests(unittest.TestCase):
         self.catalog["definitions"].append(self.catalog["definitions"][0])
         with self.assertRaises(ValueError):
             validate_builds(self.catalog, self.stock)
+
+    def test_trial_rejects_unregistered_operations(self):
+        for group, ident in [('items', 'sand'), ('abilities', 'ability.anchor')]:
+            trial = load(Path('content/trial.json'))
+            trial[group][ident]['op'] = 'script'
+            with self.assertRaises(ValueError):
+                validate_trial(trial, self.stock)

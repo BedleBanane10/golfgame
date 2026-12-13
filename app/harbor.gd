@@ -19,6 +19,8 @@ var power
 var hud
 var old
 var pending := false
+const Trial = Run.Trial
+var comparison_start := false
 
 const LegacyUI = preload("res://app/main.gd")
 var fx := preload("res://app/feedback.gd").new()
@@ -118,6 +120,7 @@ func invoke(callback):
 	pending = false
 
 func menu():
+	comparison_start = false
 	screen = "menu"
 	clear()
 	run = repo.resume()
@@ -132,6 +135,7 @@ func menu():
 	if run:
 		button("Fortsetzen",play)
 	button("Neue Hafenrunde",request_new)
+	button("Build-Test · 17",request_trial)
 	bar()
 	button("Übungsplatz",practice.bind(false))
 	button("Einstellungen",settings.bind(false))
@@ -149,7 +153,29 @@ func practice(legacy):
 	bar()
 	button("Zum Menü",menu)
 
+func request_trial():
+	comparison_start = true
+	request_new()
+
 func setup(seed_value):
+	if comparison_start:
+		screen = "setup"
+		clear()
+		key = int(Trial.Data.data.seed)
+		line("Build-Test · Seed 17",24)
+		line("Vier Bahnen · identische Funde · erster Umbau nach dem Grün",15)
+		for id in Trial.Data.data.gear:
+			bar()
+			var b = button(Trial.Data.data.gear[id],contracts.bind(id))
+			b.custom_minimum_size.x = 186
+			var desc = Label.new()
+			desc.text = {"pilot":"Unter 18 m/s +25 % Reibung · Zielboje", "rebound_ball":"95 % Bande · 1 Abprall sichtbar","brake_glove":"Bremse auf 27 % · einmal pro Bahn"}[id]
+			desc.add_theme_font_size_override("font_size",14)
+			desc.custom_minimum_size.x = 310
+			row.add_child(desc)
+		bar()
+		button("Zurück",menu)
+		return
 	screen = "setup"
 	clear()
 	key = seed_value
@@ -184,7 +210,7 @@ func begin(id):
 	selected=0
 	planned=""
 	run = Run.new()
-	if run.start(key,gear,id):
+	if (run.start_trial(gear,id) if comparison_start else run.start(key,gear,id)):
 		save()
 		play()
 
@@ -197,6 +223,10 @@ func play():
 	screen = "game"
 	clear()
 	var s = run.s
+	comparison_start = run.trial != null
+	if s.phase in ["FIRST","HALT","MANEUVER","BUOY"]:
+		trial_offers()
+		return
 	if s.phase in ["VICTORY","DEFEAT"]:
 		screen = "result"
 		line("Sieg" if s.phase=="VICTORY" else ("Abgebrochen" if s.abandoned else "Keine Schläge mehr"),26)
@@ -205,7 +235,7 @@ func play():
 		if s.course==4: line("Vor der Schleuse · %d Abschläge · %d Schläge übrig" % [shots_before_boss(),s.boss_entry],14)
 		if s.phase=="DEFEAT" and not s.abandoned: line(lessons(),15)
 		bar()
-		button("Neue Runde",setup.bind(randi()))
+		if not run.trial: button("Neue Runde",setup.bind(randi()))
 		button("Gleiche Runde",setup.bind(s.key))
 		button("Menü",menu)
 		return
@@ -238,7 +268,7 @@ func play():
 	hud.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	row.add_child(hud)
 	button("Karte",show_map)
-	button("Ausrüstung · %d" % s.items.size(),equipment)
+	button("Golfbag" if run.trial else "Ausrüstung · %d" % s.items.size(),equipment)
 	board = Board.new()
 	board.hole = run.hole
 	board.metrics=stats
@@ -271,7 +301,7 @@ func play():
 		var next=route_hint()
 		if s.course==3 and s.reserve()<=3: next="Schleuse · mind. 2 Schläge, besser 4"
 		line(("Erfüllt · " if run.hole.paid else "")+job_text(job)+"   /   "+next,14)
-		var ids=["pull","brake" if run.hole.brake_ready else ""]
+		var ids=["pull","brake" if run.hole.brake_ready and (not run.trial or run.trial.roll==Trial.BRAKE) else ""]
 		if job!="": ids.push_front("master" if job=="master" else "zone")
 		show_hint(ids)
 	bar()
@@ -315,6 +345,7 @@ func update_aim(_v):
 func apply_aim(degrees,strength):
 	var start=Time.get_ticks_usec()
 	aim_state.set_aim(degrees,strength,run.hole.drag)
+	if run.trial: aim_state.distance = run.trial.distance(run.hole,aim_state.direction,aim_state.speed/Run.Hole.SPEED).x
 	angle.set_value_no_signal(180 if degrees==180 else aim_state.degrees)
 	power.set_value_no_signal(aim_state.strength)
 	board.direction=aim_state.direction
@@ -331,9 +362,16 @@ func update_hud():
 	var wallet=" · %d Münzen" % s.coins if s.course<=2 else ""
 	var ability=""
 	if s.gear=="brake_glove": ability=" · Bremse "+("1" if run.hole.brake_ready else "0")
+	if run.trial:
+		ability = ""
+		if run.trial.roll: ability += " · "+roll_title()+(" 1" if run.hole.brake_ready else " 0")
+		if run.trial.ready: ability += " · Boje "+("%d m" % run.trial.range_m if run.trial.range_m else "aus")
+		if run.trial.boost(board.power_fraction): ability += " · +8 m/s"
 	if "ring" in s.items and not s.rescued: ability+=" · Ring"
 	hud.text="%d/4 %s · %d Schläge%s%s
 %.2f°   /   %.2f %% Kraft   /   %.1f m frei" % [s.course,Run.Hole.Courses.data[run.hole.course].name,s.strokes,wallet,ability,aim_state.degrees,aim_state.strength,aim_state.distance]
+	if run.trial:
+		hud.text = "%d/4 · %d Schläge%s%s\n%.2f°   /   %.2f %% Kraft   /   %.1f m frei" % [s.course,s.strokes,wallet,ability,aim_state.degrees,aim_state.strength,aim_state.distance]
 	if stats: stats.measure("hud",start)
 
 func adjust(delta):
@@ -349,9 +387,9 @@ func choose(id):
 func strike():
 	if transient: return
 	if run.s.phase=="ROLLING":
-		if run.brake():
+		if (run.activate_ability(run.trial.roll) if run.trial else run.brake()):
 			fx.tone(95)
-			pulse("Präzisionshandschuh · Bremse verbraucht" if "precision" in run.s.items else "Bremse verbraucht")
+			if not run.trial: pulse("Präzisionshandschuh · Bremse verbraucht" if "precision" in run.s.items else "Bremse verbraucht")
 	elif board.pointer == Board.NONE:
 		save()
 		if not run.shoot(board.direction,board.power_fraction): return
@@ -368,7 +406,7 @@ func strike():
 				c.editable = false
 			elif c is Button:
 				c.disabled = c!=action or not run.hole.brake_ready
-		action.text = "Bremsen" if run.hole.brake_ready else "Rollt …"
+		action.text = (roll_title() if run.trial else "Bremsen") if run.hole.brake_ready else "Rollt …"
 
 func _physics_process(_dt):
 	if not run or run.s.phase!="ROLLING" or transient: return
@@ -382,6 +420,9 @@ func _physics_process(_dt):
 	var count = h.events.size()
 	var start = Time.get_ticks_usec()
 	run.tick()
+	if run.trial and run.trial.notices:
+		hud.text = "%d Schläge · " % run.s.strokes + " + ".join(run.trial.notices)
+		run.trial.notices.clear()
 	if stats: stats.record(Time.get_ticks_usec()-start,active,maxi(h.events.size()-count,h.banks-banks))
 	board.queue_redraw()
 	if h.banks>banks:
@@ -391,6 +432,8 @@ func _physics_process(_dt):
 		fx.tone(990)
 		pulse("Schleuse offen!")
 	if run.s.phase!="ROLLING":
+		if run.trial and run.trial.last and prior_events==run.s.events.size():
+			pulse(" · ".join(run.trial.last))
 		save()
 		transient = true
 		if h.lip_out and h.state!=Run.Hole.State.HOLED: pulse("Lochkante · Weniger Kraft versuchen")
@@ -419,7 +462,7 @@ func route_label():
 	return {"shop":"Shop → Werft","chest":"Truhe → Lagune","":"Hafengrün → Kai"}[run.s.route]
 
 func build_label():
-	var parts = ["Handschuh" if run.s.gear=="brake_glove" else "Abprall-Ball"]
+	var parts = [Trial.Data.data.gear[run.s.gear]]
 	for id in run.s.items: parts.append(Compare.title(run.s,id))
 	return " · ".join(parts)
 
@@ -659,9 +702,106 @@ func compare(id,example):
 	var buy=button("Kaufen · %d → %d Münzen" % [s.coins,s.coins-cost] if cost<=s.coins and cost>0 else "Zu wenig Münzen" if cost>0 else "Annehmen",choose.bind(id))
 	buy.disabled=cost>s.coins or (id=="stroke" and s.strokes>=Run.Rules.data.cap)
 
+func roll_title():
+	var t = run.trial
+	if not t.roll: return "–"
+	if t.roll == Trial.RUDDER: return "Ruder " + ("←" if t.side < 0 else "→")
+	return Trial.Data.data.abilities[t.roll].name
+
+func trial_offers():
+	var s = run.s
+	line({"FIRST":"Am Tee · ein Gratisfund","HALT":"Planungshalt · ein Gratisfund","MANEUVER":"Eine Rolltaste · einmal pro Bahn","BUOY":"Vorbereitung · Zielboje"}[s.phase],21)
+	if s.phase == "BUOY":
+		line("Vor dem Schlag im Golfbag die Entfernung wählen. Die Boje liegt auf der Ziellinie. Beim Eintritt in 4 m bleiben 55 % Tempo.")
+		line("Eine Ladung je Bahn. Der Abschlag verbraucht sie auch bei einem Fehlschlag.",14)
+	elif s.phase == "MANEUVER":
+		line("Gilt ab dem Kai. Die Ruderseite wählst du vor dem Schlag im Golfbag.",14)
+	else:
+		line("Seed 17 · "+Trial.Data.data.gear[s.gear]+" · Wirkung bleibt bis zum Ende der Runde",14)
+	for id in s.offers:
+		bar()
+		var a = Trial.Data.data.abilities.get(id)
+		var text = ""
+		if a: text = a.name+"   ·   "+a.text
+		elif id in ["equip_buoy","skip"]: text = "Zielboje ausrüsten" if id=="equip_buoy" else "Ohne Boje weiter"
+		else: text = Compare.title(s,id)+"   ·   "+Compare.describe(s,id)
+		if id=="compass" and s.gear=="rebound_ball":
+			text = "Bandenkompass · zwei Abpraller statt einem, insgesamt bis 25 m"
+		var b = button(text,choose.bind(id))
+		b.add_theme_font_size_override("font_size",14)
+		b.size_flags_horizontal = SIZE_EXPAND_FILL
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	bar()
+	button("Golfbag",equipment)
+	button("Pause",pause_game)
+
+func prepare_trial(distance,side):
+	if run.prepare(distance,side): save()
+	play()
+
+func example_shot():
+	var t = run.trial
+	var example = Vector2(-14,60)
+	if run.s.course==2:
+		example = Vector2(-55,80)
+	elif run.s.gear=="rebound_ball":
+		example = Vector2(-60,88)
+	elif t.pilot:
+		example = Vector2(-12.3,80)
+		run.prepare(85,t.side)
+	saved_aim = example
+	save()
+	play()
+	if run.s.gear=="brake_glove": pulse("Nach etwa 0,4 s bremsen · in der Zone stoppen")
+
+func trial_bag():
+	var s = run.s
+	var t = run.trial
+	var aiming = s.phase in ["AIM","BOSS"]
+	line("Golfbag · "+Trial.Data.data.gear[s.gear]+" · 17",20)
+	var roll = roll_title() if t.roll else "Noch keine Rolltaste · Auswahl am Halt"
+	if t.roll:
+		roll += " · "+Trial.Data.data.abilities[t.roll].text
+		if aiming: roll += " · "+("bereit" if run.hole.brake_ready else "verbraucht")
+	line(roll,14)
+	if t.buoy:
+		line("Zielboje · "+(("aus" if not t.range_m else "%d m" % t.range_m) if t.ready else "verbraucht")+" · Eintritt in 4 m bremst auf 55 %",14)
+	if t.last: line("Letzter Schlag · "+" + ".join(t.last),13)
+	for id in s.items:
+		var used = (id=="ring" and s.rescued) or (id=="cash" and s.paid.has("bonus"))
+		line(Compare.title(s,id)+" · "+("verbraucht" if used else Compare.describe(s,id)),13)
+	bar()
+	if aiming and run.hole.strokes_taken==0:
+		var demo = {"brake_glove":"sand","rebound_ball":"fender","pilot":"boiler"}[s.gear]
+		if demo in s.items and (s.course==1 or (s.course==2 and s.layout==0 and s.gear=="rebound_ball")):
+			button("Beispiel ausrichten",example_shot)
+	if aiming and t.ready: button("Boje setzen",prepare_buoy)
+	if aiming and t.roll==Trial.RUDDER and run.hole.brake_ready:
+		button("Ruder wechseln",prepare_trial.bind(t.range_m,-t.side))
+	button("Zurück",play)
+
+func prepare_buoy():
+	clear()
+	var t = run.trial
+	line("Zielboje · Abstand auf der Ziellinie",20)
+	line("Dreht beim Zielen mit. Am Bahnrand wird die Position begrenzt. Vor dem Abschlag den türkisen Kreis prüfen.",15)
+	var readout = line("",18)
+	bar()
+	var control = slider(5,145,t.range_m if t.range_m else 60,1)
+	var refresh = func(value): readout.text = "%d m · Radius 4 m" % value
+	control.value_changed.connect(refresh)
+	refresh.call(control.value)
+	bar()
+	button("Aus",prepare_trial.bind(0,t.side))
+	button("Setzen",func(): prepare_trial(int(control.value),t.side))
+	button("Zurück",equipment)
+
 func equipment():
 	clear()
 	screen="info"
+	if run.trial:
+		trial_bag()
+		return
 	var s=run.s
 	var h=run.hole
 	var gear=Run.Hole.GLOVE if s.gear=="brake_glove" else Run.Hole.REBOUND
@@ -766,6 +906,7 @@ func show_events(events):
 	var labels=[]
 	for event in events:
 		var name={"rescue":"Rettungsring","bonus":"Auftragsbonus","plate":"Erst über Bande"}.get(event.id,"Auftrag" if event.id.begins_with("contract") else "Loch")
+		if event.id.begins_with("scrap"): name = "Altmetallhändler"
 		if event.coins: name+=" +%d Münzen" % event.coins
 		if event.strokes: name+=" +%d Schlag" % event.strokes
 		if event.id=="contract3" and run.s.extra_choice: name+=" · mehr Auswahl"

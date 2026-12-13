@@ -10,6 +10,7 @@ var cups := []
 var zone := Rect2()
 
 static func title(s,id):
+	if Run.Trial.Data.data.items.has(id): return Run.Trial.Data.data.items[id].name
 	return "Hafenkasse" if id=="cash" and s.rules==1 else Run.Rules.data.stock[id][0]
 
 static func category(id):
@@ -18,7 +19,8 @@ static func category(id):
 	return "Verbesserung"
 
 static func describe(s,id):
-	var gear=Hole.GLOVE if s.gear=="brake_glove" else Hole.REBOUND
+	if Run.Trial.Data.data.items.has(id): return Run.Trial.Data.data.items[id].text
+	var gear=Hole.GLOVE if s.gear!="rebound_ball" else Hole.REBOUND
 	var items=s.items.duplicate()
 	items.erase(id)
 	var a=Inv.values(gear,items,s.rules)
@@ -52,7 +54,7 @@ func compare(run,id,example):
 	if example==2: course="yard"
 	for extra in [[],[id]]:
 		var h=Hole.new()
-		h.choose(Hole.GLOVE if s.gear=="brake_glove" else Hole.REBOUND)
+		h.choose(Hole.GLOVE if s.gear!="rebound_ball" else Hole.REBOUND)
 		h.configure(course,run.plan.variant.get(course,run.plan.attack))
 		Inv.apply({"gear":s.gear,"items":s.items+extra,"rules":s.rules},h)
 		rails=h.rails.duplicate()

@@ -144,6 +144,10 @@ func _draw() -> void:
 		var start = Time.get_ticks_usec()
 		prediction = Preview.predict(hole,direction,power_fraction)
 		if metrics: metrics.measure("preview",start)
+		if sim and sim.trial and sim.trial.range_m:
+			var mark = project(sim.trial.target(sim,direction))
+			draw_arc(mark,4*view_scale,0,TAU,36,Color("#8affee"),2,true)
+			draw_circle(mark,3,Color("#063d48"))
 		var tip = project(prediction.point)
 		var radius = maxf(4,1.25*view_scale)
 		var guide = project(hole.ball+direction*prediction.guide)
@@ -158,6 +162,12 @@ func _draw() -> void:
 		var marker := Color(SUN,prediction.alpha)
 		if prediction.kind=="stop":
 			if marker.a>0: draw_arc(tip,radius,0,TAU,32,marker,2,true)
+			if sim and sim.trial and sim.trial.effects.has("preview"):
+				var gap = INF
+				for cup in targets.values(): gap = minf(gap,prediction.point.distance_to(cup))
+				var pos = tip + Vector2(-30,-10)
+				pos = pos.clamp(Vector2(2,17),size-Vector2(70,3))
+				draw_string(get_theme_default_font(),pos,"%.1f m" % snappedf(gap,sim.trial.effects.preview.amount),HORIZONTAL_ALIGNMENT_LEFT,-1,15,Color("#092e34"))
 		elif prediction.kind=="bank" and (prediction.reflection!=null or guide.distance_to(tip)<0.01):
 			var a = Vector2.RIGHT*radius
 			var b = Vector2.DOWN*radius

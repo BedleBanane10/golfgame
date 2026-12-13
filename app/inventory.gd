@@ -37,7 +37,7 @@ static func offer(s, pool):
 		if s.offers.size()==(3 if s.phase=="REWARD" and s.extra_choice else 2): break
 	if s.phase=="SHOP":
 		var gear_id = "precision" if s.gear=="brake_glove" else "hardened"
-		if useful(s,gear_id): s.offers.append(gear_id)
+		if s.gear!="pilot" and useful(s,gear_id): s.offers.append(gear_id)
 		s.offers.append("stroke")
 
 static func take(s,id):
@@ -53,7 +53,7 @@ static func take(s,id):
 	return true
 
 static func apply(s,hole):
-	var base = hole.GLOVE if s.gear=="brake_glove" else hole.REBOUND
+	var base = hole.GLOVE if s.gear!="rebound_ball" else hole.REBOUND
 	var v: Dictionary
 	if s.rules >= 3:
 		var effects = Effects.compile(s.items)

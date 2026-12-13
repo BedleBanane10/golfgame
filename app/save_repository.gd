@@ -22,7 +22,7 @@ func read(file: String):
 	if data[0] == 3:
 		if data[1] not in [1,2] or f.get_length()>65536 or data[2].size()>64:
 			return null
-	elif data[0] != 4 or data[1] != CONTENT or data[2].size()>512:
+	elif data[0] != 4 or data[1] not in [CONTENT,4] or data[2].size()>512:
 		return null
 	var run := Run.new()
 	run.s.rules = data[1]

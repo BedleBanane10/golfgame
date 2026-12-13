@@ -52,15 +52,16 @@ func shoot(dir: Vector2, power: float) -> bool:
 
 func step(dt: float) -> void:
 	if state!=State.ROLL or dt<=0: return
-	if course=="green" and drag==DRAG and capture==CAPTURE_SPEED:
+	if not trial and course=="green" and drag==DRAG and capture==CAPTURE_SPEED:
 		var before := velocity
 		super.step(dt)
 		if before.x*velocity.x<0 or before.y*velocity.y<0: banks+=1
 		if state==State.HOLED: exit_id = "stop"
 		return
 	var speed := velocity.length()
-	var next := maxf(0,speed-drag*dt)
-	var delta := velocity.normalized()*((speed+next)*0.5*minf(dt,speed/drag))
+	var resistance: float = trial.step_drag(self,speed) if trial else drag
+	var next := maxf(0,speed-resistance*dt)
+	var delta := velocity.normalized()*((speed+next)*0.5*minf(dt,speed/resistance))
 	velocity = velocity.normalized()*next
 	var remaining := dt
 	for iteration in 6:
@@ -92,7 +93,7 @@ func step(dt: float) -> void:
 		var travel := delta * minf(t,1)
 		if not locked_shot and not old_contact:
 			for id in cups:
-				if check_cup(cups[id],ball,travel,speed,drag if iteration==0 else 0.0,capture):
+				if check_cup(cups[id],ball,travel,speed,resistance if iteration==0 else 0.0,capture):
 					exit_id = id
 					return
 		ball += travel
@@ -109,10 +110,12 @@ func step(dt: float) -> void:
 					banks+=1
 					last_hit = ball
 				velocity -= (1+equipment.wall_retention)*velocity.dot(normal)*normal
+				if trial and kind=="rail": trial.bank(self)
 				ball += normal*0.0001
 		remaining *= 1-t
 		speed = velocity.length()
 		delta = velocity*remaining
+	if trial: trial.after_move(self)
 	if old_contact and not locked_shot:
 		var limit := OLD_LIMIT * (capture / CAPTURE_SPEED)
 		for id in cups:
@@ -140,3 +143,5 @@ func projection(dir: Vector2, distance: float) -> Array:
 	var point := ball+dir*distance*best
 	var reflected := dir-normal*(1+equipment.wall_retention)*dir.dot(normal)
 	return [point,point+reflected.normalized()*minf(25,distance*(1-best)*reflected.length_squared())]
+
+var trial

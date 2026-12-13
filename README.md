@@ -1,5 +1,9 @@
 # Hafengrün
 
+**0.12.0 · [Spielprobe mit drei Startausrüstungen](docs/releases/0.12.0.md)**
+
+Im Menü „Build-Test · 17“ wählen. Zwölf passive Gegenstände, vier Fähigkeiten und zwei frühe Funde auf den vier bekannten Bahnen. „Neue Hafenrunde“ öffnet die Klassikrunde. Die Spielprobe verwendet Container 4 mit Regel 4 und benötigt zum Fortsetzen mindestens 0.12.0. Persönliche Geräteprüfung und Abnahme stehen aus.
+
 **Spielprobe 0.11.0** · Die kurze Runde übernimmt Steuerung, Zielhilfe und Lochprüfung von Build 44. Sechs passive Gegenstände und zwei Aufwertungen verwenden den Effektkatalog. Neue Spielstände benötigen 0.11.0 oder neuer. Die früheren Downloads bleiben zum Vergleich verfügbar.
 
 **Version 0.10.2 · Build 44** &nbsp; [Aktuelles GitHub-Release](https://github.com/BedleBanane10/golfgame/releases/latest)

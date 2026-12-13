@@ -1,5 +1,9 @@
 # Von der Prüf-App bis zur Veröffentlichung
 
+## 0.12.0 · Persönlicher Spieltest
+
+[Vergleich der drei Startausrüstungen](releases/0.12.0.md) auf den vier bisherigen Bahnen. Die persönliche Freigabe für den nächsten Umfang steht aus.
+
 ## 0.11.0 · Fundament der großen Hafenrunde
 
 Die Vier-Bahnen-Runde dient als Referenz für den neuen Effektkatalog. Als Nächstes folgen die erste spielbare Auswahl mit zwölf passiven Gegenständen, drei Starts und vier Fähigkeiten sowie ein persönlicher Linienvergleich. Danach ist eine zusätzliche Acht-Bahnen-Runde mit zwei Shops vorgesehen. Ziel des gesamten Meilensteins sind fünf Starts, 30 passive Teile und acht Fähigkeiten.

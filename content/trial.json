@@ -1,0 +1,21 @@
+{
+ "seed":17,
+ "gear":{"brake_glove":"Bremshandschuh","rebound_ball":"Abprall-Ball","pilot":"Lotsenball"},
+ "first":["sand","fender","boiler"],
+ "halt":["ruler","chain","scrap","compass"],
+ "offers":{"SHOP":["cash","brass","net","ring"],"CHEST":["cork","net","ring"],"REWARD":["ring","cork","net","compass","brass"]},
+ "abilities":{
+  "ability.brake":{"name":"Bremse","text":"Sofort auf 27 % Tempo bremsen","op":"brake","factor":0.27},
+  "ability.anchor":{"name":"Treibanker","text":"0,65 s dreifache Reibung","op":"anchor","ticks":78,"factor":3},
+  "ability.rudder":{"name":"Ruder","text":"12° links oder rechts, 90 % Tempo","op":"turn","degrees":12,"factor":0.9},
+  "ability.buoy":{"name":"Zielboje","text":"Bei Eintritt in 4 m auf 55 % Tempo","op":"buoy","radius":4,"factor":0.55}
+ },
+ "items":{
+  "ruler":{"name":"Lotsenlineal","text":"Stoppabstand zum nächsten Loch auf 0,5 m genau","on":"preview","op":"measure","amount":0.5},
+  "sand":{"name":"Sandanker","text":"Unter 16 m/s steigt die Reibung um 60 %","on":"slow","op":"multiply_drag","amount":1.6,"threshold":16},
+  "fender":{"name":"Fenderkette","text":"Zweite Bande gibt einmal +12 m/s je Schlag","on":"second_bank","op":"add_speed","amount":12},
+  "boiler":{"name":"Druckkessel","text":"Ab 80 % Kraft gibt der Abschlag +8 m/s","on":"launch","op":"add_speed","amount":8,"threshold":0.8},
+  "chain":{"name":"Kettenbremse","text":"Bremse oder Treibanker senken das Resttempo um weitere 15 %","on":"brake","op":"scale_speed","amount":0.85},
+  "scrap":{"name":"Altmetallhändler","text":"Über mindestens zwei Banden einlochen bringt 1 Münze","on":"bank_cup","op":"coins","amount":1}
+ }
+}

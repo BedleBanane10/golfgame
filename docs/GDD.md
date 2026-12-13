@@ -1,5 +1,9 @@
 # Golf-Roguelite · Spielentwurf
 
+## Spielbare Regeln 0.12.0
+
+[Build-Test mit Seed 17](releases/0.12.0.md) und Klassikrunde übernehmen direkte Züge, eingeblendete Kraft und ausrüstungsabhängige Abprallvorschau aus [Build 44](KRAFT.md). Nur der Build-Test bietet Lotsenball, frühe Funde und die Auswahl der Rolltaste und Zielboje am ersten Halt.
+
 ## Spielbare Regeln 0.11.0
 
 Die Regeln von [Build 42](MILESTONE_010.md) bleiben für die kurze Hafenrunde maßgeblich. Die Bremse behält 27 % Tempo und ist genau einmal je Bahn verfügbar. Die vorhandene Aktionstaste bleibt die einzige Rolltaste. Weitere Fähigkeiten sollen vor der Schlagfreigabe vorbereitet werden. Die große Hafenrunde mit acht Bahnen ist geplant.

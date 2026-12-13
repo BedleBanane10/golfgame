@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.12.0 · Kurze Vergleichsrunde
+
+Drei Starter, zwei frühe Fundentscheidungen, eine Rolltaste und eine optionale Zielboje. Feste Angebote und Beispielausrichtungen für Seed 17. Die Klassikrunde bleibt separat wählbar.
+
 ## 0.11.0 · Effektkatalog
 
 Sechs passive Gegenstände und zwei Aufwertungen, versionierte Bremsaktionen und Container 4. Beide historischen Schlagformate werden einzeln rekonstruiert. Grundlage der Bedienung ist 0.10.2.

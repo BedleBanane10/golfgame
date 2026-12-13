@@ -8,7 +8,7 @@ const Sweep = preload("res://app/sweep.gd")
 static func opacity(distance: float, extension := 1.0) -> float:
 	return 1.0 - smoothstep(12.0, 24.0, distance / maxf(1.0, extension))
 
-static func segment(start:Vector2, delta:Vector2, surfaces, cups, drag:float, limit:float):
+static func segment(start:Vector2, delta:Vector2, surfaces, cups, drag:float, limit:float, sim=null, power:=0.0, reflected:=false):
 	var t := 1.0
 	var kind := "stop"
 	var normal := Vector2.ZERO
@@ -22,6 +22,8 @@ static func segment(start:Vector2, delta:Vector2, surfaces, cups, drag:float, li
 		var hit := Hole.cup_entry(start-cup,delta)
 		if hit<=t:
 			var speed := sqrt(2.0 * drag * delta.length() * (1.0-hit))
+			if sim and sim.trial:
+				speed = sim.trial.distance(sim,delta.normalized(),power,reflected,delta.length()*hit).y
 			var offset := (start-Vector2(cup)).cross(delta.normalized()) / Hole.CUP_RADIUS
 			var contact := Hole.contact_at(speed,offset,limit)
 			if contact==Hole.Contact.DROP:
@@ -39,6 +41,7 @@ static func predict(hole,dir:Vector2,power:float):
 	var cups = [Hole.CUP]
 	if sim:
 		distance *= Hole.DRAG/sim.drag
+		if sim.trial: distance = sim.trial.distance(sim,dir,power).x
 		surfaces=sim.surfaces
 		cups=sim.cups.values()
 		if sim.boss and sim.boss.armored:
@@ -53,7 +56,7 @@ static func predict(hole,dir:Vector2,power:float):
 			surfaces.append([Hole.QUAY-a,Hole.QUAY+a,Hole.RADIUS+1])
 	var drag = sim.drag if sim else Hole.DRAG
 	var limit = sim.capture if sim else Hole.CAPTURE_SPEED
-	var result = segment(hole.ball,dir*distance,surfaces,cups,drag,limit)
+	var result = segment(hole.ball,dir*distance,surfaces,cups,drag,limit,sim,power)
 	result.alpha=opacity(distance) if hole.state==Hole.State.AIM and power>0 else 0.0
 	result.reflection=null
 	if hole.practice_slope or (sim and sim.boss and sim.boss.armored):
@@ -69,15 +72,24 @@ static func predict(hole,dir:Vector2,power:float):
 		count+=int(preload("res://content/economy.json").data.stock.compass[3])
 	var hit=result
 	var budget=25.0
+	var incoming = power
 	for i in clampi(count,0,2):
 		if hit.kind!="bank" or budget<=0: break
 		var n = hit.normal
 		var out = dir-(1+hole.equipment.wall_retention)*dir.dot(n)*n
-		distance *= (1-hit.fraction)*out.length_squared()
+		if sim and sim.trial:
+			var speed = sim.trial.distance(sim,dir,incoming,i>0,distance*hit.fraction).y
+			var reflected = speed*out.length()
+			if i == 1 and sim.trial.effects.has("second_bank"):
+				reflected += sim.trial.effects.second_bank.amount
+			incoming = reflected / Hole.SPEED
+			distance = sim.trial.distance(sim,out.normalized(),incoming,true).x
+		else:
+			distance *= (1-hit.fraction)*out.length_squared()
 		if distance<0.001: break
 		dir=out.normalized()
 		var origin=hit.point
-		hit=segment(origin+n*0.0001,dir*distance,surfaces,cups,drag,limit)
+		hit=segment(origin+n*0.0001,dir*distance,surfaces,cups,drag,limit,sim,incoming,true)
 		var leg=(hit.point-origin).limit_length(budget)
 		result.banks.append(origin+leg)
 		if i==0: result.reflection=origin+leg

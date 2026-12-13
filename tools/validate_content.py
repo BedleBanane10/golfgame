@@ -148,6 +148,42 @@ def validate_builds(catalog, stock):
     check(ids == set(stock) - {'stroke'}, 'incomplete build catalog')
 
 
+def validate_trial(data, stock):
+    check(isinstance(data, dict) and set(data) == {'seed', 'gear', 'first', 'halt', 'items',
+          'abilities', 'offers'} and data['seed'] == 17, 'invalid comparison run')
+    check(set(data['gear']) == {'pilot', 'brake_glove', 'rebound_ball'}, 'invalid starters')
+    ops = {
+        'ruler': ('preview', 'measure', 0.5), 'sand': ('slow', 'multiply_drag', 1.6),
+        'fender': ('second_bank', 'add_speed', 12), 'boiler': ('launch', 'add_speed', 8),
+        'chain': ('brake', 'scale_speed', 0.85), 'scrap': ('bank_cup', 'coins', 1)
+    }
+    check(set(data['items']) == set(ops), 'invalid trial items')
+    for name, (event, op, amount) in ops.items():
+        entry = data['items'][name]
+        params = {'threshold': {'sand': 16, 'boiler': 0.8}[name]} if name in ('sand', 'boiler') else {}
+        check(isinstance(entry, dict) and entry.get('name') and entry.get('text') and
+              entry == dict(name=entry['name'], text=entry['text'], on=event, op=op,
+                            amount=amount, **params), 'invalid trial rule')
+    abilities = {
+        'ability.brake': dict(op='brake', factor=0.27),
+        'ability.anchor': dict(op='anchor', ticks=78, factor=3),
+        'ability.rudder': dict(op='turn', degrees=12, factor=0.9),
+        'ability.buoy': dict(op='buoy', radius=4, factor=0.55)
+    }
+    check(set(data['abilities']) == set(abilities), 'missing ability')
+    for name, params in abilities.items():
+        entry = data['abilities'][name]
+        check(isinstance(entry, dict) and entry.get('name') and entry.get('text') and
+              entry == dict(name=entry['name'], text=entry['text'], **params), 'invalid ability')
+    check(data['first'] == ['sand', 'fender', 'boiler'] and
+          data['halt'] == ['ruler', 'chain', 'scrap', 'compass'], 'invalid early offers')
+    check(set(data['offers']) == {'SHOP', 'CHEST', 'REWARD'}, 'invalid rooms')
+    for room, ids in data['offers'].items():
+        check(isinstance(ids, list) and len(ids) == len(set(ids)) and len(ids) >= 3 and
+              set(ids) <= set(stock) - {'stroke', 'hardened', 'precision'} and
+              (room == 'SHOP' or 'cash' not in ids), 'invalid trial pool')
+
+
 def validate_harbor(root):
     """Only registered run operations and fixed exit IDs can enter a player build."""
     courses = load(root / 'courses.json')
@@ -190,6 +226,7 @@ def validate_harbor(root):
               type(amount) in (int, float) and 0 < amount <= 2, 'invalid item')
     check(0 < economy['start'] <= economy['cap'] <= 24 and economy['coins'] >= 0, 'invalid budget')
     validate_builds(load(root / 'builds.json'), economy['stock'])
+    validate_trial(load(root / "trial.json"), economy["stock"])
     jobs = load(root / 'contracts/hafengruen.json')['offers']
     check([job['id'] for job in jobs] == ['zone.coins', 'zone.stroke'], 'invalid contracts')
     for job in [*jobs, economy['master']]:

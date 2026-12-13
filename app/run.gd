@@ -8,11 +8,61 @@ var s := State.new()
 var hole := Hole.new()
 var history := []
 var ticks := 0
+const Trial = preload("res://app/trial.gd")
+var trial
+
+func start_trial(gear: String, contract: String) -> bool:
+	if not history.is_empty() or not Trial.Data.data.gear.has(gear): return false
+	var previous = s.rules
+	s.rules = 4
+	trial = Trial.new()
+	if not start(int(Trial.Data.data.seed),gear,contract):
+		s.rules = previous
+		trial = null
+		return false
+	history[0][0] = "trial"
+	trial.roll = Trial.BRAKE if gear == "brake_glove" else ""
+	trial.buoy = gear == "pilot"
+	plan.offers = Trial.Data.data.offers.duplicate(true)
+	s.phase = "FIRST"
+	s.offers = Trial.Data.data.first.duplicate()
+	return true
+
+func prepare(distance: int, side: int) -> bool:
+	if not trial or s.phase not in ["AIM","BOSS"] or not trial.prepare(distance,side): return false
+	history.append(["prepare",distance,side])
+	return true
+
+func trial_choice(id: String) -> bool:
+	if id not in s.offers: return false
+	match s.phase:
+		"FIRST":
+			s.items.append(id)
+			s.offers = []
+			Inventory.apply(s,hole)
+			trial.configure(s,hole)
+			s.phase = "AIM"
+		"HALT":
+			s.items.append(id)
+			s.phase = "MANEUVER"
+			s.offers = [Trial.BRAKE,Trial.ANCHOR,Trial.RUDDER]
+		"MANEUVER":
+			trial.roll = id
+			s.phase = "BUOY"
+			s.offers = ["equip_buoy","skip"]
+		"BUOY":
+			trial.buoy = id == "equip_buoy"
+			s.phase = "PLANNING"
+			s.offers = []
+		_: return false
+	history.append(["choice",id])
+	return true
+
 const Inventory = preload("res://app/inventory.gd")
 const Rules = Inventory.Rules
 
 func start(key: int, gear: String, contract: String) -> bool:
-	if not history.is_empty() or gear not in ["brake_glove","rebound_ball"] or not hole.select_contract(contract):
+	if not history.is_empty() or (s.rules == 4 and not trial) or (not trial and gear not in ["brake_glove","rebound_ball"]) or not hole.select_contract(contract):
 		return false
 	s.strokes = int(Rules.data.start)
 	s.coins = int(Rules.data.coins)
@@ -21,7 +71,7 @@ func start(key: int, gear: String, contract: String) -> bool:
 	hole.legacy = s.rules==1
 	hole.configure("green")
 	s.gear = gear
-	hole.choose(Hole.GLOVE if gear == "brake_glove" else Hole.REBOUND)
+	hole.choose(Hole.GLOVE if gear != "rebound_ball" else Hole.REBOUND)
 	hole.strokes_left = s.strokes
 	history.append(["start",key,gear,contract])
 	return true
@@ -33,6 +83,7 @@ func shoot(direction: Vector2, power: float) -> bool:
 		history.append(["shot2", direction, power, []])
 	else:
 		history.append(["shot2", direction, power, -1])
+	if trial: trial.launch(hole,power)
 	ticks = 0
 	s.strokes -= 1
 	s.shots += 1
@@ -43,7 +94,10 @@ func brake() -> bool:
 	return activate_ability("ability.brake")
 
 func activate_ability(id: String) -> bool:
-	if s.phase != "ROLLING" or id != "ability.brake" or not hole.brake():
+	if s.phase != "ROLLING": return false
+	if trial:
+		if not trial.activate(hole,id): return false
+	elif id != "ability.brake" or not hole.brake():
 		return false
 	if s.rules >= 3:
 		history.back()[3].append([ticks, id])
@@ -59,6 +113,9 @@ func tick() -> void:
 	if hole.state == Hole.State.ROLL:
 		return
 	s.phase = "RESOLVING"
+	if trial:
+		trial.anchor_ticks = 0
+		trial.deployed = false
 	if hole.boss and "plate" in hole.events and hole.boss.armored: s.event("plate")
 	var holed := hole.state == Hole.State.HOLED
 	if hole.boss:
@@ -83,6 +140,7 @@ func tick() -> void:
 		else:
 			Rewards.grant(s,"contract%d" % s.course,(int(offer.amount) if offer.reward == "coins" else 0)+int("cash" in s.items),int(offer.amount) if offer.reward == "strokes" else 0)
 	if holed:
+		if trial: trial.payout(s,hole)
 		Rewards.grant(s,"cup%d" % s.course,int(Rules.data.opening) if s.course == 1 else 0,int(Rules.data.cup))
 	if s.strokes==0 and not s.rescued:
 		if s.rules >= 3:
@@ -96,7 +154,8 @@ func tick() -> void:
 	if hole.boss and s.strokes>0: s.phase = "BOSS"
 	if holed:
 		if s.course == 1:
-			s.phase = "PLANNING"
+			s.phase = "HALT" if trial else "PLANNING"
+			if trial: s.offers = Trial.Data.data.halt.duplicate()
 		elif s.course == 2:
 			s.route = hole.exit_id
 			s.phase = s.route.to_upper()
@@ -113,6 +172,7 @@ func can_expand():
 
 func decide(id: String) -> bool:
 	if id=="abandon" and not history.is_empty(): return abandon()
+	if trial and s.phase in ["FIRST","HALT","MANEUVER","BUOY"]: return trial_choice(id)
 	if s.phase in ["SHOP","CHEST","REWARD"]:
 		var leave := id=="leave" and s.phase=="SHOP"
 		var decline = id=="decline" and s.rules>=2 and s.phase!="SHOP"
@@ -139,12 +199,19 @@ func decide(id: String) -> bool:
 	s.course += 1
 	s.layout = int(id)
 	hole.configure("quay",0,s.layout)
+	if trial:
+		Inventory.apply(s,hole)
+		trial.configure(s,hole)
 	hole.strokes_left = s.strokes
 	s.phase = "AIM"
 	history.append(["choice",id])
 	return true
 
 func replay(cmd: Array) -> bool:
+	if cmd.size() == 4 and cmd[0] == "trial":
+		return s.rules == 4 and cmd[1] is int and cmd[1] == Trial.Data.data.seed and cmd[2] is String and cmd[3] is String and start_trial(cmd[2],cmd[3])
+	if cmd.size() == 3 and cmd[0] == "prepare":
+		return cmd[1] is int and cmd[2] is int and prepare(cmd[1],cmd[2])
 	if cmd.size() == 4 and cmd[0] == "start" and cmd[1] is int and cmd[2] is String and cmd[3] is String:
 		return start(cmd[1],cmd[2],cmd[3])
 	if cmd.size() == 2 and cmd[0] == "choice" and cmd[1] is String:
@@ -161,7 +228,7 @@ func replay(cmd: Array) -> bool:
 	elif cmd[3] >= 0:
 		actions.append([cmd[3], "ability.brake"])
 	for action in actions:
-		if not action is Array or action.size() != 2 or not action[0] is int or action[0] < 0 or action[0] >= 1200 or action[1] != "ability.brake":
+		if not action is Array or action.size() != 2 or not action[0] is int or action[0] < 0 or action[0] >= 1200 or not action[1] is String or action[1] != (trial.roll if trial else Trial.BRAKE):
 			return false
 	if not shoot(cmd[1],cmd[2]):
 		return false
@@ -182,15 +249,17 @@ func snapshot() -> Array:
 	var data = [plan.snapshot(),s.phase,s.course,s.route,s.strokes,s.coins,s.gear,s.items,s.offers,s.layout,s.armor,s.rescued,s.paid,hole.ball,hole.brake_ready,hole.contract_id,hole.paid]
 	if s.rules>=2: data.append([s.extra_choice,s.abandoned,s.boss_entry,s.events])
 	if s.rules >= 3: data.append(int(Inventory.Effects.Catalog.data.version))
+	if trial: data.append([trial.roll,trial.buoy,trial.ready,trial.range_m,trial.side])
 	return data
 
 func new_hole(name: String, variant: int, contract: String):
 	s.course += 1
 	hole = Hole.new()
-	hole.choose(Hole.GLOVE if s.gear=="brake_glove" else Hole.REBOUND)
+	hole.choose(Hole.GLOVE if s.gear!="rebound_ball" else Hole.REBOUND)
 	hole.configure(name,variant)
 	hole.select_contract(contract)
 	Inventory.apply(s,hole)
+	if trial: trial.configure(s,hole)
 	hole.strokes_left = s.strokes
 	s.phase = "AIM"
 

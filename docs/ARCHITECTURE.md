@@ -1,5 +1,9 @@
 # Architektur
 
+## 0.12.0 · Vergleich
+
+Run.start_trial initialisiert Regel 4 im Container 4. FIRST, HALT, MANEUVER und BUOY sind stabile Phasen mit genau einer Auswahl. prepare speichert Bojenentfernung und Ruderseite. Die Rollaktion wird im Schlagprotokoll am Simulationstick festgehalten. Trial gruppiert Zusatzregeln beim Bahnstart, verarbeitet Geschwindigkeitswechsel und liefert eine Vorschau ohne Ressourcenverbrauch. Die Kontaktprüfung folgt der Segmentregel aus Build 44. Das bisherige shot-Format nutzt beim Replay weiterhin die alte Kontaktprüfung.
+
 ## Hafenrunde 0.11.0
 
 Regel 3 entnimmt den Angebotspool der Definitionsreihenfolge von content/builds.json. Beim Anlegen der Ausrüstung gruppiert BuildEffects die Operationen nach Ereignis. Aufwertungen kommen vor passiven Teilen, innerhalb jeder Gruppe gelten stabile ID und Regelreihenfolge. Aus dem Inventar rekonstruierbare Effekte werden nicht separat gespeichert. Vergleich und Spiel verwenden dieselbe Auswertung. Die bestehenden Prämien-IDs verhindern doppelte Buchungen.

@@ -1,5 +1,9 @@
 # Content hinzufügen
 
+## Spielprobe 0.12.0
+
+content/trial.json ergänzt den klassischen Pool um sechs zusätzliche passive Teile und vier registrierte Fähigkeiten. Die Werte und Angebote der Vergleichsrunde sind für reproduzierbare Versuche festgelegt. Bei Regeländerungen müssen Katalogversion, Validator und Referenzfälle zusammen geprüft werden.
+
 ## Produktiver Katalog ab 0.11.0
 
 content/builds.json (Schema 2) verknüpft die vorhandenen IDs in content/economy.json mit Regeln. Name, Beschreibung, Preis und Zahlenwert stehen weiterhin im deutschen Shopdatensatz. Das englische Namensfeld dient der Content-Pflege. Die Reihenfolge der passiven Definitionen beeinflusst die Angebote je Seed. Die vier Seltenheiten sind Metadaten und ändern die Gewichte der kurzen Runde noch nicht.
