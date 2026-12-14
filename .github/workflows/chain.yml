@@ -1,0 +1,85 @@
+name: Chain Reaction prerelease
+on:
+  push:
+    branches: [experiment/chain-reaction]
+    paths: [ci/chain_release.txt]
+permissions:
+  contents: read
+concurrency: chain-reaction-release
+jobs:
+  build:
+    if: github.repository == 'BedleBanane10/golfgame' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      CHAIN_EXPORT: '1'
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with: {persist-credentials: false}
+      - run: python3 ci/godot.py install
+      - run: |
+          python3 -m unittest discover -s tools/tests -v
+          python3 tools/validate_content.py
+          set -eo pipefail
+          run_checked() {
+            timeout 60 "$GODOT" --headless "$@" 2>&1 | tee "$RUNNER_TEMP/godot.log"
+            if grep -E "SCRIPT ERROR|^ERROR:" "$RUNNER_TEMP/godot.log"; then exit 1; fi
+          }
+          run_checked --import
+          run_checked --quit-after 5
+          for suite in tests/*.gd; do
+            run_checked --fixed-fps 60 --script "$suite"
+          done
+          for fps in 30 60 120; do
+            run_checked --fixed-fps "$fps" --script qa/shots/replay.gd -- "$fps"
+            grep -Fxq 'SHOT_REPLAY_DONE failures=0' "$RUNNER_TEMP/godot.log"
+          done
+          run_checked --fixed-fps 60 --script qa/shots/touch.gd
+          grep -Fxq 'TOUCH_SEQUENCES passed' "$RUNNER_TEMP/godot.log"
+          build=$(head -1 ci/chain_release.txt)
+          [[ "$build" =~ ^[1-9][0-9]*$ ]]
+          grep -Fx "config/build_number=\"$build\"" project.godot
+          version=$(python3 ci/godot.py version)
+          prefix=Hafengruen-$version-Build-$build
+          mkdir -p release
+          GITHUB_RUN_NUMBER="$build" python3 tools/package_mobile.py "release/$prefix-Xogot.zip"
+          unzip -q "release/$prefix-Xogot.zip" -d "$RUNNER_TEMP/mobile"
+          run_checked --path "$RUNNER_TEMP/mobile/HarborLinks" --import
+          run_checked --path "$RUNNER_TEMP/mobile/HarborLinks" --quit-after 5
+          grep -Fq "Build $build" "$RUNNER_TEMP/godot.log"
+          GOLF_BUILD="$build" python3 ci/godot.py export windows dist/windows
+          zip -j "release/$prefix-Windows.zip" dist/windows/Golf.exe
+          python3 ci/livecontainer.py --build "$build"
+          cp "dist/$prefix-LiveContainer.ipa" release/
+          (cd release && sha256sum "$prefix"-* > SHA256SUMS.txt)
+          tail -n +2 ci/chain_release.txt > release/notes.md
+          echo "$version $build" > release/version.txt
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with: {name: chain-packages, path: release/, retention-days: 1, if-no-files-found: error}
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Publish and verify prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh run download "$GITHUB_RUN_ID" -n chain-packages
+          read -r version build < version.txt
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$build" =~ ^[1-9][0-9]*$ ]]
+          tag=v$version-cr.$build
+          prefix=Hafengruen-$version-Build-$build
+          files=("$prefix-LiveContainer.ipa" "$prefix-Windows.zip" "$prefix-Xogot.zip")
+          sha256sum "${files[@]}" | cmp - SHA256SUMS.txt
+          prior=$(gh api "repos/$GH_REPO/releases/latest" --jq .tag_name)
+          gh release create "$tag" "${files[@]}" SHA256SUMS.txt --target "$GITHUB_SHA" --prerelease --latest=false --title "Hafengrün · Chain Reaction · Experiment $version · Build $build" --notes-file notes.md
+          gh release download "$tag" -D check
+          cmp SHA256SUMS.txt check/SHA256SUMS.txt
+          (cd check && sha256sum -c SHA256SUMS.txt)
+          test "$prior" = "$(gh api "repos/$GH_REPO/releases/latest" --jq .tag_name)"

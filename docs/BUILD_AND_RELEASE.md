@@ -33,3 +33,5 @@ Der Simulatorjob nutzt macos-15-intel. Beim ersten Lauf scheiterte der arm64-Lin
 ## Experimentelle Ausnahme für Chain Reaction
 
 Nur auf experiment/chain-reaction nach vollständiger Regression und Exportprüfung. archive.yml bleibt auf main mit Latest beschränkt. Vom geprüften, gepushten SHA einmalig per gh release create mit --target SHA --prerelease --latest=false und eigenem Tag vVERSION-cr.BUILD veröffentlichen. Numerische App-Version für Apple und ci/godot.py, Experiment im Tag, Titel und Menü. Keine Tags überschreiben. IPA, Windows, Xogot und SHA256SUMS.txt erneut herunterladen, sha256sum -c und releases/latest prüfen. Build 42 als Runtime und Build 46 als Vergleich erhalten. Kein kostenpflichtiger CI-Lauf.
+
+Auf dem öffentlichen Branch experiment/chain-reaction löst eine Änderung an ci/chain_release.txt den Workflow chain.yml aus. Erste Zeile ist die eindeutige Buildnummer aus project.godot, danach folgen die Release Notes. Nur der zweite Job erhält Schreibrechte. Er lädt die geprüften Dateien aus demselben Lauf, veröffentlicht sie als Pre-Release und prüft Downloads und Latest. Die Übergabedateien laufen nach einem Tag ab.

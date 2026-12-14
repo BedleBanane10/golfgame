@@ -1,0 +1,10 @@
+49
+## Chain Reaction · Testversion
+
+Wähle im Hauptmenü Chain Reaction und spiele drei Bahnen mit acht Schlägen. In der Sandbox kannst du die drei Ballmodule, aktiven Fähigkeiten und sechs passiven Gegenstände frei testen. Der Mini-Run speichert getrennt.
+
+- iPhone und iPad über die unsignierte ARM64-IPA für LiveContainer
+- Windows x64 über das Windows-ZIP
+- Xogot über das Projekt-ZIP
+
+Gerätetests und persönliche Abnahme stehen aus. [Stabile Version 0.12.0](https://github.com/BedleBanane10/golfgame/releases/tag/v0.12.0-build.46)

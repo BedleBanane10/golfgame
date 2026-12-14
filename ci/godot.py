@@ -68,11 +68,13 @@ def install():
             pattern = "*console.exe" if system == "Windows" else "*linux.x86_64"
             binary, = location.glob(pattern)
             binary.chmod(0o755)
-        if system in {"Darwin", "Windows"}:
+        if system in {"Darwin", "Windows"} or os.getenv("CHAIN_EXPORT") == "1":
             archive = fetch("templates", Path(tmp))
             wanted = ["ios.zip"] if system == "Darwin" else [
                 f"windows_{mode}_x86_64{suffix}.exe"
                 for mode in ("debug", "release") for suffix in ("", "_console")]
+            if system == "Linux":
+                wanted.append("ios.zip")
             template_dir = templates_dir(system)
             template_dir.mkdir(parents=True, exist_ok=True)
             with zipfile.ZipFile(archive) as zipped:
