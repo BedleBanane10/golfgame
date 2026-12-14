@@ -37,7 +37,7 @@ Die drei Läufe dauerten 20,67 / 20,73 / 19,33 Sekunden für 1.051.289 / 1.047.6
 
 ### Release-Stand
 
-Builds 47, 48 und 49 liegen als lokale Pakete mit SHA256SUMS.txt vor. Keine dieser Versionen ist als GitHub-Release bestätigt. Build 46 bleibt stabil und seine drei heruntergeladenen Pakete stimmen mit den veröffentlichten Prüfsummen überein. Die numerischen App-Versionen berücksichtigen die Vorgaben von ci/godot.py. Keine Änderung am Archivierungsworkflow. Das Ereignislimit wird strukturell über sechs Sweeps pro Tick, maximal 16 Weltobjekte, Einmalmarkierungen und eine iterative Warteschlange umgesetzt. Es gibt keinen pauschalen Abbruch nach 64 Meldungen, der berechtigte Prämien verlieren könnte.
+Builds 47, 48 und 49 liegen als lokale Pakete mit SHA256SUMS.txt vor. [Build 49](https://github.com/BedleBanane10/golfgame/releases/tag/v0.15.0-cr.49) wurde im [Lauf 49231474518](https://github.com/BedleBanane10/golfgame/actions/runs/49231474518) neu gebaut und als Pre-Release veröffentlicht. Alle drei Downloads wurden mit den veröffentlichten Prüfsummen verifiziert. Für den Download gelten die Prüfsummen des GitHub-Builds. 47 und 48 bleiben lokal. Build 46 bleibt stabil und seine drei heruntergeladenen Pakete stimmen mit den veröffentlichten Prüfsummen überein. Die numerischen App-Versionen berücksichtigen die Vorgaben von ci/godot.py. Keine Änderung am Archivierungsworkflow. Das Ereignislimit wird strukturell über sechs Sweeps pro Tick, maximal 16 Weltobjekte, Einmalmarkierungen und eine iterative Warteschlange umgesetzt. Es gibt keinen pauschalen Abbruch nach 64 Meldungen, der berechtigte Prämien verlieren könnte.
 
 ## CR-004 · Felix
 
