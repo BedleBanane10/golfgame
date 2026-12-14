@@ -94,6 +94,7 @@ func _draw() -> void:
 	var segments := []
 	if sim:
 		segments = sim.rails
+		if sim.chain: draw_chain(sim.chain)
 	elif layout>0:
 		var axis: Vector2 = Hole.RAILS[layout]
 		segments.append([Hole.QUAY-axis,Hole.QUAY+axis])
@@ -233,3 +234,38 @@ func flash():
 	impact = 1
 	var tween = create_tween()
 	tween.tween_property(self,"impact",0.0,0.22)
+
+func draw_chain(c):
+	var k = view_scale
+	for o in c.course.objects:
+		var id = o[0]
+		var p = project(c.point(o,2))
+		var done = c.gone.has(id)
+		var lit = c.ticks-c.flash.get(id,-100)<20
+		if o[1]=="precision":
+			var tint = Color("#174953") if done else Color("#80ffff")
+			draw_circle(p,k*o[4],Color(tint,0.24))
+			draw_arc(p,k*o[4],0,TAU,40,tint,2,true)
+			draw_circle(p,k*1.6,tint)
+		elif not done:
+			var q = project(c.point(o,4))
+			var tint = Color("#ff9050") if o[1]=="crate" else (Color("#93aaaa") if id in c.spent else Color("#ffe35a"))
+			draw_line(p,q,Color("#343547"),k*3.4,true)
+			draw_line(p,q,Color.WHITE if lit else tint,k*2.3,true)
+			for i in 5:
+				var m = p.lerp(q,(i+0.5)/5)
+				draw_line(m-Vector2.ONE*k,m+Vector2.ONE*k,Color("#774430"),2,true)
+				if o[1]=="crate": draw_line(m-Vector2(1,-1)*k,m+Vector2(1,-1)*k,Color("#774430"),2,true)
+	for i in range(c.log_events.size()-1,-1,-1):
+		var e = c.log_events[i]
+		var age = c.ticks-e[1]
+		if age>45: break
+		var pos = project(e[5])
+		if e[3] in ["destroy","bank"]:
+			draw_arc(pos,k*(2+age*0.2),0,TAU,24,Color(1,1,1,1-age/45.0),2,true)
+		if e[3] in ["coin","energy"]:
+			var gold = e[3]=="coin"
+			var label = "+%d %s"%[e[6],"M" if gold else "E"]
+			var at = pos+Vector2(-12,-age*0.55-(24 if gold else 6))
+			draw_string_outline(get_theme_default_font(),at,label,0,-1,16,4,Color("#123440"))
+			draw_string(get_theme_default_font(),at,label,0,-1,16,Color.GOLD if gold else Color.CYAN)

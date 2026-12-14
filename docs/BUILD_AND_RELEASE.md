@@ -29,3 +29,7 @@ testflight.yml setzt einen erfolgreichen Lauf von native.yml auf derselben Main-
 Bei erneutem Versuch nach bereits angenommenem Upload zunächst den existierenden Build in App Store Connect prüfen. Für einen tatsächlich neuen Build einen neuen Workflow-Lauf starten, dessen Nummer im konkreten App-Datensatz frei sein muss. Der Folgejob prüft SHA-256 und Commit-SHA und hängt die hochgeladene IPA mit Testanweisung und Changelog automatisch an einen dauerhaften GitHub-Releaseentwurf. Die öffentliche Freigabe erfolgt getrennt.
 
 Der Simulatorjob nutzt macos-15-intel. Beim ersten Lauf scheiterte der arm64-Link an x86_64-Objekten im Godot-4.7.2-Simulatorarchiv. Das separate Geräte- und TestFlight-Ziel bleibt arm64. Beim nächsten Enginewechsel erneut auf Apple Silicon testen und vor dem Auslaufen des Intel-Runners migrieren.
+
+## Experimentelle Ausnahme für Chain Reaction
+
+Nur auf experiment/chain-reaction nach vollständiger Regression und Exportprüfung. archive.yml bleibt auf main mit Latest beschränkt. Vom geprüften, gepushten SHA einmalig per gh release create mit --target SHA --prerelease --latest=false und eigenem Tag vVERSION-cr.BUILD veröffentlichen. Numerische App-Version für Apple und ci/godot.py, Experiment im Tag, Titel und Menü. Keine Tags überschreiben. IPA, Windows, Xogot und SHA256SUMS.txt erneut herunterladen, sha256sum -c und releases/latest prüfen. Build 42 als Runtime und Build 46 als Vergleich erhalten. Kein kostenpflichtiger CI-Lauf.

@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.13.0 · Experiment 47
+
+CR-001 bringt das Versuchsdock mit Schlagenergie, drei frei testbaren Fähigkeiten, Energiebanden, Präzisionsring und zerstörbarer Kiste.
+
 ## 0.12.0 · Kurze Vergleichsrunde
 
 Drei Starter, zwei frühe Fundentscheidungen, eine Rolltaste und eine optionale Zielboje. Feste Angebote und Beispielausrichtungen für Seed 17. Die Klassikrunde bleibt separat wählbar.

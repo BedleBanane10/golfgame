@@ -137,6 +137,8 @@ func menu():
 	button("Neue Hafenrunde",request_new)
 	button("Build-Test · 17",request_trial)
 	bar()
+	button("Chain Reaction · Experiment",chain_menu)
+	bar()
 	button("Übungsplatz",practice.bind(false))
 	button("Einstellungen",settings.bind(false))
 	if Legacy.restore():
@@ -215,6 +217,7 @@ func begin(id):
 		play()
 
 func save():
+	if run and run.chain: return
 	if not repo.save(run):
 		repo.warning = "Speichern fehlgeschlagen"
 		pulse(repo.warning)
@@ -358,6 +361,9 @@ func apply_aim(degrees,strength):
 func update_hud():
 	var start=Time.get_ticks_usec()
 	hud_dirty=false
+	if run.chain:
+		chain_hud()
+		return
 	var s=run.s
 	var wallet=" · %d Münzen" % s.coins if s.course<=2 else ""
 	var ability=""
@@ -385,6 +391,14 @@ func choose(id):
 		play()
 
 func strike():
+	if run.chain:
+		if board.pointer==Board.NONE and run.s.phase=="AIM" and run.shoot(board.direction,board.power_fraction):
+			cr_seen = 0
+			for b in cr_controls:
+				if b is Button: b.disabled = true
+				else: b.editable = false
+			chain_hud()
+		return
 	if transient: return
 	if run.s.phase=="ROLLING":
 		if (run.activate_ability(run.trial.roll) if run.trial else run.brake()):
@@ -420,6 +434,12 @@ func _physics_process(_dt):
 	var count = h.events.size()
 	var start = Time.get_ticks_usec()
 	run.tick()
+	if run.chain:
+		chain_feedback()
+		board.queue_redraw()
+		if run.s.phase!="ROLLING": chain_play()
+		else: chain_hud()
+		return
 	if run.trial and run.trial.notices:
 		hud.text = "%d Schläge · " % run.s.strokes + " + ".join(run.trial.notices)
 		run.trial.notices.clear()
@@ -581,6 +601,9 @@ func _input(event):
 	var pad := event is InputEventJoypadButton
 	if (event is InputEventKey and event.pressed and event.keycode==KEY_ESCAPE) or event.is_action_pressed("ui_cancel") or (pad and event.pressed and event.button_index in [JOY_BUTTON_START,JOY_BUTTON_B]):
 		get_viewport().set_input_as_handled()
+		if screen=="game" and run.chain:
+			if run.s.phase!="ROLLING": chain_menu()
+			return
 		match screen:
 			"game": pause_game()
 			"pause","confirm","info": play()
@@ -604,8 +627,12 @@ func _input(event):
 	get_viewport().set_input_as_handled()
 	if not event.pressed: return
 	if run.s.phase=="ROLLING":
-		if event.button_index==JOY_BUTTON_X: strike()
+		if run.chain:
+			var id = {JOY_BUTTON_X:"brake",JOY_BUTTON_A:"boost",JOY_BUTTON_Y:"core"}.get(event.button_index,"")
+			if id: chain_action(id)
+		elif event.button_index==JOY_BUTTON_X: strike()
 		return
+	if run.chain and event.button_index in [JOY_BUTTON_X,JOY_BUTTON_Y]: return
 	match event.button_index:
 		JOY_BUTTON_A: strike()
 		JOY_BUTTON_Y: show_map()
@@ -931,3 +958,112 @@ func lessons():
 	elif run.hole.contract_id.begins_with("zone") and not run.hole.paid: tips.append("Für die Zone darin stehen bleiben.")
 	if tips.is_empty(): tips.append("Der Zonenstopp kann einen Schlag zurückgeben.")
 	return "\n".join(tips)
+
+const Chain = preload("res://app/chain.gd")
+var cr_buttons := {}
+var cr_index := 0
+var cr_controls := []
+var cr_notice
+var cr_seen := 0
+
+func chain_menu():
+	clear()
+	screen = "chain"
+	line("Chain Reaction · Experiment",23)
+	var cfg = Chain.Data.data
+	bar()
+	button("‹",cycle_course.bind(-1))
+	button(cfg.courses[cr_index].name,cycle_course.bind(1))
+	button("›",cycle_course.bind(1))
+	for id in cfg.balls:
+		var a = cfg.balls[id]
+		bar()
+		button(a.name+"  ·  "+cfg.skills[a.start].name,chain_start.bind(id,[a.start]))
+		button("Alle Fähigkeiten",chain_start.bind(id,cfg.skills.keys()))
+		line(a.hint,13)
+	bar()
+	button("Zurück",menu)
+
+func cycle_course(delta):
+	cr_index = wrapi(cr_index+delta,0,Chain.Data.data.courses.size())
+	chain_menu()
+
+func chain_start(id,skills):
+	run = Run.new()
+	if run.start_chain(id,skills,cr_index):
+		saved_aim = Vector2(rad_to_deg((run.hole.cups.finish-run.hole.ball).angle()),60)
+		chain_play()
+
+func chain_play():
+	clear()
+	screen = "game"
+	var c = run.chain
+	cr_buttons.clear()
+	cr_controls.clear()
+	if run.s.phase in ["VICTORY","DEFEAT"]:
+		screen = "chain"
+		line("Eingelocht!" if run.s.phase=="VICTORY" else "Keine Schläge mehr",25)
+		line("%d Schläge · %d Münzen"%[run.s.shots,run.s.coins])
+		bar()
+		button("Erneut",chain_start.bind(run.s.gear,c.skills))
+		button("Auswahl",chain_menu)
+		return
+	hud = line("",15)
+	board = Board.new()
+	board.hole = run.hole
+	board.size_flags_vertical = SIZE_EXPAND_FILL
+	column.add_child(board)
+	cr_notice = line(c.course.hint,14)
+	bar()
+	angle = slider(-180,180,saved_aim.x,0)
+	power = slider(1,100,saved_aim.y,0)
+	action = button("Abschlagen",strike)
+	cr_controls = [angle,power,action,button("Zurück",chain_menu)]
+	board.pull_started.connect(begin_drag)
+	board.pull_finished.connect(end_drag)
+	board.aim_changed.connect(aim)
+	angle.value_changed.connect(update_aim)
+	power.value_changed.connect(update_aim)
+	bar()
+	for id in c.skills:
+		var a = c.cfg.skills[id]
+		var b = button("",chain_action.bind(id))
+		b.tooltip_text = a.hint
+		b.custom_minimum_size.x = 104
+		cr_buttons[id] = b
+	update_aim(0)
+	chain_hud()
+
+func chain_action(id):
+	if run.activate_ability(id):
+		chain_feedback()
+		chain_hud()
+
+func chain_hud():
+	var c = run.chain
+	var rolling = run.s.phase=="ROLLING"
+	var n = c.energy if rolling else int(c.cfg.start)
+	var meter = "▰".repeat(n)+"▱".repeat(int(c.cfg.capacity)-n)
+	var info = "%.1f° · %.1f %%"%[angle.value,power.value]
+	if rolling: info = "%.0f m/s"%run.hole.velocity.length()
+	hud.text = "%s  ·  %s  ·  %s  ·  %d Münzen"%[c.course.name,meter,info,run.s.coins]
+	for id in cr_buttons:
+		var a = c.cfg.skills[id]
+		var b = cr_buttons[id]
+		b.disabled = not c.can(run.hole,id)
+		var used = rolling and c.uses.get(id,0)>=a.limit
+		b.text = "%s %s %s"%[{"brake":"Ⅱ","boost":"»","core":"◆"}[id],a.name,"–" if used else str(int(a.cost))]
+	if c.window: cr_notice.text = "Ziel erreicht! Jetzt Schub  ·  %.1f s"%(c.window/120.0)
+	elif c.core: cr_notice.text = "◆ Kern aktiv  ·  %.1f s"%(c.core/120.0)
+
+func chain_feedback():
+	var c = run.chain
+	while cr_seen<c.log_events.size():
+		var e = c.log_events[cr_seen]
+		cr_seen += 1
+		var tones = {"bank":330,"ability":520,"destroy":95,"coin":780,"energy":990,"precision":780,"miss":170,"cup":990,"hit":170}
+		if e[3] in tones: fx.tone(tones[e[3]])
+		if e[3]=="energy": cr_notice.text = "+%d Energie"%e[6]
+		if e[3]=="ability": cr_notice.text = c.cfg.skills[e[4]].name+"  ·  −%d Energie"%c.cfg.skills[e[4]].cost
+		if e[3]=="miss": cr_notice.text = "Durchgerollt · im Ring anhalten"
+		if e[3]=="coin": cr_notice.text = "+%d Münze"%e[6]
