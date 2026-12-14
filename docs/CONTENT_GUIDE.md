@@ -1,5 +1,21 @@
 # Content hinzufügen
 
+## Itemprüfung für Regel 6
+
+| ID aus Build 49 | Entscheidung | Wirkung in Build 50 |
+|---|---|---|
+| brake | Behalten | Bremshandschuh reduziert das Tempo um 73, 82 oder 91 Prozent. |
+| boost | Vereinfachen | Schub in Fahrtrichtung für einen Energiepunkt. |
+| core | Grundlegend überarbeiten | Hammer bricht berührte Kisten für eine feste Dauer. |
+| generator | Statistik | Zusatzakku erhöht die Kapazität. |
+| regen | Statistik | Startbatterie erhöht die Startenergie. |
+| amp | Statistik | Ladegerät erhöht den Gewinn je Kugel. |
+| fine | Statistik | Glücksklee erhöht die Chance auf seltene Angebote. |
+| wave | Statistik | Magnetring vergrößert den Sammelradius. |
+| scrap | Vereinfachen | Schatzsucher gibt zusätzliche Münzen je zerstörter Kiste. |
+
+Die bisherigen Bälle bank, stop und break behalten nur ihr direktes Merkmal. Hinzu kommen Standard-, Magnet- und Schwimmball. Neue aktive IDs sind magnet, steer und jump. Neue Statistik-IDs für Items sind gold, card, eye, drive und ring. Die ausführbaren Definitionen stehen in `content/chain.json`. Eine Kugel darf als sechstes Feld eine Kisten-ID nennen. So bleibt sie bis zur Freisetzung verborgen. Änderungen an Regel 6 dürfen die eingefrorenen Definitionen der Regel 5 nicht verändern.
+
 ## Vorgaben für SIM-003 und SIM-005
 
 Der [Gameplay-Auftrag](GAMEPLAY_REWORK.md) ersetzt widersprüchliche ältere Item- und Bahnregeln für Chain Reaction. Pro alter ID Entscheidung und Umgang mit gespeicherten Referenzen festhalten. Jedes Statistik-, Aktiv- oder Spezial-Item in einem Satz erklären und einzeln testen. Nur registrierte Effekte verwenden. Stufen verbessern dieselbe Eigenschaft. Beispiele im Auftrag sind keine Mindeststückzahlen.

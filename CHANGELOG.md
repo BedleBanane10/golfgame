@@ -1,8 +1,11 @@
 # Änderungen
 
-## Unveröffentlicht
+## 0.16.0 · Gameplay-Rework · Build 50
 
-* Entwicklungsauftrag und Abnahme für SIM-001 bis SIM-006 dokumentiert. Build 49 bleibt unverändert.
+* SIM-001 bis SIM-006 als gemeinsamer Teststand. Einmalige Energiekugeln ersetzen die Aufladung durch ballabhängige Ereignisse.
+* Zehn Statistiken, Quellen im Golfbag, Vorschauen, drei Stufen, freie Ausrüstung und getrennte Münzen.
+* Sechs Bälle, sechs Fähigkeiten, elf passive Gegenstände und drei überarbeitete Testbahnen.
+* Neue Mini-Runs nutzen Regel 6. Laufende Spielstände aus Build 49 bleiben über Regel 5 spielbar. [Abnahmeprotokoll](docs/releases/0.16.0.md).
 
 ## 0.15.0 · Experiment 49
 

@@ -1,10 +1,16 @@
 # Hafengrün
 
-**In Planung** · [Gameplay-Rework](docs/GAMEPLAY_REWORK.md) und [Roadmap SIM-001 bis SIM-006](docs/ROADMAP.md). Die folgenden Downloads und Testergebnisse gelten weiterhin für die bisherigen Builds.
+## Gameplay-Rework · 0.16.0 · Build 50
 
-**Chain Reaction · Experiment 0.15.0 · Build 49** · [Pre-Release](https://github.com/BedleBanane10/golfgame/releases/tag/v0.15.0-cr.49) · [Test-IPA](https://github.com/BedleBanane10/golfgame/releases/download/v0.15.0-cr.49/Hafengruen-0.15.0-Build-49-LiveContainer.ipa) · [Anleitung und Teststand](docs/MILESTONE_CHAIN_REACTION.md) · [Stabile IPA 0.12.0](https://github.com/BedleBanane10/golfgame/releases/download/v0.12.0-build.46/Hafengruen-0.12.0-Build-46-LiveContainer.ipa)
+[GitHub-Testrelease](https://github.com/BedleBanane10/golfgame/releases/tag/v0.16.0-cr.50) · [LiveContainer-IPA](https://github.com/BedleBanane10/golfgame/releases/download/v0.16.0-cr.50/Hafengruen-0.16.0-Build-50-LiveContainer.ipa) · [Windows-ZIP](https://github.com/BedleBanane10/golfgame/releases/download/v0.16.0-cr.50/Hafengruen-0.16.0-Build-50-Windows.zip) · [Xogot-ZIP](https://github.com/BedleBanane10/golfgame/releases/download/v0.16.0-cr.50/Hafengruen-0.16.0-Build-50-Xogot.zip) · [SHA-256](https://github.com/BedleBanane10/golfgame/releases/download/v0.16.0-cr.50/SHA256SUMS.txt)
 
-Im Hauptmenü drei Bahnen mit acht Schlägen spielen oder im Versuchsdock der Sandbox alle drei Bälle, Fähigkeiten und sechs passive Items ausprobieren. Der Mini-Run speichert getrennt. 25 Godot-Suiten und 20 Python-Tests bestanden. Während des Rollens X für Bremse, A für Schub und Y für Kern oder die Schaltflächen drücken. Geräteprüfung offen.
+Öffne im Hauptmenü **Chain Reaction · Experiment** und wähle einen Ball für einen neuen Mini-Run. Die drei Bahnen teilen sich acht Schläge. Türkise Kugeln geben Energie, Münzen bezahlen Einkäufe. Im **Golfbag → Statistiken** zeigt ein Tipp die Herkunft jedes Werts. Aufwerten und Verkaufen findest du im Golfbag am Kai. Die Sandbox speichert keine Runden.
+
+Laufende Mini-Runs aus Build 49 verwenden bis zum Ende ihre bisherigen Regeln. Ein neuer Mini-Run ersetzt den alten. Die Hafenrunde bleibt getrennt.
+
+[Spielprobe und Tests](docs/releases/0.16.0.md) · [Auftrag](docs/GAMEPLAY_REWORK.md) · [Roadmap](docs/ROADMAP.md). 26 Godot-Suiten und 20 Python-Tests. Geräteprüfung und persönliche Abnahme offen.
+
+## Stabile Hafenrunde
 
 **0.12.0 · [Spielprobe mit drei Startausrüstungen](docs/releases/0.12.0.md)**
 

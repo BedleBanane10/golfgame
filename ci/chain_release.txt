@@ -1,10 +1,13 @@
-49
-## Chain Reaction · Testversion
+50
+## Hafengrün · Gameplay-Rework zur persönlichen Abnahme
 
-Wähle im Hauptmenü Chain Reaction und spiele drei Bahnen mit acht Schlägen. In der Sandbox kannst du die drei Ballmodule, aktiven Fähigkeiten und sechs passiven Gegenstände frei testen. Der Mini-Run speichert getrennt.
+Im Hauptmenü **Chain Reaction · Experiment** öffnen und einen neuen Mini-Run starten. Türkise Kugeln laden Energie auf, goldene Münzen bezahlen Einkäufe. Jeder Schlag startet grundsätzlich mit 2 von 6 Punkten. Gesammelte Kugeln bleiben bis zur nächsten Bahn weg.
 
-- iPhone und iPad über die unsignierte ARM64-IPA für LiveContainer
-- Windows x64 über das Windows-ZIP
-- Xogot über das Projekt-ZIP
+* Sechs Bälle und sechs aktive Fähigkeiten. In der Sandbox lassen sich alle Fähigkeiten gemeinsam testen.
+* Im Golfbag stehen die Statistikwerte und ihre Herkunft. Am Kai kannst du dort aufwerten und verkaufen. Prüfe die Änderung vor der Bestätigung.
+* Vergleiche die direkte Linie mit dem Münzweg im Flipperdock, der Wasserroute an der Schleuse und dem Durchbruch im Schrottlager.
+* Laufende Partien aus Build 49 behalten ihre alten Regeln. Ein neuer Mini-Run ersetzt die laufende Partie.
 
-Gerätetests und persönliche Abnahme stehen aus. [Stabile Version 0.12.0](https://github.com/BedleBanane10/golfgame/releases/tag/v0.12.0-build.46)
+**Downloads** · Die unsignierte ARM64-IPA ist für LiveContainer bestimmt. Das Windows-ZIP enthält Golf.exe. Das Xogot-ZIP enthält das Godot-Projekt. Prüfsummen stehen in SHA256SUMS.txt.
+
+Gerätetests und persönliche Gameplay-Abnahme sind offen. Die [stabile Version 0.12.0](https://github.com/BedleBanane10/golfgame/releases/tag/v0.12.0-build.46) bleibt verfügbar.

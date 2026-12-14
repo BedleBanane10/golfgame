@@ -1,55 +1,108 @@
 {
- "start": 2,
- "capacity": 6,
  "ticks": 2400,
- "window": 150,
  "speed_cap": 175,
- "impact": 78,
- "core_impact": 28,
- "boost": 42,
- "duration": 144,
  "strokes": 8,
  "balls": {
   "bank": {
    "name": "Abprallball",
    "start": "boost",
-   "on": "bank",
-   "gain": 1,
-   "hint": "Jede gelbe Bande gibt einmal pro Schlag 1 Energie für längere Wege."
+   "hint": "An normalen Banden bleibt das Tempo erhalten."
   },
   "stop": {
    "name": "Bremsball",
    "start": "brake",
-   "on": "precision",
-   "gain": 2,
-   "hint": "Im Zielring stoppen. Einmal je Ring +2 Energie zum Neustart mit Schub, sonst eine Münze."
+   "hint": "Kommt auf kürzerer Strecke zum Stehen."
   },
   "break": {
    "name": "Abrissball",
+   "start": "magnet",
+   "hint": "Zerbricht Holzkisten bei Berührung."
+  },
+  "plain": {
+   "name": "Standardball",
    "start": "core",
-   "on": "destroy",
-   "gain": 2,
-   "hint": "Kisten ab 78 m/s durchbrechen. Je Trümmerteil einmal +2 Energie für Abkürzungen."
+   "hint": "Rollt und prallt normal ab."
+  },
+  "magnetic": {
+   "name": "Magnetball",
+   "start": "steer",
+   "hint": "Sammelt Ressourcen aus größerer Entfernung.",
+   "mods": {
+    "radius": 7
+   }
+  },
+  "float": {
+   "name": "Schwimmball",
+   "start": "jump",
+   "hint": "Rollt über Wasser."
   }
  },
  "skills": {
   "brake": {
    "name": "Bremse",
    "cost": 1,
-   "limit": 2,
-   "hint": "Beim Rollen auf 27 % abbremsen. Zweimal pro Schlag für genaue Stopps."
+   "hint": "Der Bremshandschuh reduziert dein Tempo.",
+   "values": [
+    73,
+    82,
+    91
+   ],
+   "unit": "%"
   },
   "boost": {
    "name": "Schub",
-   "cost": 2,
-   "limit": 3,
-   "hint": "In Fahrtrichtung beschleunigen. Dreimal pro Schlag für Umwege oder Neustart im Ring."
+   "cost": 1,
+   "hint": "Der Nachbrenner beschleunigt in Fahrtrichtung.",
+   "values": [
+    42,
+    54,
+    66
+   ],
+   "unit": "m/s"
   },
   "core": {
-   "name": "Kern",
+   "name": "Hammer",
    "cost": 2,
-   "limit": 2,
-   "hint": "1,2 s lang Kisten ab 28 m/s durchbrechen. Zweimal pro Schlag für Abkürzungen."
+   "hint": "Der Abrisshammer zerbricht berührte Holzkisten.",
+   "values": [
+    1.2,
+    1.8,
+    2.4
+   ],
+   "unit": "s"
+  },
+  "magnet": {
+   "name": "Magnet",
+   "cost": 1,
+   "hint": "Sammle sofort im erweiterten Radius.",
+   "values": [
+    22,
+    30,
+    38
+   ],
+   "unit": "m"
+  },
+  "steer": {
+   "name": "Lenkrad",
+   "cost": 2,
+   "hint": "Drehe den Ball in Richtung Loch.",
+   "values": [
+    35,
+    60,
+    90
+   ],
+   "unit": "°"
+  },
+  "jump": {
+   "name": "Sprung",
+   "cost": 2,
+   "hint": "Die Sprungfeder überspringt Kisten und Wasser.",
+   "values": [
+    0.45,
+    0.65,
+    0.85
+   ],
+   "unit": "s"
   }
  },
  "courses": [
@@ -63,7 +116,7 @@
     134,
     24
    ],
-   "hint": "Gelb lädt · im Ring stoppen · Kiste mit Tempo brechen",
+   "hint": "Türkis gibt Energie · Gold bringt Münzen · Pfeil öffnet Tor",
    "objects": [
     [
      "nord",
@@ -135,6 +188,34 @@
      7,
      110,
      20
+    ],
+    [
+     "orb_0",
+     "orb",
+     30,
+     40,
+     2
+    ],
+    [
+     "orb_1",
+     "orb",
+     53,
+     28,
+     2
+    ],
+    [
+     "orb_2",
+     "orb",
+     82,
+     35,
+     2
+    ],
+    [
+     "orb_3",
+     "orb",
+     107,
+     23,
+     2
     ]
    ]
   },
@@ -148,7 +229,7 @@
     135,
     22
    ],
-   "hint": "Rosa wirft zurück · Gelb lädt · oben liegt eine Münzkette",
+   "hint": "Türkis gibt Energie · oben liegt eine Münzkette",
    "objects": [
     [
      "west",
@@ -224,6 +305,41 @@
      93,
      50,
      3
+    ],
+    [
+     "orb_0",
+     "orb",
+     29,
+     43,
+     2
+    ],
+    [
+     "orb_1",
+     "orb",
+     53,
+     38,
+     2
+    ],
+    [
+     "orb_2",
+     "orb",
+     70,
+     12,
+     2
+    ],
+    [
+     "orb_3",
+     "orb",
+     93,
+     29,
+     2
+    ],
+    [
+     "orb_4",
+     "orb",
+     121,
+     49,
+     2
     ]
    ]
   },
@@ -237,7 +353,7 @@
     135,
     40
    ],
-   "hint": "Unten sicher vorbei · Ring oder Pfeil öffnet das Tor · Wasser setzt zurück",
+   "hint": "Unten vorbei · im Ring stoppen oder Pfeil berühren · Wasser setzt zurück",
    "objects": [
     [
      "tor",
@@ -307,6 +423,55 @@
      105,
      37,
      4
+    ],
+    [
+     "orb_0",
+     "orb",
+     26,
+     40,
+     2
+    ],
+    [
+     "orb_1",
+     "orb",
+     36,
+     21,
+     2
+    ],
+    [
+     "orb_2",
+     "orb",
+     69,
+     53,
+     2
+    ],
+    [
+     "orb_3",
+     "orb",
+     94,
+     16,
+     2
+    ],
+    [
+     "orb_4",
+     "orb",
+     111,
+     40,
+     2
+    ],
+    [
+     "see",
+     "water",
+     88,
+     10,
+     6
+    ],
+    [
+     "gold_c",
+     "coin",
+     70,
+     9,
+     3
     ]
    ]
   },
@@ -320,7 +485,7 @@
     135,
     32
    ],
-   "hint": "Kisten durchbrechen oder oben umgehen · Fässer sprengen den Weg frei",
+   "hint": "Oben umgehen oder Kisten knacken · in der zweiten steckt Energie",
    "objects": [
     [
      "lager",
@@ -389,53 +554,246 @@
      51,
      5,
      105
+    ],
+    [
+     "orb_0",
+     "orb",
+     30,
+     32,
+     2
+    ],
+    [
+     "orb_1",
+     "orb",
+     48,
+     33,
+     2
+    ],
+    [
+     "orb_2",
+     "orb",
+     63,
+     12,
+     2
+    ],
+    [
+     "orb_3",
+     "orb",
+     82,
+     35,
+     2,
+     "last"
+    ],
+    [
+     "orb_4",
+     "orb",
+     121,
+     31,
+     2
+    ],
+    [
+     "gold_b",
+     "coin",
+     73,
+     32,
+     3
+    ],
+    [
+     "tide",
+     "water",
+     79,
+     20,
+     5
     ]
    ]
   }
  ],
  "blast": 18,
  "kick": 44,
- "refund_speed": 72,
- "amplify": 24,
- "bonus_every": 3,
  "items": {
   "generator": {
-   "name": "Kollisionsgenerator",
-   "on": "bank",
-   "op": "third",
-   "hint": "Jeder dritte neue Bandentreffer oder Bumper pro Schlag gibt 1 Energie für lange Wege."
+   "name": "Zusatzakku",
+   "mods": {
+    "capacity": 2
+   },
+   "rare": false
   },
   "regen": {
-   "name": "Rekuperator",
-   "on": "brake",
-   "op": "refund",
-   "hint": "Ab 72 m/s gibt die erste starke Bremse je Schlag 1 Energie zurück für eine zweite Korrektur."
-  },
-  "scrap": {
-   "name": "Schrottsammler",
-   "on": "destroy",
-   "op": "salvage",
-   "hint": "Jede zerstörte Kiste bringt einmal 1 zusätzliche Münze für den Shop."
+   "name": "Startbatterie",
+   "mods": {
+    "start": 1
+   },
+   "rare": false
   },
   "amp": {
-   "name": "Impulsverstärker",
-   "on": "boost",
-   "op": "arm",
-   "hint": "Nach Schub gibt der nächste Abprall einmal +24 m/s für weite Umwege."
+   "name": "Ladegerät",
+   "mods": {
+    "gain": 1
+   },
+   "rare": true
   },
   "fine": {
-   "name": "Präzisionsgenerator",
-   "on": "precision",
-   "op": "pay",
-   "hint": "Pro Zielring einmal 2 Münzen zusätzlich fürs genaue Stoppen."
+   "name": "Glücksklee",
+   "mods": {
+    "luck": 3
+   },
+   "rare": false
   },
   "wave": {
-   "name": "Stoßwellenkern",
-   "on": "destroy",
-   "op": "wave",
-   "hint": "Die erste Zerstörung je Schlag sprengt Nachbarobjekte im Ring für Abkürzungen."
+   "name": "Magnetring",
+   "mods": {
+    "radius": 4
+   },
+   "rare": false
+  },
+  "gold": {
+   "name": "Goldbeutel",
+   "mods": {
+    "bonus": 20
+   },
+   "rare": true,
+   "last_shop": false
+  },
+  "card": {
+   "name": "Rabattkarte",
+   "mods": {
+    "discount": 10
+   },
+   "rare": false,
+   "last_shop": false
+  },
+  "eye": {
+   "name": "Adlerauge",
+   "mods": {
+    "guide": 25
+   },
+   "rare": false
+  },
+  "drive": {
+   "name": "Driver",
+   "mods": {
+    "power": 9
+   },
+   "rare": true
+  },
+  "ring": {
+   "name": "Rettungsring",
+   "mods": {
+    "rescues": 1
+   },
+   "rare": true
+  },
+  "scrap": {
+   "name": "Schatzsucher",
+   "special": "salvage",
+   "hint": "Zerstörte Kisten bringen zusätzliche Münzen.",
+   "rare": false,
+   "values": [
+    1,
+    2,
+    3
+   ],
+   "unit": "Münzen",
+   "last_shop": false
   }
  },
- "shop_price": 2,
- "cup_coins": 1
+ "shop_price": 10,
+ "cup_coins": 7,
+ "stop_drag": 1.32,
+ "upgrade_price": 5,
+ "sell_price": 3,
+ "rare_chance": 15,
+ "rare_per_luck": 5,
+ "stats": {
+  "capacity": {
+   "name": "Energiekapazität",
+   "group": 0,
+   "base": 6,
+   "min": 1,
+   "max": 16,
+   "unit": "",
+   "hint": "So viel Energie kannst du speichern."
+  },
+  "start": {
+   "name": "Startenergie",
+   "group": 0,
+   "base": 2,
+   "min": 0,
+   "max": 16,
+   "unit": "",
+   "hint": "Energie zu Beginn jedes Schlags, höchstens die Kapazität."
+  },
+  "gain": {
+   "name": "Energiegewinn",
+   "group": 0,
+   "base": 1,
+   "min": 1,
+   "max": 4,
+   "unit": "",
+   "hint": "Energie pro Kugel bis zum Maximum."
+  },
+  "radius": {
+   "name": "Sammelradius",
+   "group": 1,
+   "base": 4,
+   "min": 1,
+   "max": 30,
+   "unit": "m",
+   "hint": "Abstand zum Mittelpunkt von Münzen und Energiekugeln."
+  },
+  "guide": {
+   "name": "Ziellinienlänge",
+   "group": 1,
+   "base": 100,
+   "min": 50,
+   "max": 200,
+   "unit": "%",
+   "hint": "Länge der Vorschau bis zum ersten Kontakt."
+  },
+  "power": {
+   "name": "Schlagkraft",
+   "group": 1,
+   "base": 148,
+   "min": 60,
+   "max": 175,
+   "unit": "m/s",
+   "hint": "Abschlagtempo bei voller Stärke."
+  },
+  "luck": {
+   "name": "Glück",
+   "group": 2,
+   "base": 0,
+   "min": 0,
+   "max": 17,
+   "unit": "",
+   "hint": "Erhöht nur die Chance auf einen seltenen Fund bei der nächsten Auswahl."
+  },
+  "bonus": {
+   "name": "Münzbonus",
+   "group": 2,
+   "base": 0,
+   "min": 0,
+   "max": 100,
+   "unit": "%",
+   "hint": "Zusätzliche Münzen aus Bahngewinnen, Bruchteile zählen im Run weiter."
+  },
+  "discount": {
+   "name": "Shoprabatt",
+   "group": 2,
+   "base": 0,
+   "min": 0,
+   "max": 80,
+   "unit": "%",
+   "hint": "Rabatt auf Einkäufe und Aufwertungen, Preis abgerundet, mindestens eine Münze."
+  },
+  "rescues": {
+   "name": "Rettungen",
+   "group": 3,
+   "base": 0,
+   "min": 0,
+   "max": 3,
+   "unit": "",
+   "hint": "So oft rollst du pro Bahn sicher über Wasser."
+  }
+ }
 }

@@ -49,4 +49,4 @@ Die Eingaben, Endzustände, Endschritte und Koordinaten stehen in qa/shots/refer
 
 ## Chain Reaction
 
-Nach dem Import alle tests/*.gd und Python-Tests wie oben ausführen. Für den reproduzierbaren Vergleich `godot --headless --script qa/chain_runs.gd -- 1000` verwenden. [Strategie, Ergebnisse und Felix-Test](MILESTONE_CHAIN_REACTION.md).
+Nach dem Import alle tests/*.gd und Python-Tests wie oben ausführen. Für den reproduzierbaren Vergleich `godot --headless --script qa/chain_runs.gd -- 1000` verwenden. [Build 50 und persönliche Abnahme](releases/0.16.0.md) · [Historischer Vergleich](MILESTONE_CHAIN_REACTION.md).

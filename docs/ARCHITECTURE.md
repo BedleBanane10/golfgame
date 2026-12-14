@@ -1,12 +1,14 @@
 # Architektur
 
-## Zielarchitektur für [SIM](GAMEPLAY_REWORK.md)
+## Regel 6 · [Gameplay-Rework](GAMEPLAY_REWORK.md)
 
-Der Abschnitt „Chain Reaction“ beschreibt Build 49. Dessen ballabhängige Energiepfade sind überholt. In `app/chain.gd` bleiben Start und Verbrauch schlagbezogen. Die Simulation hält eingesammelte Kugel-IDs bis zum Bahnwechsel fest. Darstellung und Vorschau dürfen keine Sammelereignisse auslösen.
+`Run` protokolliert Start mit Angebotsseed, Schläge mit tickgenauen Aktionen, Auswahl und Golfbag-Kommandos. `Chain` trennt Ressourcen und Zonen beim Laden der Bahn. Die Liste verbrauchter IDs lebt bis zum Bahnwechsel, Energie nur bis zum Schlagende. Kisteninhalte werden erst nach der Zerstörung sichtbar und sammelbar. Je Tick gelten sechs Kollisionsdurchläufe, je Schlag 2400 Ticks als Obergrenze. Landet die Sprungfeder in einer Kiste, kehrt der Ball zur Schlagposition zurück.
 
-Ein gemeinsamer Rechner liefert aus validierten Definitionen und Ausrüstung pro Statistik Grundwert, Beiträge und begrenztes, gerundetes Ergebnis. Simulation, Angebote, Shop und Golfbag lesen dieses Ergebnis. Vorschauen rechnen mit einer Kopie ohne Fortschreiben des Zufallsgenerators. Die Glücksformel mit der Angebotslogik dokumentieren und testen.
+`chain_stats.gd` berechnet Werte und Beiträge aus `content/chain.json`. Alle Beiträge werden mit ihrer Stufe multipliziert und addiert. Rundung auf die nächste ganze Zahl, halbe Werte von null weg, dann Begrenzung auf den definierten Bereich. Startenergie wird zusätzlich auf die Kapazität begrenzt. Der Shop rundet den rabattierten Preis ab, mindestens eine Münze. Der Münzbonus sammelt Hundertstel über den Run und zahlt ganze Münzen aus. Verkaufserlöse zählen nicht als Bahngewinn.
 
-Regel 5 rekonstruiert den Run aus Kommandos. Vor der Regeländerung einen alten Speicherstand als Testfall sichern. Die Migration muss eine abweichende Wiedergabe alter Schläge und doppelte Belohnungen verhindern.
+`Chain.preview` wertet die geänderte Ausrüstung auf einer Kopie aus. Nach der Bestätigung prüft das Run-Kommando Preis und Zustand erneut. Nur erfolgreiche Änderungen gelangen ins Protokoll. Ein lokaler Zufallsgenerator verwendet Run-Seed + 2 × Bahnindex + Shopindikator. [Glück und Angebote](GDD.md).
+
+Neue Spielstände haben Container und Regel 6. Die Versionsauswahl in `save_repository.gd` hält Container 5 lesbar. Der eingefrorene Code in `chain49.gd` und `chain49.json` spielt die alten Kommandos nach und beendet den laufenden Run unter seinen ursprünglichen Regeln. Der Wechsel zu Regel 6 erfolgt beim nächsten Neustart. Testdatei aus Build 49 in `tests/fixtures/chain49.bin`.
 
 ## 0.12.0 · Vergleich
 

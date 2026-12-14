@@ -12,8 +12,8 @@ const Trial = preload("res://app/trial.gd")
 var trial
 var chain
 
-func start_chain(ball_id:String, skills:Array, index:=0, sandbox:=true) -> bool:
-	var c = preload("res://app/chain.gd").new()
+func start_chain(ball_id:String, skills:Array, index:=0, sandbox:=true, seed_id:=0) -> bool:
+	var c = preload("res://app/chain49.gd").new() if s.rules==5 else preload("res://app/chain.gd").new()
 	if not history.is_empty() or not c.cfg.balls.has(ball_id) or index<0 or index>=c.cfg.courses.size(): return false
 	for id in skills:
 		if not c.cfg.skills.has(id): return false
@@ -22,13 +22,16 @@ func start_chain(ball_id:String, skills:Array, index:=0, sandbox:=true) -> bool:
 	c.s = s
 	c.skills = skills.duplicate()
 	c.sandbox = sandbox
-	s.rules = 5
+	if s.rules!=5:
+		s.rules = 6
+		c.seed_id = seed_id
 	s.gear = ball_id
 	s.strokes = 99 if sandbox else int(c.cfg.strokes)
 	s.coins = 0
 	s.course = index+1 if sandbox else index
 	c.configure(hole,index)
 	history.append(["chain",ball_id,skills.duplicate(),index])
+	if s.rules==6: history[0].append(seed_id)
 	return true
 
 func start_trial(gear: String, contract: String) -> bool:
@@ -233,7 +236,36 @@ func decide(id: String) -> bool:
 	history.append(["choice",id])
 	return true
 
+func chain_change(op:String,id:String) -> bool:
+	if not chain or s.rules!=6 or history.size()>=490: return false
+	if op not in ["on","off","sell","upgrade"]: return false
+	var q = chain.preview(op,id)
+	if not q or q.cost>s.coins: return false
+	chain.apply(q)
+	history.append(["bag",op,id])
+	return true
+
 func chain_choice(id:String) -> bool:
+	if s.rules==5: return legacy_choice(id)
+	if not chain or id not in s.offers or s.phase not in ["CR_REWARD","CR_SHOP"]: return false
+	var shop = s.phase=="CR_SHOP"
+	if id!="skip":
+		var q = chain.preview("buy" if shop else "take",id)
+		if not q or q.cost>s.coins: return false
+		chain.apply(q)
+	history.append(["pick",id])
+	if not shop:
+		s.phase = "CR_SHOP"
+		s.offers = chain.offers(true)
+	else:
+		s.offers = []
+		hole = Hole.new()
+		s.course += 1
+		chain.configure(hole,s.course)
+		s.phase = "AIM"
+	return true
+
+func legacy_choice(id:String) -> bool:
 	if not chain or id not in s.offers or s.phase not in ["CR_REWARD","CR_SHOP"]: return false
 	var shop = s.phase=="CR_SHOP"
 	if shop and id!="skip":
@@ -259,7 +291,11 @@ func chain_choice(id:String) -> bool:
 	return true
 
 func replay(cmd: Array) -> bool:
-	if s.rules==5:
+	if s.rules in [5,6]:
+		if history.is_empty() and s.rules==6:
+			return cmd.size()==5 and cmd[0]=="chain" and cmd[1] is String and cmd[2] is Array and cmd[3] is int and cmd[4] is int and start_chain(cmd[1],cmd[2],cmd[3],false,cmd[4])
+		if cmd.size()==3 and cmd[0]=="bag" and cmd[1] is String and cmd[2] is String:
+			return chain_change(cmd[1],cmd[2])
 		if history.is_empty():
 			return cmd.size()==4 and cmd[0]=="chain" and cmd[1] is String and cmd[2] is Array and cmd[3] is int and start_chain(cmd[1],cmd[2],cmd[3],false)
 		if cmd.size()==2 and cmd[0]=="pick" and cmd[1] is String: return chain_choice(cmd[1])
@@ -276,7 +312,7 @@ func replay(cmd: Array) -> bool:
 		return false
 	var actions := []
 	if s.rules >= 3:
-		if not cmd[3] is Array or cmd[3].size() > (7 if chain else 1):
+		if not cmd[3] is Array or cmd[3].size() > (64 if s.rules==6 else (7 if chain else 1)):
 			return false
 		actions = cmd[3]
 	elif not cmd[3] is int or cmd[3] < -1:
@@ -302,6 +338,8 @@ func replay(cmd: Array) -> bool:
 	return s.phase != "ROLLING" and history.back()[3] == cmd[3]
 
 func snapshot() -> Array:
+	if s.rules==6:
+		return [s.phase,s.course,s.coins,s.strokes,s.shots,s.paid,s.offers,hole.ball,chain.loadout(),chain.gone,chain.used_rescues,chain.remainder,chain.protected_water,chain.seed_id]
 	if chain:
 		return [s.phase,s.course,s.gear,s.coins,s.strokes,s.shots,s.paid,s.items,s.offers,hole.ball,chain.skills,chain.gone]
 	var data = [plan.snapshot(),s.phase,s.course,s.route,s.strokes,s.coins,s.gear,s.items,s.offers,s.layout,s.armor,s.rescued,s.paid,hole.ball,hole.brake_ready,hole.contract_id,hole.paid]

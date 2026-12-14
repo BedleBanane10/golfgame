@@ -185,20 +185,42 @@ def validate_trial(data, stock):
 
 
 def validate_chain(data):
-    check(set(data["balls"]) == {"bank","stop","break"} and
-          set(data["skills"]) == {"boost","brake","core"}, "unknown chain equipment")
-    for field in ("capacity","ticks","window","duration","strokes","speed_cap","boost","impact","core_impact","shop_price","cup_coins","bonus_every","blast","kick","amplify","refund_speed"):
+    balls, skills, stats = data["balls"], data["skills"], data["stats"]
+    check(set(balls) == {"plain","bank","stop","break","float","magnetic"} and
+          set(skills) == {"boost","brake","core","magnet","steer","jump"}, "unknown chain equipment")
+    check(set(stats) == {"capacity","start","gain","luck","power","radius","guide",
+                         "bonus","discount","rescues"}, "unknown statistic")
+    for field in ("ticks","strokes","speed_cap","shop_price","cup_coins","blast","kick",
+                  "upgrade_price","sell_price","rare_per_luck"):
         check(type(data[field]) is int and data[field]>0, "invalid "+field)
-    check(0 <= data["start"] <= data["capacity"] and data["ticks"]<=2400, "chain limits")
-    for skill in data["skills"].values():
-        check(all(type(skill[k]) is int and 1 <= skill[k] <= n
-                  for k,n in [("cost",data["capacity"]),("limit",3)]), "invalid ability")
-    for ball in data["balls"].values():
-        check(ball["on"] in {"bank","precision","destroy"} and ball["start"] in data["skills"]
-              and type(ball["gain"]) is int and ball["gain"]>0, "unknown trigger or ability")
-    ops = dict(third="bank",refund="brake",salvage="destroy",arm="boost",pay="precision",wave="destroy")
-    for rule in data["items"].values():
-        check(rule["op"] in ops and ops[rule["op"]]==rule["on"], "unsafe chain effect")
+    for stat in stats.values():
+        check(all(type(stat[k]) is int for k in ("min","max","base","group")) and
+              0 <= stat["min"] <= stat["base"] <= stat["max"] and stat["group"] in range(4)
+              and stat["hint"] and stat["name"] and isinstance(stat["unit"],str), "invalid stat")
+    check(stats["start"]["base"]<=stats["capacity"]["base"] and data["ticks"]<=2400
+          and stats["power"]["max"]<=data["speed_cap"] and data["stop_drag"]>1
+          and 0<=data["rare_chance"]<=100 and data["strokes"]<=12, "chain limits")
+    ids = set()
+    for key, item in [*balls.items(), *skills.items(), *data["items"].items()]:
+        check(KEY.fullmatch(key) and key not in ids and key!="skip" and item["name"]
+              and not {"on","op","gain","limit"}.intersection(item), "invalid equipment")
+        ids.add(key)
+        for stat, amount in item.get("mods",{}).items():
+            check(stat in stats and type(amount) is int and amount>0, "invalid modifier")
+        if key in balls:
+            check(item["start"] in skills, "unknown ability")
+        elif key in skills:
+            check(type(item["cost"]) is int and 1<=item["cost"]<=stats["capacity"]["base"], "ability cost")
+        else:
+            check(type(item["rare"]) is bool and (item.get("mods") or
+                  (key=="scrap" and item.get("special")=="salvage")), "invalid effect")
+        if key in skills or "special" in item:
+            values = item["values"]
+            check(len(values)==3 and 0<values[0]<values[1]<values[2] and
+                  values[2]<=100 and item["unit"], "invalid upgrade")
+    check(all(stats[k]["min"]>0 for k in ("capacity","gain","power","radius","guide"))
+          and stats["discount"]["max"]<=100 and skills["brake"]["values"][-1]<100,
+          "unplayable stat bounds")
     for course in data["courses"]:
         check(len(course["objects"])<=16, "world chain too long")
         gates = {o[0] for o in course["objects"] if o[1]=="gate"}
@@ -206,11 +228,18 @@ def validate_chain(data):
         for key,kind,*args in course["objects"]:
             check(KEY.fullmatch(key) and key not in seen and not key.startswith("edge"), "duplicate or invalid id")
             seen.add(key)
+            if kind=="orb" and len(args)==4:
+                check(any(o[:2]==[args[-1],"crate"] for o in course["objects"]), "unknown crate")
             if kind=="switch" or (kind=="precision" and len(args)==4):
                 check(args[-1] in gates, "unknown gate")
-            check(len(args) in {"water":[3],"precision":[3,4],"coin":[3],"barrel":[3],"bank":[4],"bumper":[4],
+            check(len(args) in {"water":[3],"precision":[3,4],"coin":[3],"orb":[3,4],"barrel":[3],"bank":[4],"bumper":[4],
                                 "switch":[4],"gate":[4],"crate":[4]}.get(kind,[]),
                   "invalid object")
+            check(0<=args[0]<=148 and 0<=args[1]<=64, "object outside course")
+            if kind in ("bank","gate","crate"):
+                check(0<=args[2]<=148 and 0<=args[3]<=64, "invalid end point")
+            else:
+                check(args[2]>0, "invalid radius")
 
 
 def validate_harbor(root):

@@ -185,8 +185,11 @@ func _draw() -> void:
 	var ball_color = hole.equipment.ball_color
 	if sim and sim.chain:
 		if sim.chain.s.gear=="break": ball_color = Color("#ff8659")
+		if sim.chain.s.rules==6 and sim.chain.jump>0:
+			draw_circle(center,view_scale*2.5,Color(0,0,0,0.4))
+			center.y -= view_scale*5*sin(PI*sim.chain.jump/(120*sim.chain.strength("jump")))
 		if sim.chain.core>0:
-			draw_arc(center,view_scale*3.2,0,TAU*sim.chain.core/sim.chain.cfg.duration,24,Color("#ffeaac"),3,true)
+			draw_arc(center,view_scale*3.2,0,TAU*sim.chain.core/(sim.chain.cfg.duration if sim.chain.s.rules==5 else sim.chain.strength("core")*120),24,Color("#ffeaac"),3,true)
 	draw_circle(center, Hole.RADIUS * view_scale, ball_color, true, -1, true)
 
 func draw_drop(rim: PackedVector2Array) -> void:
@@ -258,6 +261,13 @@ func draw_chain(c):
 			draw_polyline(water,Color("#afe8ef"),2,true)
 			for i in [-1,0,1]:
 				draw_line(p+Vector2(-4,i*3)*k,p+Vector2(4,i*3)*k,Color("#7ec9da"),2,true)
+			continue
+		if o[1]=="orb":
+			if done or (o.size()>5 and o[5] not in c.gone): continue
+			var r = maxf(5,k*o[4])
+			draw_circle(p,r+3,Color("#0d4357"))
+			draw_circle(p,r+1,Color("#59f9eb"))
+			draw_circle(p,r*0.52,Color("#eeffff"))
 			continue
 		if o[1] in ["switch","bumper","barrel","coin"]:
 			if done: continue

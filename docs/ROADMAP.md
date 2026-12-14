@@ -1,23 +1,19 @@
 # Von der Prüf-App bis zur Veröffentlichung
 
-## Nächster Meilenstein · Gameplay-Rework
+## Gameplay-Rework · persönliche Abnahme offen
 
-**Vorbereitet, Umsetzung offen.** Der [vollständige Auftrag](GAMEPLAY_REWORK.md) ersetzt widersprüchliche Vorgaben aus [Chain Reaction](MILESTONE_CHAIN_REACTION.md). Die alte Warteposition CR-004 ist überholt. Die persönliche Gameplay-Abnahme folgt auf SIM-006. Ältere Phasen und Mengenziele weiter unten sind Hintergrund für die spätere Planung.
+[Build 50](releases/0.16.0.md) fasst SIM-001 bis SIM-006 als einen spielbaren Abschnitt zusammen. Ausgangspunkt ist Build 49 bei `d2ec632`. Der [Auftrag](GAMEPLAY_REWORK.md) ersetzt die widersprüchlichen CR-Vorgaben. Der nächste Schritt ist die persönliche Spielprobe. Weitere Contentproduktion bleibt bis zur Freigabe zurückgestellt.
 
-### Startauftrag für den Zielmodus
-
-Arbeite auf `sim/gameplay-rework` ab dem dokumentierten Stand von `experiment/chain-reaction` (Build 49, `d2ec632`). Lies AGENTS.md und docs/GAMEPLAY_REWORK.md. Setze SIM-001 bis SIM-006 in dieser Reihenfolge eigenständig um. Halte je Schritt Commit, Testbefehl, Ergebnis, offene Nachweise und gegebenenfalls Release-Link fest. Beende die Arbeit mit dem geprüften Testrelease zur persönlichen Abnahme. Warte danach auf Feedback.
-
-| Offen | Arbeit und Abschlussnachweis |
+| Abschnitt | Ergebnis und Nachweis |
 |---|---|
-| SIM-001 · Energie | Vorher Regressionen in `tests/chain.gd`, `chain_input.gd` und `chain_run.gd` erfassen und alten Spielstand sichern. In `app/chain.gd` Bremsrückgabe, Kontaktserien, Bumper-, Banden-, Präzisions- und Zerstörungsgewinne durch Kugelkontakt ersetzen. Werte aus `content/chain.json`. Für jeden Ball Start 2/6, +1, Grenze, Kosten, Schlagreset und einmalige Aufnahme je Bahn prüfen. |
-| SIM-002 · Statistik | Gemeinsame Berechnung und Contentvalidierung. Kombinationen, Grenzen, Rundung und Einfluss von Glück auf zukünftige Angebote mit festen Seeds belegen. |
-| SIM-003 · Items | Alle bisherigen IDs gemäß Abschnitt 9 bewerten. Kleinen Pool, Ballmerkmale und Stufen einzeln sowie kombiniert prüfen. |
-| SIM-004 · Golfbag | Vier Statistikgruppen und Herkunft anzeigen. Für alle sechs Änderungen Vorschau gegen bestätigtes Ergebnis prüfen. Abbruch lässt Run und Zufallsfolge unverändert. Touch, Maus und Controller prüfen. |
-| SIM-005 · Bahnen | In Flipperdock, Schleuse und Schrottlager direkte und alternative Linien mit reproduzierbaren Schlägen vergleichen. Ressourcen, Schlagkosten und Stillstand erfassen. |
-| SIM-006 · Abnahme | Migration, Belohnungen, Replays, Eingaben, Lesbarkeit und Frametimes gegen Build 49 prüfen. Vollständige Regressionen und Exporte gemäß AGENTS.md. Reale Geräteversuche getrennt ausweisen. Spielprobe gemäß [GDD](GDD.md) vorlegen. |
+| SIM-001 | Einmalige Kugeln, Schlagreset und Verbrauch für alle Bälle in `tests/chain.gd`. |
+| SIM-002 | Zehn wirksame Werte mit Quellen, Grenzen und Glückstest. Datenprüfung in `tools/validate_content.py`. |
+| SIM-003 | [Itementscheidungen](CONTENT_GUIDE.md), sechs Bälle und drei Stufen. |
+| SIM-004 | Golfbag, Statistikdetails und Vorschauen. `tests/chain_input.gd` und `tests/chain_layout.gd`. |
+| SIM-005 | Drei Testbahnen. Direkte Linie, Umweg und Spezialwege in `tests/chain_run.gd`. |
+| SIM-006 | [Testprotokoll](releases/0.16.0.md) mit Speicherkompatibilität, Regressionen, Exporten und offenen Geräteprüfungen. |
 
-Nach jedem abgeschlossenen spielbaren Abschnitt GitHub-Release mit Tag, Latest-Markierung, Release Notes, unsignierter ARM64-LiveContainer-IPA, Windows- und Xogot-ZIP sowie SHA256SUMS.txt bereitstellen. Downloads und Prüfsummen prüfen, stabile Releases erhalten. README und CHANGELOG fortschreiben. Keine kostenpflichtigen Dienste ohne Freigabe.
+Für das Experiment gilt die [Release-Ausnahme](BUILD_AND_RELEASE.md). Die stabile Version bleibt Latest.
 
 ## Frühere Planung und Ausblick
 

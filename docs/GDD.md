@@ -8,6 +8,14 @@ Jeder Ball startet pro Schlag mit 2 von 6 Energiepunkten. Jede Kugel bringt grun
 
 **Spielprobe** · Gegenüber Build 49 sollen Spieler nach einem Versuch die Aufladung erklären und auf derselben Bahn je nach Ausrüstung bewusst zwischen direkter Linie und Ressourcenweg wählen können.
 
+### Spielregeln in Build 50
+
+Volle Kapazität lässt die nächste Energiekugel liegen. Münzen und Kugeln zählen ab dem konfigurierten Sammelradius. Die aktive Magnetfähigkeit sammelt einmalig mit zusätzlicher Reichweite. Die freie Wahl von Ball, aktiven und passiven Gegenständen bleibt bestehen. Sechs aktive Fähigkeiten passen im Layouttest gleichzeitig in die Sandbox. Eine feste Grenze von drei bringt derzeit keinen belegten Vorteil.
+
+Nach den ersten beiden Bahnen folgen jeweils ein freier Fund und der Kai-Shop. Ein Kauf oder „Weiter“ bringt dich auf die nächste Bahn. Verkaufen und Aufwerten geht vorher im Golfbag. Ein Einkauf kostet grundsätzlich 10 Münzen, eine Aufwertung 5. Ein Verkauf bringt 3. Das Loch zahlt 7. Ein Umweg kann den Kauf ermöglichen.
+
+**Glück.** Für jede neue Fund- und Shopauswahl erhält der erste passive Platz eine Chance von min(100, 15 + 5 × Glück) Prozent auf ein seltenes Item. Bei 3 Glück steigt sie von 15 auf 30 Prozent. Ein gleichverteilter Wurf von 1 bis 100 muss höchstens diesen Wert erreichen. Ohne verfügbaren seltenen Gegenstand rückt ein gewöhnlicher nach. Bis zu drei weitere gewöhnliche Gegenstände folgen ohne Wiederholung. Bereits erzeugte Angebote bleiben unverändert. Glück beeinflusst keine Physik, Münzen oder Bahnen.
+
 ## Spielbare Regeln 0.12.0
 
 [Build-Test mit Seed 17](releases/0.12.0.md) und Klassikrunde übernehmen direkte Züge, eingeblendete Kraft und ausrüstungsabhängige Abprallvorschau aus [Build 44](KRAFT.md). Nur der Build-Test bietet Lotsenball, frühe Funde und die Auswahl der Rolltaste und Zielboje am ersten Halt.
