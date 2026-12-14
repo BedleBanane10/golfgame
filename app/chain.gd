@@ -19,7 +19,7 @@ var sandbox := false
 var flash := {}
 var effects := {}
 var armed := false
-var notices := 0
+var origin := Vector2.ZERO
 
 func equip():
 	effects = preload("res://app/build_effects.gd").chain_ops(s.items,cfg.items)
@@ -27,6 +27,8 @@ func equip():
 
 func configure(h,index):
 	course = cfg.courses[index]
+	log_events.clear()
+	spent.clear()
 	equip()
 	gone.clear()
 	inside.clear()
@@ -59,6 +61,7 @@ func begin(h):
 	spent.clear()
 	log_events.clear()
 	flash.clear()
+	origin = h.ball
 	heading = h.velocity.normalized()
 	event("start","tee",h.ball)
 
@@ -147,11 +150,16 @@ func after_move(h) -> bool:
 	core = maxi(0,core-1)
 	if not h.velocity.is_zero_approx(): heading = h.velocity.normalized()
 	for o in course.objects:
-		if o[1] not in ["precision","switch","coin"] or gone.has(o[0]): continue
+		if o[1] not in ["precision","switch","coin","water"] or gone.has(o[0]): continue
 		var id = o[0]
 		if h.ball.distance_squared_to(point(o,2))>o[4]*o[4]:
 			if inside.erase(id): event("miss",id,h.ball)
 			continue
+		if o[1]=="water":
+			h.ball = origin
+			h.velocity = Vector2.ZERO
+			event("water",id,h.ball)
+			break
 		if o[1]=="switch":
 			unlock(o,h.ball)
 			continue
@@ -177,10 +185,24 @@ func after_move(h) -> bool:
 func finish(h):
 	var win = h.state==h.State.HOLED
 	event("cup" if win else "rest","ball",h.ball)
+	if win and not sandbox:
+		coin("cup",h.ball,int(cfg.cup_coins))
 	event("end","ball",h.ball)
 	energy = 0
 	core = 0
-	s.phase = "VICTORY" if win else ("DEFEAT" if s.strokes==0 else "AIM")
+	if win and (sandbox or s.course==cfg.courses.size()-1):
+		s.phase = "VICTORY"
+	elif s.strokes==0:
+		s.phase = "DEFEAT"
+	elif win:
+		s.phase = "CR_REWARD"
+		s.offers = []
+		for id in cfg.skills:
+			if id not in skills: s.offers.append(id)
+		for id in (["generator","regen","scrap"] if s.course==1 else ["amp","fine","wave"]):
+			if id not in s.items: s.offers.append(id)
+	else:
+		s.phase = "AIM"
 
 func rebound(h):
 	if armed:

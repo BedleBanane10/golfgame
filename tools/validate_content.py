@@ -187,7 +187,7 @@ def validate_trial(data, stock):
 def validate_chain(data):
     check(set(data["balls"]) == {"bank","stop","break"} and
           set(data["skills"]) == {"boost","brake","core"}, "unknown chain equipment")
-    for field in ("capacity","ticks","window","duration","strokes","speed_cap","boost","impact","core_impact"):
+    for field in ("capacity","ticks","window","duration","strokes","speed_cap","boost","impact","core_impact","shop_price","cup_coins","bonus_every","blast","kick","amplify","refund_speed"):
         check(type(data[field]) is int and data[field]>0, "invalid "+field)
     check(0 <= data["start"] <= data["capacity"] and data["ticks"]<=2400, "chain limits")
     for skill in data["skills"].values():
@@ -208,7 +208,7 @@ def validate_chain(data):
             seen.add(key)
             if kind=="switch" or (kind=="precision" and len(args)==4):
                 check(args[-1] in gates, "unknown gate")
-            check(len(args) in {"precision":[3,4],"coin":[3],"barrel":[3],"bank":[4],"bumper":[4],
+            check(len(args) in {"water":[3],"precision":[3,4],"coin":[3],"barrel":[3],"bank":[4],"bumper":[4],
                                 "switch":[4],"gate":[4],"crate":[4]}.get(kind,[]),
                   "invalid object")
 

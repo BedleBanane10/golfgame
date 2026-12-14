@@ -37,3 +37,7 @@ Godot Standard und typisiertes GDScript. Die Messbahn nutzt eine ebene Simulatio
 | Präsentation | Zustand/Ereignisse → Bild, Ton, HUD | Eigene lokale Effekte dürfen Regeln nicht ändern. UI-Fokus, Safe Area und Kontrast real testen. |
 
 Neue Verzeichnisse entstehen mit dem ersten getesteten Anwendungsfall. Seiteneffektfreie Regeln stehen vor Editorwerkzeugen. Profilieren, bevor native Erweiterungen oder eigener Renderer erwogen werden.
+
+## Chain Reaction
+
+Run koordiniert Regel 5. Der gekapselte Speicher user://chain_reaction.v1 verwendet Container 5 und akzeptiert nur die Startwahl, bis zu acht shot2-Kommandos mit tickgenauen Aktionen und vier Entscheidungen. Alte Container bleiben getrennt. Nur stabile Übergänge werden geschrieben. Sandbox-Runden sind ausgeschlossen. HoleSimulation fragt dieselben Sweep-Flächen wie die Vorschau ab und überspringt entfernte IDs. Chain verwaltet Schlag- und Bahndaten, BuildEffects übersetzt die registrierten Regeln. [Details](MILESTONE_CHAIN_REACTION.md).

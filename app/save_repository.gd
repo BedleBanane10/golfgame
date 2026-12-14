@@ -2,11 +2,14 @@ extends RefCounted
 
 const Run = preload("res://app/run.gd")
 const CONTENT = 3
+const CHAIN = "user://chain_reaction.v1"
 var path: String
+var experimental := false
 var warning := ""
 var verified_digest := ""
 
 func _init(file := "user://harbor.v3"):
+	experimental = file==CHAIN
 	path = ProjectSettings.globalize_path(file)
 
 func read(file: String):
@@ -19,7 +22,9 @@ func read(file: String):
 	var data = f.get_var(false)
 	if not data is Array or data.size()!=4 or not data[0] is int or not data[1] is int or not data[2] is Array:
 		return null
-	if data[0] == 3:
+	if experimental:
+		if data[0]!=5 or data[1]!=5 or data[2].size()>13: return null
+	elif data[0] == 3:
 		if data[1] not in [1,2] or f.get_length()>65536 or data[2].size()>64:
 			return null
 	elif data[0] != 4 or data[1] not in [CONTENT,4] or data[2].size()>512:
@@ -44,11 +49,12 @@ func resume():
 	return run
 
 func save(run) -> bool:
+	if experimental != (run.chain!=null) or (run.chain and run.chain.sandbox): return false
 	if run.s.phase == "ROLLING" or run.history.is_empty():
 		return false
 	var tmp := path+".tmp"
 	var f := FileAccess.open(tmp,FileAccess.WRITE)
-	if not f or not f.store_var([4 if run.s.rules >= 3 else 3,run.s.rules,run.history,run.snapshot()]):
+	if not f or not f.store_var([5 if experimental else (4 if run.s.rules >= 3 else 3),run.s.rules,run.history,run.snapshot()]):
 		return false
 	f.close()
 	if FileAccess.file_exists(path):

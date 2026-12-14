@@ -17,6 +17,7 @@ func start_chain(ball_id:String, skills:Array, index:=0, sandbox:=true) -> bool:
 	if not history.is_empty() or not c.cfg.balls.has(ball_id) or index<0 or index>=c.cfg.courses.size(): return false
 	for id in skills:
 		if not c.cfg.skills.has(id): return false
+	if not sandbox and (index!=1 or skills!=[c.cfg.balls[ball_id].start]): return false
 	chain = c
 	c.s = s
 	c.skills = skills.duplicate()
@@ -25,7 +26,7 @@ func start_chain(ball_id:String, skills:Array, index:=0, sandbox:=true) -> bool:
 	s.gear = ball_id
 	s.strokes = 99 if sandbox else int(c.cfg.strokes)
 	s.coins = 0
-	s.course = index+1
+	s.course = index+1 if sandbox else index
 	c.configure(hole,index)
 	history.append(["chain",ball_id,skills.duplicate(),index])
 	return true
@@ -232,7 +233,37 @@ func decide(id: String) -> bool:
 	history.append(["choice",id])
 	return true
 
+func chain_choice(id:String) -> bool:
+	if not chain or id not in s.offers or s.phase not in ["CR_REWARD","CR_SHOP"]: return false
+	var shop = s.phase=="CR_SHOP"
+	if shop and id!="skip":
+		if s.coins<chain.cfg.shop_price: return false
+		s.coins -= int(chain.cfg.shop_price)
+	if id in chain.cfg.skills: chain.skills.append(id)
+	elif id in chain.cfg.items: s.items.append(id)
+	elif id in chain.cfg.balls: s.gear = id
+	history.append(["pick",id])
+	s.offers = []
+	if not shop:
+		s.phase = "CR_SHOP"
+		for key in chain.cfg.balls:
+			if key!=s.gear: s.offers.append(key)
+		for key in chain.cfg.items:
+			if key not in s.items: s.offers.append(key)
+		s.offers.append("skip")
+	else:
+		hole = Hole.new()
+		s.course += 1
+		chain.configure(hole,s.course)
+		s.phase = "AIM"
+	return true
+
 func replay(cmd: Array) -> bool:
+	if s.rules==5:
+		if history.is_empty():
+			return cmd.size()==4 and cmd[0]=="chain" and cmd[1] is String and cmd[2] is Array and cmd[3] is int and start_chain(cmd[1],cmd[2],cmd[3],false)
+		if cmd.size()==2 and cmd[0]=="pick" and cmd[1] is String: return chain_choice(cmd[1])
+		if cmd.size()!=4 or cmd[0]!="shot2": return false
 	if cmd.size() == 4 and cmd[0] == "trial":
 		return s.rules == 4 and cmd[1] is int and cmd[1] == Trial.Data.data.seed and cmd[2] is String and cmd[3] is String and start_trial(cmd[2],cmd[3])
 	if cmd.size() == 3 and cmd[0] == "prepare":
@@ -245,7 +276,7 @@ func replay(cmd: Array) -> bool:
 		return false
 	var actions := []
 	if s.rules >= 3:
-		if not cmd[3] is Array or cmd[3].size() > 1:
+		if not cmd[3] is Array or cmd[3].size() > (7 if chain else 1):
 			return false
 		actions = cmd[3]
 	elif not cmd[3] is int or cmd[3] < -1:
@@ -253,7 +284,7 @@ func replay(cmd: Array) -> bool:
 	elif cmd[3] >= 0:
 		actions.append([cmd[3], "ability.brake"])
 	for action in actions:
-		if not action is Array or action.size() != 2 or not action[0] is int or action[0] < 0 or action[0] >= 1200 or not action[1] is String or action[1] != (trial.roll if trial else Trial.BRAKE):
+		if not action is Array or action.size() != 2 or not action[0] is int or action[0] < 0 or action[0] >= (chain.cfg.ticks if chain else 1200) or not action[1] is String or (not chain and action[1] != (trial.roll if trial else Trial.BRAKE)):
 			return false
 	if not shoot(cmd[1],cmd[2]):
 		return false
@@ -261,8 +292,8 @@ func replay(cmd: Array) -> bool:
 	replay_hole.old_contact = cmd[0]=="shot"
 	history.back()[0] = cmd[0]
 	var cursor := 0
-	while s.phase == "ROLLING" and ticks < 1200:
-		if cursor < actions.size() and ticks == actions[cursor][0]:
+	while s.phase == "ROLLING" and ticks < (chain.cfg.ticks if chain else 1200):
+		while cursor < actions.size() and ticks == actions[cursor][0]:
 			if not activate_ability(actions[cursor][1]):
 				return false
 			cursor += 1
@@ -271,6 +302,8 @@ func replay(cmd: Array) -> bool:
 	return s.phase != "ROLLING" and history.back()[3] == cmd[3]
 
 func snapshot() -> Array:
+	if chain:
+		return [s.phase,s.course,s.gear,s.coins,s.strokes,s.shots,s.paid,s.items,s.offers,hole.ball,chain.skills,chain.gone]
 	var data = [plan.snapshot(),s.phase,s.course,s.route,s.strokes,s.coins,s.gear,s.items,s.offers,s.layout,s.armor,s.rescued,s.paid,hole.ball,hole.brake_ready,hole.contract_id,hole.paid]
 	if s.rules>=2: data.append([s.extra_choice,s.abandoned,s.boss_entry,s.events])
 	if s.rules >= 3: data.append(int(Inventory.Effects.Catalog.data.version))

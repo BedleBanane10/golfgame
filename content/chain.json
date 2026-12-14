@@ -137,6 +137,260 @@
      20
     ]
    ]
+  },
+  {
+   "name": "Flipperdock",
+   "tee": [
+    12,
+    46
+   ],
+   "cup": [
+    135,
+    22
+   ],
+   "hint": "Rosa wirft zurück · Gelb lädt · oben liegt eine Münzkette",
+   "objects": [
+    [
+     "west",
+     "bank",
+     18,
+     10,
+     56,
+     4
+    ],
+    [
+     "ost",
+     "bank",
+     73,
+     6,
+     124,
+     6
+    ],
+    [
+     "kai",
+     "bank",
+     56,
+     59,
+     125,
+     55
+    ],
+    [
+     "rot",
+     "bumper",
+     51,
+     23,
+     5,
+     130
+    ],
+    [
+     "puffer",
+     "bumper",
+     105,
+     42,
+     5,
+     119
+    ],
+    [
+     "ziel",
+     "precision",
+     72,
+     47,
+     7
+    ],
+    [
+     "gold_a",
+     "coin",
+     42,
+     15,
+     3
+    ],
+    [
+     "gold_b",
+     "coin",
+     60,
+     12,
+     3
+    ],
+    [
+     "gold_c",
+     "coin",
+     79,
+     12,
+     3
+    ],
+    [
+     "gold_d",
+     "coin",
+     93,
+     50,
+     3
+    ]
+   ]
+  },
+  {
+   "name": "Die Schleuse",
+   "tee": [
+    12,
+    40
+   ],
+   "cup": [
+    135,
+    40
+   ],
+   "hint": "Unten sicher vorbei · Ring oder Pfeil öffnet das Tor · Wasser setzt zurück",
+   "objects": [
+    [
+     "tor",
+     "gate",
+     83,
+     15,
+     83,
+     45
+    ],
+    [
+     "ziel",
+     "precision",
+     56,
+     40,
+     8,
+     "tor"
+    ],
+    [
+     "hebel",
+     "switch",
+     39,
+     14,
+     5,
+     "tor"
+    ],
+    [
+     "wasser",
+     "water",
+     65,
+     9,
+     10
+    ],
+    [
+     "west",
+     "bank",
+     14,
+     5,
+     49,
+     5
+    ],
+    [
+     "kai",
+     "bank",
+     52,
+     61,
+     119,
+     61
+    ],
+    [
+     "rot",
+     "bumper",
+     111,
+     14,
+     5,
+     115
+    ],
+    [
+     "gold_a",
+     "coin",
+     76,
+     28,
+     4
+    ],
+    [
+     "gold_b",
+     "coin",
+     105,
+     37,
+     4
+    ]
+   ]
+  },
+  {
+   "name": "Schrottlager",
+   "tee": [
+    12,
+    32
+   ],
+   "cup": [
+    135,
+    32
+   ],
+   "hint": "Kisten durchbrechen oder oben umgehen · Fässer sprengen den Weg frei",
+   "objects": [
+    [
+     "lager",
+     "crate",
+     66,
+     22,
+     66,
+     44
+    ],
+    [
+     "fass",
+     "barrel",
+     57,
+     48,
+     3
+    ],
+    [
+     "tonne",
+     "barrel",
+     73,
+     49,
+     3
+    ],
+    [
+     "last",
+     "crate",
+     82,
+     27,
+     82,
+     44
+    ],
+    [
+     "ziel",
+     "precision",
+     43,
+     14,
+     7
+    ],
+    [
+     "kai",
+     "bank",
+     18,
+     5,
+     104,
+     5
+    ],
+    [
+     "west",
+     "bank",
+     85,
+     59,
+     133,
+     59
+    ],
+    [
+     "gold_a",
+     "coin",
+     98,
+     33,
+     4
+    ],
+    [
+     "rot",
+     "bumper",
+     113,
+     51,
+     5,
+     105
+    ]
+   ]
   }
  ],
  "blast": 18,
@@ -181,5 +435,7 @@
    "op": "wave",
    "hint": "Die erste Zerstörung je Schlag sprengt Nachbarobjekte im Ring für Abkürzungen."
   }
- }
+ },
+ "shop_price": 2,
+ "cup_coins": 1
 }
