@@ -2,6 +2,7 @@ extends "res://app/hole.gd"
 const Sweep = preload("res://app/sweep.gd")
 const Boss = preload("res://app/boss_encounter.gd")
 const Courses = preload("res://content/courses.json")
+var chain
 var rails := []
 var cups := {}
 var course := ""
@@ -52,6 +53,7 @@ func shoot(dir: Vector2, power: float) -> bool:
 
 func step(dt: float) -> void:
 	if state!=State.ROLL or dt<=0: return
+	if chain and chain.before_step(self): return
 	if not trial and course=="green" and drag==DRAG and capture==CAPTURE_SPEED:
 		var before := velocity
 		super.step(dt)
@@ -84,12 +86,15 @@ func step(dt: float) -> void:
 				t = hit.x
 				normal = Vector2(hit.y,hit.z)
 				kind = "plate"
+		var target
 		for surface in surfaces:
+			if chain and chain.gone.has(surface[3]): continue
 			var hit := Sweep.rail(ball,delta,surface[0],surface[1],surface[2])
 			if hit.x<t:
 				t = hit.x
 				normal = Vector2(hit.y,hit.z)
 				kind = "rail"
+				target = surface
 		var travel := delta * minf(t,1)
 		if not locked_shot and not old_contact:
 			for id in cups:
@@ -109,12 +114,18 @@ func step(dt: float) -> void:
 				elif kind=="rail":
 					banks+=1
 					last_hit = ball
+				if chain and chain.contact(self,target,normal):
+					remaining *= 1-t
+					speed = velocity.length()
+					delta = velocity*remaining
+					continue
 				velocity -= (1+equipment.wall_retention)*velocity.dot(normal)*normal
 				if trial and kind=="rail": trial.bank(self)
 				ball += normal*0.0001
 		remaining *= 1-t
 		speed = velocity.length()
 		delta = velocity*remaining
+	if chain and chain.after_move(self): return
 	if trial: trial.after_move(self)
 	if old_contact and not locked_shot:
 		var limit := OLD_LIMIT * (capture / CAPTURE_SPEED)
@@ -136,6 +147,7 @@ func projection(dir: Vector2, distance: float) -> Array:
 	var best := 1.0
 	var normal := Vector2.ZERO
 	for surface in surfaces:
+		if chain and chain.gone.has(surface[3]): continue
 		var hit := Sweep.rail(ball,dir*distance,surface[0],surface[1],surface[2])
 		if hit.x<best:
 			best = hit.x

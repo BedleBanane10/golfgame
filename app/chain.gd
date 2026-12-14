@@ -1,0 +1,147 @@
+extends RefCounted
+const Data = preload("res://content/chain.json")
+const Rewards = preload("res://app/rewards.gd")
+var cfg = Data.data
+var s
+var course
+var skills := []
+var energy := 0
+var ticks := 0
+var uses := {}
+var spent := {}
+var gone := {}
+var inside := {}
+var core := 0
+var window := 0
+var heading := Vector2.RIGHT
+var log_events := []
+var sandbox := false
+var flash := {}
+
+func configure(h,index):
+	course = cfg.courses[index]
+	gone.clear()
+	inside.clear()
+	flash.clear()
+	h.configure("green")
+	h.course = "chain"
+	h.cups = {"finish":point(course.cup)}
+	h.ball = point(course.tee)
+	h.strokes_left = s.strokes
+	h.choose(h.REBOUND if s.gear=="bank" else h.GLOVE)
+	h.brake_ready = false
+	h.chain = self
+	for i in h.surfaces.size(): h.surfaces[i].append("edge%d"%i)
+	for o in course.objects:
+		if o[1] in ["bank","crate"]:
+			h.surfaces.append([point(o,2),point(o,4),h.RADIUS+1,o[0],o])
+
+func point(a,i:=0) -> Vector2:
+	return Vector2(a[i],a[i+1])
+
+func begin(h):
+	ticks = 0
+	window = 0
+	core = 0
+	energy = int(cfg.start)
+	uses.clear()
+	spent.clear()
+	log_events.clear()
+	flash.clear()
+	heading = h.velocity.normalized()
+	event("start","tee",h.ball)
+
+func event(kind,id,pos,value:=0):
+	log_events.append([s.shots,ticks,log_events.size(),kind,id,pos,value])
+	flash[id] = ticks
+
+func gain(id,pos,n):
+	var actual = mini(int(cfg.capacity)-energy,int(n))
+	if actual>0:
+		energy += actual
+		event("energy",id,pos,actual)
+
+func coin(id,pos,n:=1):
+	if Rewards.grant(s,"cr%d/"%s.course+id,n,0):
+		event("coin",id,pos,n)
+
+func can(h,id) -> bool:
+	if s.phase!="ROLLING" or id not in skills: return false
+	var a = cfg.skills[id]
+	return energy>=a.cost and uses.get(id,0)<a.limit and (id!="core" or core==0) and (not h.velocity.is_zero_approx() or (window>0 and id=="boost"))
+
+func activate(h,id) -> bool:
+	if not can(h,id): return false
+	energy -= int(cfg.skills[id].cost)
+	uses[id] = uses.get(id,0)+1
+	event("cost",id,h.ball,-int(cfg.skills[id].cost))
+	match id:
+		"brake": h.velocity *= h.GLOVE.brake_retention
+		"boost":
+			window = 0
+			h.velocity = heading*minf(cfg.speed_cap,h.velocity.length()+cfg.boost)
+		"core": core = int(cfg.duration)
+	event("ability",id,h.ball)
+	return true
+
+func before_step(h) -> bool:
+	ticks += 1
+	if ticks>=cfg.ticks:
+		h.velocity = Vector2.ZERO
+		window = 0
+		return false
+	if window>0:
+		window -= 1
+		return window>0
+	return false
+
+func contact(h,surface,normal) -> bool:
+	var id = surface[3]
+	if surface.size()==4:
+		event("rail",id,h.ball)
+		return false
+	var o = surface[4]
+	event("hit",id,h.ball)
+	if o[1]=="crate":
+		var impact = -h.velocity.dot(normal)
+		if (core>0 and impact>=cfg.core_impact) or (s.gear=="break" and impact>=cfg.impact):
+			gone[id] = true
+			event("destroy",id,h.ball)
+			coin(id,h.ball)
+			if cfg.balls[s.gear].on=="destroy": gain(id,h.ball,cfg.balls[s.gear].gain)
+			return true
+	elif not spent.has(id):
+		spent[id] = true
+		event("bank",id,h.ball)
+		if cfg.balls[s.gear].on=="bank": gain(id,h.ball,cfg.balls[s.gear].gain)
+	return false
+
+func after_move(h) -> bool:
+	core = maxi(0,core-1)
+	if not h.velocity.is_zero_approx(): heading = h.velocity.normalized()
+	for o in course.objects:
+		if o[1]!="precision" or gone.has(o[0]): continue
+		var id = o[0]
+		if h.ball.distance_squared_to(point(o,2))>o[4]*o[4]:
+			if inside.erase(id): event("miss",id,h.ball)
+			continue
+		if not inside.has(id):
+			inside[id] = true
+			event("enter",id,h.ball)
+		if not h.velocity.is_zero_approx() or ticks>=cfg.ticks: continue
+		gone[id] = true
+		event("precision",id,h.ball)
+		if cfg.balls[s.gear].on=="precision" and "boost" in skills and uses.get("boost",0)<cfg.skills.boost.limit:
+			gain(id,h.ball,cfg.balls[s.gear].gain)
+			window = int(cfg.window)
+			return true
+		coin(id,h.ball)
+	return false
+
+func finish(h):
+	var win = h.state==h.State.HOLED
+	event("cup" if win else "rest","ball",h.ball)
+	event("end","ball",h.ball)
+	energy = 0
+	core = 0
+	s.phase = "VICTORY" if win else ("DEFEAT" if s.strokes==0 else "AIM")

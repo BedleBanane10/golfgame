@@ -1,5 +1,9 @@
 # Hafengrün
 
+**Chain Reaction · Experiment 0.13.0 · Build 47** · [Testdownloads](https://github.com/BedleBanane10/golfgame/releases/tag/v0.13.0-cr.47) · [Anleitung und Teststand](docs/MILESTONE_CHAIN_REACTION.md) · [Stabile IPA 0.12.0](https://github.com/BedleBanane10/golfgame/releases/download/v0.12.0-build.46/Hafengruen-0.12.0-Build-46-LiveContainer.ipa)
+
+Versuchsdock mit drei Ballmodulen. Während des Rollens X für Bremse, A für Schub und Y für Kern oder die Schaltflächen drücken. Geräteprüfung offen.
+
 **0.12.0 · [Spielprobe mit drei Startausrüstungen](docs/releases/0.12.0.md)**
 
 Im Menü „Build-Test · 17“ wählen. Zwölf passive Gegenstände, vier Fähigkeiten und zwei frühe Funde auf den vier bekannten Bahnen. „Neue Hafenrunde“ öffnet die Klassikrunde. Die Spielprobe verwendet Container 4 mit Regel 4 und benötigt zum Fortsetzen mindestens 0.12.0. Persönliche Geräteprüfung und Abnahme stehen aus.

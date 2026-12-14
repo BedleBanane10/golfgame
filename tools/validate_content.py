@@ -184,6 +184,27 @@ def validate_trial(data, stock):
               (room == 'SHOP' or 'cash' not in ids), 'invalid trial pool')
 
 
+def validate_chain(data):
+    check(set(data["balls"]) == {"bank","stop","break"} and
+          set(data["skills"]) == {"boost","brake","core"}, "unknown chain equipment")
+    for field in ("capacity","ticks","window","duration","strokes","speed_cap","boost","impact","core_impact"):
+        check(type(data[field]) is int and data[field]>0, "invalid "+field)
+    check(0 <= data["start"] <= data["capacity"] and data["ticks"]<=2400, "chain limits")
+    for skill in data["skills"].values():
+        check(all(type(skill[k]) is int and 1 <= skill[k] <= n
+                  for k,n in [("cost",data["capacity"]),("limit",3)]), "invalid ability")
+    for ball in data["balls"].values():
+        check(ball["on"] in {"bank","precision","destroy"} and ball["start"] in data["skills"]
+              and type(ball["gain"]) is int and ball["gain"]>0, "unknown trigger or ability")
+    for course in data["courses"]:
+        seen = set()
+        for key,kind,*args in course["objects"]:
+            check(KEY.fullmatch(key) and key not in seen and not key.startswith("edge"), "duplicate or invalid id")
+            seen.add(key)
+            check(kind in {"bank","precision","crate"} and len(args)==(3 if kind=="precision" else 4),
+                  "invalid object")
+
+
 def validate_harbor(root):
     """Only registered run operations and fixed exit IDs can enter a player build."""
     courses = load(root / 'courses.json')
@@ -225,6 +246,7 @@ def validate_harbor(root):
         check(name and text and type(price) is int and 0 < price <= 9 and
               type(amount) in (int, float) and 0 < amount <= 2, 'invalid item')
     check(0 < economy['start'] <= economy['cap'] <= 24 and economy['coins'] >= 0, 'invalid budget')
+    validate_chain(load(root / "chain.json"))
     validate_builds(load(root / 'builds.json'), economy['stock'])
     validate_trial(load(root / "trial.json"), economy["stock"])
     jobs = load(root / 'contracts/hafengruen.json')['offers']

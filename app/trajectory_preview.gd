@@ -13,6 +13,7 @@ static func segment(start:Vector2, delta:Vector2, surfaces, cups, drag:float, li
 	var kind := "stop"
 	var normal := Vector2.ZERO
 	for surface in surfaces:
+		if sim and sim.chain and sim.chain.gone.has(surface[3]): continue
 		var h = Sweep.rail(start,delta,surface[0],surface[1],surface[2])
 		if h.x<=t:
 			t=h.x

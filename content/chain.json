@@ -1,0 +1,17 @@
+{
+ "start":2,"capacity":6,"ticks":2400,"window":150,"speed_cap":175,"impact":78,"core_impact":28,"boost":42,"duration":144,"strokes":8,
+ "balls":{
+  "bank":{"name":"Abprallball","start":"boost","on":"bank","gain":1,"hint":"Jede gelbe Bande gibt einmal pro Schlag 1 Energie für längere Wege."},
+  "stop":{"name":"Bremsball","start":"brake","on":"precision","gain":2,"hint":"Im Zielring stoppen. Einmal je Ring +2 Energie zum Neustart mit Schub, sonst eine Münze."},
+  "break":{"name":"Abrissball","start":"core","on":"destroy","gain":2,"hint":"Kisten ab 78 m/s durchbrechen. Je Trümmerteil einmal +2 Energie für Abkürzungen."}
+ },
+ "skills":{
+  "brake":{"name":"Bremse","cost":1,"limit":2,"hint":"Beim Rollen auf 27 % abbremsen. Zweimal pro Schlag für genaue Stopps."},
+  "boost":{"name":"Schub","cost":2,"limit":3,"hint":"In Fahrtrichtung beschleunigen. Dreimal pro Schlag für Umwege oder Neustart im Ring."},
+  "core":{"name":"Kern","cost":2,"limit":2,"hint":"1,2 s lang Kisten ab 28 m/s durchbrechen. Zweimal pro Schlag für Abkürzungen."}
+ },
+ "courses":[
+ {"name":"Versuchsdock","tee":[14,40],"cup":[134,24],"hint":"Gelb lädt · im Ring stoppen · Kiste mit Tempo brechen",
+ "objects":[["nord","bank",26,6,76,6],["sued","bank",48,58,117,58],["ziel","precision",62,39,8],["holz","crate",83,12,83,27]]}
+ ]
+}

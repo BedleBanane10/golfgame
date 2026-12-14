@@ -10,6 +10,25 @@ var history := []
 var ticks := 0
 const Trial = preload("res://app/trial.gd")
 var trial
+var chain
+
+func start_chain(ball_id:String, skills:Array, index:=0, sandbox:=true) -> bool:
+	var c = preload("res://app/chain.gd").new()
+	if not history.is_empty() or not c.cfg.balls.has(ball_id) or index<0 or index>=c.cfg.courses.size(): return false
+	for id in skills:
+		if not c.cfg.skills.has(id): return false
+	chain = c
+	c.s = s
+	c.skills = skills.duplicate()
+	c.sandbox = sandbox
+	s.rules = 5
+	s.gear = ball_id
+	s.strokes = 99 if sandbox else int(c.cfg.strokes)
+	s.coins = 0
+	s.course = index+1
+	c.configure(hole,index)
+	history.append(["chain",ball_id,skills.duplicate(),index])
+	return true
 
 func start_trial(gear: String, contract: String) -> bool:
 	if not history.is_empty() or not Trial.Data.data.gear.has(gear): return false
@@ -88,14 +107,17 @@ func shoot(direction: Vector2, power: float) -> bool:
 	s.strokes -= 1
 	s.shots += 1
 	s.phase = "ROLLING"
+	if chain: chain.begin(hole)
 	return true
 
 func brake() -> bool:
-	return activate_ability("ability.brake")
+	return activate_ability("brake" if chain else "ability.brake")
 
 func activate_ability(id: String) -> bool:
 	if s.phase != "ROLLING": return false
-	if trial:
+	if chain:
+		if not chain.activate(hole,id): return false
+	elif trial:
 		if not trial.activate(hole,id): return false
 	elif id != "ability.brake" or not hole.brake():
 		return false
@@ -111,6 +133,9 @@ func tick() -> void:
 	ticks += 1
 	hole.step(1.0/120)
 	if hole.state == Hole.State.ROLL:
+		return
+	if chain:
+		chain.finish(hole)
 		return
 	s.phase = "RESOLVING"
 	if trial:
