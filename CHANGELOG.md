@@ -1,5 +1,9 @@
 # Änderungen
 
+## Unveröffentlicht
+
+* Entwicklungsauftrag und Abnahme für SIM-001 bis SIM-006 dokumentiert. Build 49 bleibt unverändert.
+
 ## 0.15.0 · Experiment 49
 
 CR-003 ergänzt Flipperdock, Schleuse, Schrottlager, Mini-Run, freie Funde, Shop, Sandbox und einen getrennten Spielstand. Felix’ Abnahme steht aus.

@@ -1,5 +1,7 @@
 # Chain Reaction
 
+> **Historischer Stand der Builds 47–49.** Die bisherigen Energiequellen, bedingten Itemeffekte und die Reihenfolge CR-004/005 sind als Vorgabe überholt. Bei Widersprüchen gilt der [Gameplay-Auftrag](GAMEPLAY_REWORK.md). Persönliche Abnahme nach SIM-006 vor weiterer Contentproduktion.
+
 Hypothese: Auf derselben Bahn lohnt sich je nach Ball ein Umweg über die gelben Banden, ein kontrollierter Stopp oder ein Durchbruch. Verglichen wird mit dem Bremshandschuh aus Build 46. Erfolg bedeutet freiwillige Routenwechsel bei verständlichem Energieverbrauch.
 
 ## CR-001 · 0.13.0 · Build 47

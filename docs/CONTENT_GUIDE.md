@@ -1,5 +1,11 @@
 # Content hinzufügen
 
+## Vorgaben für SIM-003 und SIM-005
+
+Der [Gameplay-Auftrag](GAMEPLAY_REWORK.md) ersetzt widersprüchliche ältere Item- und Bahnregeln für Chain Reaction. Pro alter ID Entscheidung und Umgang mit gespeicherten Referenzen festhalten. Jedes Statistik-, Aktiv- oder Spezial-Item in einem Satz erklären und einzeln testen. Nur registrierte Effekte verwenden. Stufen verbessern dieselbe Eigenschaft. Beispiele im Auftrag sind keine Mindeststückzahlen.
+
+Für jede Bahn eine direkte Linie ohne Pflichtausrüstung und einen lohnenden Umweg belegen. Freie und freigesetzte Kugeln brauchen bahnweit eindeutige IDs. Ressourcen und Freisetzungen auf doppelte Belohnungen prüfen.
+
 ## Spielprobe 0.12.0
 
 content/trial.json ergänzt den klassischen Pool um sechs zusätzliche passive Teile und vier registrierte Fähigkeiten. Die Werte und Angebote der Vergleichsrunde sind für reproduzierbare Versuche festgelegt. Bei Regeländerungen müssen Katalogversion, Validator und Referenzfälle zusammen geprüft werden.

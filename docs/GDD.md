@@ -1,5 +1,13 @@
 # Golf-Roguelite · Spielentwurf
 
+## Verbindliches Ziel für Chain Reaction
+
+[Einfache Regeln, verständliche Gegenstände, komplexe Spielmöglichkeiten](GAMEPLAY_REWORK.md). Die buildabhängige Aufladung und verschachtelte Itembedingungen aus [Build 49](MILESTONE_CHAIN_REACTION.md) sind überholt. Die Hafenrunde bleibt getrennt.
+
+Jeder Ball startet pro Schlag mit 2 von 6 Energiepunkten. Jede Kugel bringt grundsätzlich 1 Punkt und verschwindet für diese Bahn. Restenergie verfällt. Münzen bleiben getrennt. Aktive Fähigkeiten kosten Energie. Das Golfbag erklärt wirksame Werte und zeigt Änderungen vor der Bestätigung. Freie Kombinationen bleiben erhalten.
+
+**Spielprobe** · Gegenüber Build 49 sollen Spieler nach einem Versuch die Aufladung erklären und auf derselben Bahn je nach Ausrüstung bewusst zwischen direkter Linie und Ressourcenweg wählen können.
+
 ## Spielbare Regeln 0.12.0
 
 [Build-Test mit Seed 17](releases/0.12.0.md) und Klassikrunde übernehmen direkte Züge, eingeblendete Kraft und ausrüstungsabhängige Abprallvorschau aus [Build 44](KRAFT.md). Nur der Build-Test bietet Lotsenball, frühe Funde und die Auswahl der Rolltaste und Zielboje am ersten Halt.
@@ -53,7 +61,3 @@ Die Entscheidungen stammen aus dem historischen Hauptdokument, den sieben Design
 | Zwei Trefferwege am Boss, genau zwei Truhenangebote, Zahl der Aufträge, fünf Startschläge und Werte für Reibung und Bremsstärke sind Testentwürfe. | Datenversion pro Versuch festhalten. Änderungen an der zentralen Regel zuerst vorlegen. |
 
 Der visuelle Entwurf verwendet in der Stilprobe eigene Formen, Farbflächen, Animationen und Klänge. Die Referenz *Dave the Diver* beschreibt Wärme und Charme. Ein Motiv wie ein Hafen bleibt ein Vorschlag. Detailumfang und Art Direction werden anhand der Silhouette bei tatsächlicher Spielgröße entschieden.
-
-## Experiment 0.15.0
-
-[Chain Reaction](MILESTONE_CHAIN_REACTION.md) verbindet aktive Fähigkeiten mit Energie aus Bahninteraktionen. CR-001 bis CR-003 sind lokal spielbar. CR-004 benötigt die persönliche Abnahme. Die Hafenrunde bleibt getrennt.

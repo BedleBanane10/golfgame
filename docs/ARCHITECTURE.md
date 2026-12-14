@@ -1,5 +1,13 @@
 # Architektur
 
+## Zielarchitektur für [SIM](GAMEPLAY_REWORK.md)
+
+Der Abschnitt „Chain Reaction“ beschreibt Build 49. Dessen ballabhängige Energiepfade sind überholt. In `app/chain.gd` bleiben Start und Verbrauch schlagbezogen. Die Simulation hält eingesammelte Kugel-IDs bis zum Bahnwechsel fest. Darstellung und Vorschau dürfen keine Sammelereignisse auslösen.
+
+Ein gemeinsamer Rechner liefert aus validierten Definitionen und Ausrüstung pro Statistik Grundwert, Beiträge und begrenztes, gerundetes Ergebnis. Simulation, Angebote, Shop und Golfbag lesen dieses Ergebnis. Vorschauen rechnen mit einer Kopie ohne Fortschreiben des Zufallsgenerators. Die Glücksformel mit der Angebotslogik dokumentieren und testen.
+
+Regel 5 rekonstruiert den Run aus Kommandos. Vor der Regeländerung einen alten Speicherstand als Testfall sichern. Die Migration muss eine abweichende Wiedergabe alter Schläge und doppelte Belohnungen verhindern.
+
 ## 0.12.0 · Vergleich
 
 Run.start_trial initialisiert Regel 4 im Container 4. FIRST, HALT, MANEUVER und BUOY sind stabile Phasen mit genau einer Auswahl. prepare speichert Bojenentfernung und Ruderseite. Die Rollaktion wird im Schlagprotokoll am Simulationstick festgehalten. Trial gruppiert Zusatzregeln beim Bahnstart, verarbeitet Geschwindigkeitswechsel und liefert eine Vorschau ohne Ressourcenverbrauch. Die Kontaktprüfung folgt der Segmentregel aus Build 44. Das bisherige shot-Format nutzt beim Replay weiterhin die alte Kontaktprüfung.

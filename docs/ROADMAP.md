@@ -1,5 +1,26 @@
 # Von der Prüf-App bis zur Veröffentlichung
 
+## Nächster Meilenstein · Gameplay-Rework
+
+**Vorbereitet, Umsetzung offen.** Der [vollständige Auftrag](GAMEPLAY_REWORK.md) ersetzt widersprüchliche Vorgaben aus [Chain Reaction](MILESTONE_CHAIN_REACTION.md). Die alte Warteposition CR-004 ist überholt. Die persönliche Gameplay-Abnahme folgt auf SIM-006. Ältere Phasen und Mengenziele weiter unten sind Hintergrund für die spätere Planung.
+
+### Startauftrag für den Zielmodus
+
+Arbeite auf `sim/gameplay-rework` ab dem dokumentierten Stand von `experiment/chain-reaction` (Build 49, `d2ec632`). Lies AGENTS.md und docs/GAMEPLAY_REWORK.md. Setze SIM-001 bis SIM-006 in dieser Reihenfolge eigenständig um. Halte je Schritt Commit, Testbefehl, Ergebnis, offene Nachweise und gegebenenfalls Release-Link fest. Beende die Arbeit mit dem geprüften Testrelease zur persönlichen Abnahme. Warte danach auf Feedback.
+
+| Offen | Arbeit und Abschlussnachweis |
+|---|---|
+| SIM-001 · Energie | Vorher Regressionen in `tests/chain.gd`, `chain_input.gd` und `chain_run.gd` erfassen und alten Spielstand sichern. In `app/chain.gd` Bremsrückgabe, Kontaktserien, Bumper-, Banden-, Präzisions- und Zerstörungsgewinne durch Kugelkontakt ersetzen. Werte aus `content/chain.json`. Für jeden Ball Start 2/6, +1, Grenze, Kosten, Schlagreset und einmalige Aufnahme je Bahn prüfen. |
+| SIM-002 · Statistik | Gemeinsame Berechnung und Contentvalidierung. Kombinationen, Grenzen, Rundung und Einfluss von Glück auf zukünftige Angebote mit festen Seeds belegen. |
+| SIM-003 · Items | Alle bisherigen IDs gemäß Abschnitt 9 bewerten. Kleinen Pool, Ballmerkmale und Stufen einzeln sowie kombiniert prüfen. |
+| SIM-004 · Golfbag | Vier Statistikgruppen und Herkunft anzeigen. Für alle sechs Änderungen Vorschau gegen bestätigtes Ergebnis prüfen. Abbruch lässt Run und Zufallsfolge unverändert. Touch, Maus und Controller prüfen. |
+| SIM-005 · Bahnen | In Flipperdock, Schleuse und Schrottlager direkte und alternative Linien mit reproduzierbaren Schlägen vergleichen. Ressourcen, Schlagkosten und Stillstand erfassen. |
+| SIM-006 · Abnahme | Migration, Belohnungen, Replays, Eingaben, Lesbarkeit und Frametimes gegen Build 49 prüfen. Vollständige Regressionen und Exporte gemäß AGENTS.md. Reale Geräteversuche getrennt ausweisen. Spielprobe gemäß [GDD](GDD.md) vorlegen. |
+
+Nach jedem abgeschlossenen spielbaren Abschnitt GitHub-Release mit Tag, Latest-Markierung, Release Notes, unsignierter ARM64-LiveContainer-IPA, Windows- und Xogot-ZIP sowie SHA256SUMS.txt bereitstellen. Downloads und Prüfsummen prüfen, stabile Releases erhalten. README und CHANGELOG fortschreiben. Keine kostenpflichtigen Dienste ohne Freigabe.
+
+## Frühere Planung und Ausblick
+
 ## 0.12.0 · Persönlicher Spieltest
 
 [Vergleich der drei Startausrüstungen](releases/0.12.0.md) auf den vier bisherigen Bahnen. Die persönliche Freigabe für den nächsten Umfang steht aus.
@@ -49,7 +70,3 @@ Freischaltungen erweitern Funde, Startteile und Golfbag. In der Alpha Exposition
 **Arbeitsbudget.** Nach drei ausgelieferten Beispielfunden Zeit für Daten, Code, Bild, Klang, Tests, Review und Nacharbeit je Einheit protokollieren. Formel: verbleibende Stückzahl je Familie × beobachtete Medianzeit plus dokumentierter Integrations- und Spieltestaufwand. Für Bosse und Biome separat kalkulieren. Simulierte Schläge ersetzen weder externe Tester noch Zugang zu Leistungsmessungen. Einen Kalendertag- oder Verkaufsplan erst aus diesen Daten ableiten.
 
 **Stand 3. Dezember 2026.** Phase 1 ist mit dem persönlichen iPhone-Test zu Build 6 abgeschlossen. Phase 2 läuft. Der Vergleich von Direkt-, Banden- und Bremsschlag ist im [Prüfprotokoll](PROBE_RESULTS.md#referenzschläge-für-phase-2) dokumentiert. Der spielbare Vergleich der beiden Startausrüstungen und die Messung auf echter Hardware folgen.
-
-## Experiment 0.15.0
-
-[Chain Reaction](MILESTONE_CHAIN_REACTION.md) verbindet aktive Fähigkeiten mit Energie aus Bahninteraktionen. CR-001 bis CR-003 sind lokal spielbar. CR-004 benötigt die persönliche Abnahme. Die Hafenrunde bleibt getrennt.
