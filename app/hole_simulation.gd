@@ -120,6 +120,7 @@ func step(dt: float) -> void:
 					delta = velocity*remaining
 					continue
 				velocity -= (1+equipment.wall_retention)*velocity.dot(normal)*normal
+				if chain: chain.rebound(self)
 				if trial and kind=="rail": trial.bank(self)
 				ball += normal*0.0001
 		remaining *= 1-t

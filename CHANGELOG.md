@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.14.0 · Experiment 48
+
+CR-002 ergänzt Schalter, echte Toröffnung, Bumper, Sprengketten und sechs passive Gegenstände.
+
 ## 0.13.0 · Experiment 47
 
 CR-001 bringt das Versuchsdock mit Schlagenergie, drei frei testbaren Fähigkeiten, Energiebanden, Präzisionsring und zerstörbarer Kiste.

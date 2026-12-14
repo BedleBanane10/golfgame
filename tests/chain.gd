@@ -4,6 +4,7 @@ func _initialize():
 	call_deferred("test")
 
 func test():
+	world()
 	var ui = load("res://app/harbor.tscn").instantiate()
 	root.add_child(ui)
 	ui.chain_menu()
@@ -46,3 +47,23 @@ func test():
 			assert(r.shoot(Vector2.LEFT,0.1) and c.energy==2)
 	print("CHAIN OK")
 	quit()
+
+func world():
+	var r = Run.new()
+	r.s.items = ["wave","scrap","generator","regen","fine","amp"]
+	assert(r.start_chain("break",["brake","core","boost"]))
+	assert(r.shoot(Vector2.RIGHT,1))
+	var c = r.chain
+	var h = r.hole
+	assert(r.brake() and c.energy==2)
+	c.demolish(h,c.course.objects[3])
+	assert(c.gone.has("holz") and c.gone.has("fass") and c.gone.has("last"))
+	assert(r.s.coins==4 and c.energy==6)
+	c.demolish(h,c.course.objects[3])
+	assert(r.s.coins==4)
+	h.ball = Vector2(54,16)
+	r.tick()
+	assert(c.gone.has("tor"))
+	assert(r.activate_ability("boost") and c.armed)
+	c.contact(h,h.surfaces[7],Vector2.UP)
+	assert(not c.armed and h.velocity.y<0 and h.velocity.length()<=c.cfg.speed_cap)

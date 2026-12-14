@@ -17,9 +17,17 @@ var heading := Vector2.RIGHT
 var log_events := []
 var sandbox := false
 var flash := {}
+var effects := {}
+var armed := false
+var notices := 0
+
+func equip():
+	effects = preload("res://app/build_effects.gd").chain_ops(s.items,cfg.items)
+
 
 func configure(h,index):
 	course = cfg.courses[index]
+	equip()
 	gone.clear()
 	inside.clear()
 	flash.clear()
@@ -33,14 +41,17 @@ func configure(h,index):
 	h.chain = self
 	for i in h.surfaces.size(): h.surfaces[i].append("edge%d"%i)
 	for o in course.objects:
-		if o[1] in ["bank","crate"]:
+		if o[1] in ["bank","crate","gate"]:
 			h.surfaces.append([point(o,2),point(o,4),h.RADIUS+1,o[0],o])
+		if o[1] in ["bumper","barrel"]:
+			h.surfaces.append([point(o,2),point(o,2),h.RADIUS+o[4],o[0],o])
 
 func point(a,i:=0) -> Vector2:
 	return Vector2(a[i],a[i+1])
 
 func begin(h):
 	ticks = 0
+	armed = false
 	window = 0
 	core = 0
 	energy = int(cfg.start)
@@ -76,8 +87,13 @@ func activate(h,id) -> bool:
 	uses[id] = uses.get(id,0)+1
 	event("cost",id,h.ball,-int(cfg.skills[id].cost))
 	match id:
-		"brake": h.velocity *= h.GLOVE.brake_retention
+		"brake":
+			if effects.has("refund") and h.velocity.length()>=cfg.refund_speed and not spent.has("@regen"):
+				spent["@regen"] = true
+				gain(id,h.ball,1)
+			h.velocity *= h.GLOVE.brake_retention
 		"boost":
+			armed = effects.has("arm")
 			window = 0
 			h.velocity = heading*minf(cfg.speed_cap,h.velocity.length()+cfg.boost)
 		"core": core = int(cfg.duration)
@@ -102,28 +118,46 @@ func contact(h,surface,normal) -> bool:
 		return false
 	var o = surface[4]
 	event("hit",id,h.ball)
+	if o[1]=="gate": return false
+	if o[1]=="barrel":
+		demolish(h,o)
+		return true
 	if o[1]=="crate":
 		var impact = -h.velocity.dot(normal)
 		if (core>0 and impact>=cfg.core_impact) or (s.gear=="break" and impact>=cfg.impact):
-			gone[id] = true
-			event("destroy",id,h.ball)
-			coin(id,h.ball)
-			if cfg.balls[s.gear].on=="destroy": gain(id,h.ball,cfg.balls[s.gear].gain)
+			demolish(h,o)
 			return true
 	elif not spent.has(id):
 		spent[id] = true
 		event("bank",id,h.ball)
-		if cfg.balls[s.gear].on=="bank": gain(id,h.ball,cfg.balls[s.gear].gain)
+		if effects.has("third"):
+			spent["@count"] = spent.get("@count",0)+1
+			if spent["@count"]%int(cfg.bonus_every)==0: gain(id,h.ball,1)
+		if o[1]=="bumper": gain(id,h.ball,1)
+		elif cfg.balls[s.gear].on=="bank": gain(id,h.ball,cfg.balls[s.gear].gain)
+	if o[1]=="bumper":
+		h.velocity = normal*minf(o[5],cfg.speed_cap)
+		event("bumper",id,h.ball)
+		h.ball += normal*0.0001
+		rebound(h)
+		return true
 	return false
 
 func after_move(h) -> bool:
 	core = maxi(0,core-1)
 	if not h.velocity.is_zero_approx(): heading = h.velocity.normalized()
 	for o in course.objects:
-		if o[1]!="precision" or gone.has(o[0]): continue
+		if o[1] not in ["precision","switch","coin"] or gone.has(o[0]): continue
 		var id = o[0]
 		if h.ball.distance_squared_to(point(o,2))>o[4]*o[4]:
 			if inside.erase(id): event("miss",id,h.ball)
+			continue
+		if o[1]=="switch":
+			unlock(o,h.ball)
+			continue
+		if o[1]=="coin":
+			gone[id] = true
+			coin(id,h.ball)
 			continue
 		if not inside.has(id):
 			inside[id] = true
@@ -131,6 +165,8 @@ func after_move(h) -> bool:
 		if not h.velocity.is_zero_approx() or ticks>=cfg.ticks: continue
 		gone[id] = true
 		event("precision",id,h.ball)
+		if o.size()>5: unlock(o,h.ball)
+		if effects.has("pay"): coin(id+"/fine",h.ball,2)
 		if cfg.balls[s.gear].on=="precision" and "boost" in skills and uses.get("boost",0)<cfg.skills.boost.limit:
 			gain(id,h.ball,cfg.balls[s.gear].gain)
 			window = int(cfg.window)
@@ -145,3 +181,44 @@ func finish(h):
 	energy = 0
 	core = 0
 	s.phase = "VICTORY" if win else ("DEFEAT" if s.strokes==0 else "AIM")
+
+func rebound(h):
+	if armed:
+		armed = false
+		h.velocity = h.velocity.normalized()*minf(cfg.speed_cap,h.velocity.length()+cfg.amplify)
+		event("amplify","amp",h.ball)
+
+func unlock(o,pos):
+	gone[o[0]] = true
+	gone[o[5]] = true
+	event("switch",o[0],pos)
+
+func center(o):
+	return point(o,2).lerp(point(o,4),0.5) if o[1]=="crate" else point(o,2)
+
+# Enqueue once, then process in authored order. At most one entry per object.
+func demolish(h,first):
+	if first[0] in gone: return
+	var queue = [first]
+	gone[first[0]] = true
+	var cursor = 0
+	while cursor<queue.size():
+		var o = queue[cursor]
+		cursor += 1
+		var id = o[0]
+		var pos = center(o)
+		event("destroy",id,pos)
+		if o[1]=="crate": coin(id,pos,2 if effects.has("salvage") else 1)
+		if cfg.balls[s.gear].on=="destroy": gain(id,pos,cfg.balls[s.gear].gain)
+		var wave = effects.has("wave") and not spent.has("@wave")
+		if wave: spent["@wave"] = true
+		if o[1]!="barrel" and not wave: continue
+		event("blast",id,pos)
+		var offset = h.ball-pos
+		if offset.length()<=cfg.blast:
+			h.velocity = (h.velocity+offset.normalized()*cfg.kick).limit_length(cfg.speed_cap)
+		for other in course.objects:
+			if other[1] not in ["crate","barrel"] or other[0] in gone: continue
+			if pos.distance_to(center(other))<=cfg.blast:
+				gone[other[0]] = true
+				queue.append(other)

@@ -196,12 +196,20 @@ def validate_chain(data):
     for ball in data["balls"].values():
         check(ball["on"] in {"bank","precision","destroy"} and ball["start"] in data["skills"]
               and type(ball["gain"]) is int and ball["gain"]>0, "unknown trigger or ability")
+    ops = dict(third="bank",refund="brake",salvage="destroy",arm="boost",pay="precision",wave="destroy")
+    for rule in data["items"].values():
+        check(rule["op"] in ops and ops[rule["op"]]==rule["on"], "unsafe chain effect")
     for course in data["courses"]:
+        check(len(course["objects"])<=16, "world chain too long")
+        gates = {o[0] for o in course["objects"] if o[1]=="gate"}
         seen = set()
         for key,kind,*args in course["objects"]:
             check(KEY.fullmatch(key) and key not in seen and not key.startswith("edge"), "duplicate or invalid id")
             seen.add(key)
-            check(kind in {"bank","precision","crate"} and len(args)==(3 if kind=="precision" else 4),
+            if kind=="switch" or (kind=="precision" and len(args)==4):
+                check(args[-1] in gates, "unknown gate")
+            check(len(args) in {"precision":[3,4],"coin":[3],"barrel":[3],"bank":[4],"bumper":[4],
+                                "switch":[4],"gate":[4],"crate":[4]}.get(kind,[]),
                   "invalid object")
 
 

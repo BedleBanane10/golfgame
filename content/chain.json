@@ -1,17 +1,185 @@
 {
- "start":2,"capacity":6,"ticks":2400,"window":150,"speed_cap":175,"impact":78,"core_impact":28,"boost":42,"duration":144,"strokes":8,
- "balls":{
-  "bank":{"name":"Abprallball","start":"boost","on":"bank","gain":1,"hint":"Jede gelbe Bande gibt einmal pro Schlag 1 Energie für längere Wege."},
-  "stop":{"name":"Bremsball","start":"brake","on":"precision","gain":2,"hint":"Im Zielring stoppen. Einmal je Ring +2 Energie zum Neustart mit Schub, sonst eine Münze."},
-  "break":{"name":"Abrissball","start":"core","on":"destroy","gain":2,"hint":"Kisten ab 78 m/s durchbrechen. Je Trümmerteil einmal +2 Energie für Abkürzungen."}
+ "start": 2,
+ "capacity": 6,
+ "ticks": 2400,
+ "window": 150,
+ "speed_cap": 175,
+ "impact": 78,
+ "core_impact": 28,
+ "boost": 42,
+ "duration": 144,
+ "strokes": 8,
+ "balls": {
+  "bank": {
+   "name": "Abprallball",
+   "start": "boost",
+   "on": "bank",
+   "gain": 1,
+   "hint": "Jede gelbe Bande gibt einmal pro Schlag 1 Energie für längere Wege."
+  },
+  "stop": {
+   "name": "Bremsball",
+   "start": "brake",
+   "on": "precision",
+   "gain": 2,
+   "hint": "Im Zielring stoppen. Einmal je Ring +2 Energie zum Neustart mit Schub, sonst eine Münze."
+  },
+  "break": {
+   "name": "Abrissball",
+   "start": "core",
+   "on": "destroy",
+   "gain": 2,
+   "hint": "Kisten ab 78 m/s durchbrechen. Je Trümmerteil einmal +2 Energie für Abkürzungen."
+  }
  },
- "skills":{
-  "brake":{"name":"Bremse","cost":1,"limit":2,"hint":"Beim Rollen auf 27 % abbremsen. Zweimal pro Schlag für genaue Stopps."},
-  "boost":{"name":"Schub","cost":2,"limit":3,"hint":"In Fahrtrichtung beschleunigen. Dreimal pro Schlag für Umwege oder Neustart im Ring."},
-  "core":{"name":"Kern","cost":2,"limit":2,"hint":"1,2 s lang Kisten ab 28 m/s durchbrechen. Zweimal pro Schlag für Abkürzungen."}
+ "skills": {
+  "brake": {
+   "name": "Bremse",
+   "cost": 1,
+   "limit": 2,
+   "hint": "Beim Rollen auf 27 % abbremsen. Zweimal pro Schlag für genaue Stopps."
+  },
+  "boost": {
+   "name": "Schub",
+   "cost": 2,
+   "limit": 3,
+   "hint": "In Fahrtrichtung beschleunigen. Dreimal pro Schlag für Umwege oder Neustart im Ring."
+  },
+  "core": {
+   "name": "Kern",
+   "cost": 2,
+   "limit": 2,
+   "hint": "1,2 s lang Kisten ab 28 m/s durchbrechen. Zweimal pro Schlag für Abkürzungen."
+  }
  },
- "courses":[
- {"name":"Versuchsdock","tee":[14,40],"cup":[134,24],"hint":"Gelb lädt · im Ring stoppen · Kiste mit Tempo brechen",
- "objects":[["nord","bank",26,6,76,6],["sued","bank",48,58,117,58],["ziel","precision",62,39,8],["holz","crate",83,12,83,27]]}
- ]
+ "courses": [
+  {
+   "name": "Versuchsdock",
+   "tee": [
+    14,
+    40
+   ],
+   "cup": [
+    134,
+    24
+   ],
+   "hint": "Gelb lädt · im Ring stoppen · Kiste mit Tempo brechen",
+   "objects": [
+    [
+     "nord",
+     "bank",
+     26,
+     6,
+     76,
+     6
+    ],
+    [
+     "sued",
+     "bank",
+     48,
+     58,
+     117,
+     58
+    ],
+    [
+     "ziel",
+     "precision",
+     62,
+     39,
+     8,
+     "tor"
+    ],
+    [
+     "holz",
+     "crate",
+     83,
+     12,
+     83,
+     27
+    ],
+    [
+     "feder",
+     "bumper",
+     34,
+     23,
+     4,
+     109
+    ],
+    [
+     "tor",
+     "gate",
+     106,
+     35,
+     106,
+     51
+    ],
+    [
+     "hebel",
+     "switch",
+     54,
+     16,
+     5,
+     "tor"
+    ],
+    [
+     "fass",
+     "barrel",
+     97,
+     13,
+     3
+    ],
+    [
+     "last",
+     "crate",
+     110,
+     7,
+     110,
+     20
+    ]
+   ]
+  }
+ ],
+ "blast": 18,
+ "kick": 44,
+ "refund_speed": 72,
+ "amplify": 24,
+ "bonus_every": 3,
+ "items": {
+  "generator": {
+   "name": "Kollisionsgenerator",
+   "on": "bank",
+   "op": "third",
+   "hint": "Jeder dritte neue Bandentreffer oder Bumper pro Schlag gibt 1 Energie für lange Wege."
+  },
+  "regen": {
+   "name": "Rekuperator",
+   "on": "brake",
+   "op": "refund",
+   "hint": "Ab 72 m/s gibt die erste starke Bremse je Schlag 1 Energie zurück für eine zweite Korrektur."
+  },
+  "scrap": {
+   "name": "Schrottsammler",
+   "on": "destroy",
+   "op": "salvage",
+   "hint": "Jede zerstörte Kiste bringt einmal 1 zusätzliche Münze für den Shop."
+  },
+  "amp": {
+   "name": "Impulsverstärker",
+   "on": "boost",
+   "op": "arm",
+   "hint": "Nach Schub gibt der nächste Abprall einmal +24 m/s für weite Umwege."
+  },
+  "fine": {
+   "name": "Präzisionsgenerator",
+   "on": "precision",
+   "op": "pay",
+   "hint": "Pro Zielring einmal 2 Münzen zusätzlich fürs genaue Stoppen."
+  },
+  "wave": {
+   "name": "Stoßwellenkern",
+   "on": "destroy",
+   "op": "wave",
+   "hint": "Die erste Zerstörung je Schlag sprengt Nachbarobjekte im Ring für Abkürzungen."
+  }
+ }
 }

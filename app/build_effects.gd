@@ -52,3 +52,11 @@ static func trigger(s, event: String) -> bool:
 		if effect.op == "grant_stroke" and Rewards.grant(s, effect.once, 0, int(effect.amount)):
 			applied = true
 	return applied
+
+static func chain_ops(items:Array, definitions:Dictionary) -> Dictionary:
+	var ops = {}
+	for id in items:
+		if definitions.has(id):
+			var rule = definitions[id]
+			ops[rule.op] = rule.on
+	return ops

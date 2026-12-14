@@ -242,6 +242,21 @@ func draw_chain(c):
 		var p = project(c.point(o,2))
 		var done = c.gone.has(id)
 		var lit = c.ticks-c.flash.get(id,-100)<20
+		if o[1] in ["switch","bumper","barrel","coin"]:
+			if done: continue
+			var tint = Color({"switch":"51edbf","bumper":"eb5474","barrel":"eb6234","coin":"ffce40"}[o[1]])
+			var radius = k*o[4]
+			if o[1]=="barrel":
+				draw_arc(p,k*c.cfg.blast,0,TAU,48,Color(1,0.54,0.26,0.75),2,true)
+			draw_circle(p,radius+2,Color("#352f42"))
+			draw_circle(p,radius,Color.WHITE if lit else tint)
+			draw_arc(p,radius*0.72,0,TAU,32,Color.WHITE,1.5,true)
+			var mark = {"switch":"↗","barrel":"!","bumper":"+","coin":"•"}[o[1]]
+			draw_string(get_theme_default_font(),p+Vector2(-6,5),mark,0,-1,16,Color("#352f42"))
+			continue
+		if o[1]=="gate":
+			draw_dashed_line(p,project(c.point(o,4)),Color("#84ffdf") if done else Color("#32374c"),2 if done else k*3,6)
+			continue
 		if o[1]=="precision":
 			var tint = Color("#174953") if done else Color("#80ffff")
 			draw_circle(p,k*o[4],Color(tint,0.24))
@@ -261,6 +276,8 @@ func draw_chain(c):
 		var age = c.ticks-e[1]
 		if age>45: break
 		var pos = project(e[5])
+		if e[3]=="blast":
+			draw_arc(pos,k*c.cfg.blast*minf(1,age/20.0),0,TAU,36,Color(1,0.73,0.17,1-age/45.0),4,true)
 		if e[3] in ["destroy","bank"]:
 			draw_arc(pos,k*(2+age*0.2),0,TAU,24,Color(1,1,1,1-age/45.0),2,true)
 		if e[3] in ["coin","energy"]:

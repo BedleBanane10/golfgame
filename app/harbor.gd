@@ -963,6 +963,7 @@ const Chain = preload("res://app/chain.gd")
 var cr_buttons := {}
 var cr_index := 0
 var cr_controls := []
+var cr_items := []
 var cr_notice
 var cr_seen := 0
 
@@ -982,7 +983,26 @@ func chain_menu():
 		button("Alle Fähigkeiten",chain_start.bind(id,cfg.skills.keys()))
 		line(a.hint,13)
 	bar()
+	button("Passiv · %d"%cr_items.size(),chain_items)
 	button("Zurück",menu)
+
+func chain_items(toggle:=""):
+	if toggle!="":
+		if toggle in cr_items: cr_items.erase(toggle)
+		else: cr_items.append(toggle)
+	clear()
+	for id in Chain.Data.data.items:
+		var a = Chain.Data.data.items[id]
+		bar()
+		button(("✓ " if id in cr_items else "")+a.name,chain_items.bind(id))
+		var label = Label.new()
+		label.text = a.hint
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.size_flags_horizontal = SIZE_EXPAND_FILL
+		label.add_theme_font_size_override("font_size",13)
+		row.add_child(label)
+	bar()
+	button("Fertig",chain_menu)
 
 func cycle_course(delta):
 	cr_index = wrapi(cr_index+delta,0,Chain.Data.data.courses.size())
@@ -991,6 +1011,8 @@ func cycle_course(delta):
 func chain_start(id,skills):
 	run = Run.new()
 	if run.start_chain(id,skills,cr_index):
+		run.s.items = cr_items.duplicate()
+		run.chain.equip()
 		saved_aim = Vector2(rad_to_deg((run.hole.cups.finish-run.hole.ball).angle()),60)
 		chain_play()
 
@@ -1061,7 +1083,7 @@ func chain_feedback():
 	while cr_seen<c.log_events.size():
 		var e = c.log_events[cr_seen]
 		cr_seen += 1
-		var tones = {"bank":330,"ability":520,"destroy":95,"coin":780,"energy":990,"precision":780,"miss":170,"cup":990,"hit":170}
+		var tones = {"switch":520,"blast":95,"bumper":330,"bank":330,"ability":520,"destroy":95,"coin":780,"energy":990,"precision":780,"miss":170,"cup":990,"hit":170}
 		if e[3] in tones: fx.tone(tones[e[3]])
 		if e[3]=="energy": cr_notice.text = "+%d Energie"%e[6]
 		if e[3]=="ability": cr_notice.text = c.cfg.skills[e[4]].name+"  ·  −%d Energie"%c.cfg.skills[e[4]].cost

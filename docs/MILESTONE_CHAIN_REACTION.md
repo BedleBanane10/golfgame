@@ -11,3 +11,9 @@ Run protokolliert Tick und Fähigkeit. Sweep ermittelt den frühesten Kontakt, b
 Geprüft unter Linux mit Godot 4.7.2, 23 Headless-Suiten und 19 Python-Tests bestanden. Windows-Export, Xogot und LiveContainer mit geprüftem Build-42-Runtime und gestartetem PCK. Keine Geräteabnahme. Vorschau zeigt den Kontakt vor einer möglichen Zerstörung.
 
 Felix: Dieselbe Linie mit allen drei Bällen spielen. Dann mit allen Fähigkeiten im Ring stoppen und Schub drücken. Wo war der Umweg lohnend? Nächste Aufgabe CR-002, Bumper und Weltreaktionen.
+
+## CR-002 · 0.14.0 · Build 48
+
+Passiv-Auswahl im Versuchsdock. Plus-Bumper lenken radial um. Pfeil oder Stopp im Ring öffnen das Tor. Fassreichweite 18 m, Impuls 44 m/s, Tempo höchstens 175 m/s. Jeder zerstörte Gegenstand wird vor dem Einreihen markiert. Begrenzung über höchstens 16 Objekte, keine rekursiven Aufrufe. Sechs registrierte passive Effekte, einschließlich einer Rückerstattung je Schlag ab 72 m/s.
+
+23 Godot-Suiten, 19 Python-Tests, Replay 30/60/120 und Touch-Sequenzen bestanden. IPA, Windows-ZIP, Xogot-ZIP lokal geprüft. Direkter Release-Upload zu GitHub scheiterte bei Build 47 mit HTTP 401, kein öffentlicher Testdownload bestätigt. Felix: Stoßwelle mit Schrottsammler kombinieren und auf die erste Kiste zielen. Als Nächstes drei Bahnen im Mini-Run.

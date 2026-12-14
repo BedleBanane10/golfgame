@@ -1,8 +1,8 @@
 # Hafengrün
 
-**Chain Reaction · Experiment 0.13.0 · Build 47** · [Testdownloads](https://github.com/BedleBanane10/golfgame/releases/tag/v0.13.0-cr.47) · [Anleitung und Teststand](docs/MILESTONE_CHAIN_REACTION.md) · [Stabile IPA 0.12.0](https://github.com/BedleBanane10/golfgame/releases/download/v0.12.0-build.46/Hafengruen-0.12.0-Build-46-LiveContainer.ipa)
+**Chain Reaction · Experiment 0.14.0 · Build 48** · [Testdownloads](https://github.com/BedleBanane10/golfgame/releases/tag/v0.13.0-cr.47) · [Anleitung und Teststand](docs/MILESTONE_CHAIN_REACTION.md) · [Stabile IPA 0.12.0](https://github.com/BedleBanane10/golfgame/releases/download/v0.12.0-build.46/Hafengruen-0.12.0-Build-46-LiveContainer.ipa)
 
-Versuchsdock mit drei Ballmodulen. Während des Rollens X für Bremse, A für Schub und Y für Kern oder die Schaltflächen drücken. Geräteprüfung offen.
+Versuchsdock mit Bumper, Tor, Fass, sechs passiven Items und drei Ballmodulen. Während des Rollens X für Bremse, A für Schub und Y für Kern oder die Schaltflächen drücken. Geräteprüfung offen.
 
 **0.12.0 · [Spielprobe mit drei Startausrüstungen](docs/releases/0.12.0.md)**
 
