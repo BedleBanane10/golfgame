@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.15.0 · Experiment 49
+
+CR-003 ergänzt Flipperdock, Schleuse, Schrottlager, Mini-Run, freie Funde, Shop, Sandbox und einen getrennten Spielstand. Felix’ Abnahme steht aus.
+
 ## 0.14.0 · Experiment 48
 
 CR-002 ergänzt Schalter, echte Toröffnung, Bumper, Sprengketten und sechs passive Gegenstände.

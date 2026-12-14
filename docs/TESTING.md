@@ -46,3 +46,7 @@ Nach dem Headless-Import die fünf Referenzen durch die Hauptszene spielen lasse
     done
 
 Die Eingaben, Endzustände, Endschritte und Koordinaten stehen in qa/shots/references.json. Bei einer gewollten Physikänderung zuerst die neuen Pfade und Kontaktzeiten beurteilen und erst anschließend die Referenzen anpassen. Die GitHub-Prüfung „Reference shots“ läuft auf Linux. Änderungen ausschließlich an diesen Testdaten oder am Replay bauen keine neue Spielversion.
+
+## Chain Reaction
+
+Nach dem Import alle tests/*.gd und Python-Tests wie oben ausführen. Für den reproduzierbaren Vergleich `godot --headless --script qa/chain_runs.gd -- 1000` verwenden. [Strategie, Ergebnisse und Felix-Test](MILESTONE_CHAIN_REACTION.md).

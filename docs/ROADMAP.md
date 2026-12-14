@@ -49,3 +49,7 @@ Freischaltungen erweitern Funde, Startteile und Golfbag. In der Alpha Exposition
 **Arbeitsbudget.** Nach drei ausgelieferten Beispielfunden Zeit für Daten, Code, Bild, Klang, Tests, Review und Nacharbeit je Einheit protokollieren. Formel: verbleibende Stückzahl je Familie × beobachtete Medianzeit plus dokumentierter Integrations- und Spieltestaufwand. Für Bosse und Biome separat kalkulieren. Simulierte Schläge ersetzen weder externe Tester noch Zugang zu Leistungsmessungen. Einen Kalendertag- oder Verkaufsplan erst aus diesen Daten ableiten.
 
 **Stand 3. Dezember 2026.** Phase 1 ist mit dem persönlichen iPhone-Test zu Build 6 abgeschlossen. Phase 2 läuft. Der Vergleich von Direkt-, Banden- und Bremsschlag ist im [Prüfprotokoll](PROBE_RESULTS.md#referenzschläge-für-phase-2) dokumentiert. Der spielbare Vergleich der beiden Startausrüstungen und die Messung auf echter Hardware folgen.
+
+## Experiment 0.15.0
+
+[Chain Reaction](MILESTONE_CHAIN_REACTION.md) verbindet aktive Fähigkeiten mit Energie aus Bahninteraktionen. CR-001 bis CR-003 sind lokal spielbar. CR-004 benötigt die persönliche Abnahme. Die Hafenrunde bleibt getrennt.

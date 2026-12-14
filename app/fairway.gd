@@ -182,7 +182,12 @@ func _draw() -> void:
 			for i in range(-2,3):
 				draw_line(tip+Vector2(i*3-2,4),tip+Vector2(i*3+2,-4),SUN,1.5)
 	draw_circle(center + Vector2(1.1, 1.3) * view_scale, (Hole.RADIUS + 0.1) * view_scale, Color("#4a7953"), true, -1, true)
-	draw_circle(center, Hole.RADIUS * view_scale, hole.equipment.ball_color, true, -1, true)
+	var ball_color = hole.equipment.ball_color
+	if sim and sim.chain:
+		if sim.chain.s.gear=="break": ball_color = Color("#ff8659")
+		if sim.chain.core>0:
+			draw_arc(center,view_scale*3.2,0,TAU*sim.chain.core/sim.chain.cfg.duration,24,Color("#ffeaac"),3,true)
+	draw_circle(center, Hole.RADIUS * view_scale, ball_color, true, -1, true)
 
 func draw_drop(rim: PackedVector2Array) -> void:
 	var t := drop_time / DROP_DURATION
@@ -235,6 +240,11 @@ func flash():
 	var tween = create_tween()
 	tween.tween_property(self,"impact",0.0,0.22)
 
+func chain_ring(pos,r):
+	var ring = PackedVector2Array()
+	for j in 41: ring.append(project(pos+Vector2.from_angle(TAU*j/40)*r))
+	return ring
+
 func draw_chain(c):
 	var k = view_scale
 	for o in c.course.objects:
@@ -242,12 +252,19 @@ func draw_chain(c):
 		var p = project(c.point(o,2))
 		var done = c.gone.has(id)
 		var lit = c.ticks-c.flash.get(id,-100)<20
+		if o[1]=="water":
+			var water = chain_ring(c.point(o,2),o[4])
+			draw_colored_polygon(water,Color("#266486"))
+			draw_polyline(water,Color("#afe8ef"),2,true)
+			for i in [-1,0,1]:
+				draw_line(p+Vector2(-4,i*3)*k,p+Vector2(4,i*3)*k,Color("#7ec9da"),2,true)
+			continue
 		if o[1] in ["switch","bumper","barrel","coin"]:
 			if done: continue
 			var tint = Color({"switch":"51edbf","bumper":"eb5474","barrel":"eb6234","coin":"ffce40"}[o[1]])
 			var radius = k*o[4]
 			if o[1]=="barrel":
-				draw_arc(p,k*c.cfg.blast,0,TAU,48,Color(1,0.54,0.26,0.75),2,true)
+				draw_polyline(chain_ring(c.point(o,2),c.cfg.blast),Color(1,0.54,0.26,0.75),2,true)
 			draw_circle(p,radius+2,Color("#352f42"))
 			draw_circle(p,radius,Color.WHITE if lit else tint)
 			draw_arc(p,radius*0.72,0,TAU,32,Color.WHITE,1.5,true)
@@ -259,8 +276,9 @@ func draw_chain(c):
 			continue
 		if o[1]=="precision":
 			var tint = Color("#174953") if done else Color("#80ffff")
-			draw_circle(p,k*o[4],Color(tint,0.24))
-			draw_arc(p,k*o[4],0,TAU,40,tint,2,true)
+			var zone = chain_ring(c.point(o,2),o[4])
+			draw_colored_polygon(zone,Color(tint,0.24))
+			draw_polyline(zone,tint,2,true)
 			draw_circle(p,k*1.6,tint)
 		elif not done:
 			var q = project(c.point(o,4))

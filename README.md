@@ -1,8 +1,8 @@
 # Hafengrün
 
-**Chain Reaction · Experiment 0.14.0 · Build 48** · [Testdownloads](https://github.com/BedleBanane10/golfgame/releases/tag/v0.13.0-cr.47) · [Anleitung und Teststand](docs/MILESTONE_CHAIN_REACTION.md) · [Stabile IPA 0.12.0](https://github.com/BedleBanane10/golfgame/releases/download/v0.12.0-build.46/Hafengruen-0.12.0-Build-46-LiveContainer.ipa)
+**Chain Reaction · Experiment 0.15.0 · Build 49** · Testpakete lokal, Veröffentlichung offen · [Anleitung und Teststand](docs/MILESTONE_CHAIN_REACTION.md) · [Stabile IPA 0.12.0](https://github.com/BedleBanane10/golfgame/releases/download/v0.12.0-build.46/Hafengruen-0.12.0-Build-46-LiveContainer.ipa)
 
-Versuchsdock mit Bumper, Tor, Fass, sechs passiven Items und drei Ballmodulen. Während des Rollens X für Bremse, A für Schub und Y für Kern oder die Schaltflächen drücken. Geräteprüfung offen.
+Im Hauptmenü drei Bahnen mit acht Schlägen spielen oder im Versuchsdock der Sandbox alle drei Bälle, Fähigkeiten und sechs passive Items ausprobieren. Der Mini-Run speichert getrennt. 25 Godot-Suiten und 20 Python-Tests bestanden. Während des Rollens X für Bremse, A für Schub und Y für Kern oder die Schaltflächen drücken. Geräteprüfung offen.
 
 **0.12.0 · [Spielprobe mit drei Startausrüstungen](docs/releases/0.12.0.md)**
 
@@ -10,7 +10,7 @@ Im Menü „Build-Test · 17“ wählen. Zwölf passive Gegenstände, vier Fähi
 
 **Spielprobe 0.11.0** · Die kurze Runde übernimmt Steuerung, Zielhilfe und Lochprüfung von Build 44. Sechs passive Gegenstände und zwei Aufwertungen verwenden den Effektkatalog. Neue Spielstände benötigen 0.11.0 oder neuer. Die früheren Downloads bleiben zum Vergleich verfügbar.
 
-**Version 0.10.2 · Build 44** &nbsp; [Aktuelles GitHub-Release](https://github.com/BedleBanane10/golfgame/releases/latest)
+**Stabile Version 0.12.0 · Build 46** &nbsp; [Aktuelles GitHub-Release](https://github.com/BedleBanane10/golfgame/releases/latest)
 
 Vier Bahnen, acht Startschläge und eine Entscheidung am Kai. Spiele ins obere Loch, um im einzigen Shop der Runde einzukaufen, oder nimm unten die Truhe mit einem kostenlosen Fund. An der Schleuse brauchst du mindestens zwei Schläge zum Öffnen und Einlochen.
 
@@ -18,11 +18,11 @@ Vier Bahnen, acht Startschläge und eine Entscheidung am Kai. Spiele ins obere L
 
 | Plattform | Download | Start |
 |---|---|---|
-| iPhone und iPad | [LiveContainer-IPA](https://github.com/BedleBanane10/golfgame/releases/download/v0.10.2-build.44/Hafengruen-0.10.2-Build-44-LiveContainer.ipa) | Unsignierte ARM64-IPA in LiveContainer importieren. |
-| Windows x64 | [Windows-ZIP](https://github.com/BedleBanane10/golfgame/releases/download/v0.10.2-build.44/Hafengruen-0.10.2-Build-44-Windows.zip) | Entpacken und Golf.exe starten. |
-| Xogot | [Godot-Projekt](https://github.com/BedleBanane10/golfgame/releases/download/v0.10.2-build.44/Hafengruen-0.10.2-Build-44-Xogot.zip) | Entpacken und HarborLinks/project.godot in Xogot öffnen. |
+| iPhone und iPad | [LiveContainer-IPA](https://github.com/BedleBanane10/golfgame/releases/download/v0.12.0-build.46/Hafengruen-0.12.0-Build-46-LiveContainer.ipa) | Unsignierte ARM64-IPA in LiveContainer importieren. |
+| Windows x64 | [Windows-ZIP](https://github.com/BedleBanane10/golfgame/releases/download/v0.12.0-build.46/Hafengruen-0.12.0-Build-46-Windows.zip) | Entpacken und Golf.exe starten. |
+| Xogot | [Godot-Projekt](https://github.com/BedleBanane10/golfgame/releases/download/v0.12.0-build.46/Hafengruen-0.12.0-Build-46-Xogot.zip) | Entpacken und HarborLinks/project.godot in Xogot öffnen. |
 
-[SHA-256-Prüfsummen](https://github.com/BedleBanane10/golfgame/releases/download/v0.10.2-build.44/SHA256SUMS.txt) · [Änderungsverlauf](CHANGELOG.md)
+[SHA-256-Prüfsummen](https://github.com/BedleBanane10/golfgame/releases/download/v0.12.0-build.46/SHA256SUMS.txt) · [Änderungsverlauf](CHANGELOG.md)
 
 ## Neu in 0.10.2
 

@@ -53,3 +53,7 @@ Die Entscheidungen stammen aus dem historischen Hauptdokument, den sieben Design
 | Zwei Trefferwege am Boss, genau zwei Truhenangebote, Zahl der Aufträge, fünf Startschläge und Werte für Reibung und Bremsstärke sind Testentwürfe. | Datenversion pro Versuch festhalten. Änderungen an der zentralen Regel zuerst vorlegen. |
 
 Der visuelle Entwurf verwendet in der Stilprobe eigene Formen, Farbflächen, Animationen und Klänge. Die Referenz *Dave the Diver* beschreibt Wärme und Charme. Ein Motiv wie ein Hafen bleibt ein Vorschlag. Detailumfang und Art Direction werden anhand der Silhouette bei tatsächlicher Spielgröße entschieden.
+
+## Experiment 0.15.0
+
+[Chain Reaction](MILESTONE_CHAIN_REACTION.md) verbindet aktive Fähigkeiten mit Energie aus Bahninteraktionen. CR-001 bis CR-003 sind lokal spielbar. CR-004 benötigt die persönliche Abnahme. Die Hafenrunde bleibt getrennt.

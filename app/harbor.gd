@@ -137,7 +137,7 @@ func menu():
 	button("Neue Hafenrunde",request_new)
 	button("Build-Test · 17",request_trial)
 	bar()
-	button("Chain Reaction · Experiment",chain_menu)
+	button("Chain Reaction · Experiment",chain_home)
 	bar()
 	button("Übungsplatz",practice.bind(false))
 	button("Einstellungen",settings.bind(false))
@@ -217,7 +217,9 @@ func begin(id):
 		play()
 
 func save():
-	if run and run.chain: return
+	if run and run.chain:
+		if not run.chain.sandbox and not cr_repo.save(run): pulse("Experiment konnte nicht gespeichert werden")
+		return
 	if not repo.save(run):
 		repo.warning = "Speichern fehlgeschlagen"
 		pulse(repo.warning)
@@ -437,7 +439,9 @@ func _physics_process(_dt):
 	if run.chain:
 		chain_feedback()
 		board.queue_redraw()
-		if run.s.phase!="ROLLING": chain_play()
+		if run.s.phase!="ROLLING":
+			save()
+			chain_play()
 		else: chain_hud()
 		return
 	if run.trial and run.trial.notices:
@@ -602,7 +606,7 @@ func _input(event):
 	if (event is InputEventKey and event.pressed and event.keycode==KEY_ESCAPE) or event.is_action_pressed("ui_cancel") or (pad and event.pressed and event.button_index in [JOY_BUTTON_START,JOY_BUTTON_B]):
 		get_viewport().set_input_as_handled()
 		if screen=="game" and run.chain:
-			if run.s.phase!="ROLLING": chain_menu()
+			if run.s.phase!="ROLLING": chain_home()
 			return
 		match screen:
 			"game": pause_game()
@@ -966,6 +970,36 @@ var cr_controls := []
 var cr_items := []
 var cr_notice
 var cr_seen := 0
+var cr_meter := []
+
+var cr_repo = Saves.new(Saves.CHAIN)
+
+func chain_home():
+	clear()
+	screen = "chain"
+	line("Chain Reaction · Experiment",23)
+	var saved = cr_repo.resume()
+	bar()
+	if saved: button("Fortsetzen",resume_cr.bind(saved))
+	button("Sandbox",chain_menu)
+	button("Menü",menu)
+	if saved: line("Ein neuer Mini-Run ersetzt den laufenden Versuch.",14)
+	else: line("Mini-Run · 3 Bahnen · 8 Schläge",16)
+	for id in Chain.Data.data.balls:
+		var a = Chain.Data.data.balls[id]
+		bar()
+		button(a.name+"  ·  "+Chain.Data.data.skills[a.start].name,start_mini.bind(id))
+		line(a.hint,13)
+
+func resume_cr(saved):
+	run = saved
+	chain_play()
+
+func start_mini(id):
+	run = Run.new()
+	if run.start_chain(id,[Chain.Data.data.balls[id].start],1,false):
+		save()
+		chain_play()
 
 func chain_menu():
 	clear()
@@ -984,7 +1018,7 @@ func chain_menu():
 		line(a.hint,13)
 	bar()
 	button("Passiv · %d"%cr_items.size(),chain_items)
-	button("Zurück",menu)
+	button("Zurück",chain_home)
 
 func chain_items(toggle:=""):
 	if toggle!="":
@@ -1024,23 +1058,39 @@ func chain_play():
 	cr_controls.clear()
 	if run.s.phase in ["VICTORY","DEFEAT"]:
 		screen = "chain"
-		line("Eingelocht!" if run.s.phase=="VICTORY" else "Keine Schläge mehr",25)
+		line(("Eingelocht!" if c.sandbox else "Mini-Run gewonnen!") if run.s.phase=="VICTORY" else "Keine Schläge mehr",25)
 		line("%d Schläge · %d Münzen"%[run.s.shots,run.s.coins])
 		bar()
-		button("Erneut",chain_start.bind(run.s.gear,c.skills))
-		button("Auswahl",chain_menu)
+		if c.sandbox: button("Erneut",chain_start.bind(run.s.gear,c.skills))
+		button("Auswahl",chain_home)
+		return
+	if run.s.phase in ["CR_SHOP","CR_REWARD"]:
+		screen = "chain"
+		cr_offer(0)
 		return
 	hud = line("",15)
+	bar()
+	cr_meter.clear()
+	caption("Energie")
+	for i in int(c.cfg.capacity):
+		var segment = ColorRect.new()
+		segment.custom_minimum_size = Vector2(24,10)
+		segment.size_flags_vertical = SIZE_SHRINK_CENTER
+		row.add_child(segment)
+		cr_meter.append(segment)
 	board = Board.new()
 	board.hole = run.hole
 	board.size_flags_vertical = SIZE_EXPAND_FILL
 	column.add_child(board)
 	cr_notice = line(c.course.hint,14)
+	if c.log_events and c.log_events.any(func(e): return e[3]=="water"): cr_notice.text = "Wasser · zurück am Abschlag"
+	if not c.sandbox:
+		saved_aim = Vector2(rad_to_deg((run.hole.cups.finish-run.hole.ball).angle()),55.0)
 	bar()
 	angle = slider(-180,180,saved_aim.x,0)
 	power = slider(1,100,saved_aim.y,0)
 	action = button("Abschlagen",strike)
-	cr_controls = [angle,power,action,button("Zurück",chain_menu)]
+	cr_controls = [angle,power,action,button("Zurück",chain_menu if c.sandbox else chain_home)]
 	board.pull_started.connect(begin_drag)
 	board.pull_finished.connect(end_drag)
 	board.aim_changed.connect(aim)
@@ -1065,10 +1115,13 @@ func chain_hud():
 	var c = run.chain
 	var rolling = run.s.phase=="ROLLING"
 	var n = c.energy if rolling else int(c.cfg.start)
-	var meter = "▰".repeat(n)+"▱".repeat(int(c.cfg.capacity)-n)
+	for i in cr_meter.size():
+		cr_meter[i].color = Color("#63efd8") if i<n else Color("#345667")
+	var meter = c.cfg.balls[run.s.gear].name
 	var info = "%.1f° · %.1f %%"%[angle.value,power.value]
 	if rolling: info = "%.0f m/s"%run.hole.velocity.length()
 	hud.text = "%s  ·  %s  ·  %s  ·  %d Münzen"%[c.course.name,meter,info,run.s.coins]
+	if not c.sandbox: hud.text += "  ·  %d Schläge"%run.s.strokes
 	for id in cr_buttons:
 		var a = c.cfg.skills[id]
 		var b = cr_buttons[id]
@@ -1077,15 +1130,46 @@ func chain_hud():
 		b.text = "%s %s %s"%[{"brake":"Ⅱ","boost":"»","core":"◆"}[id],a.name,"–" if used else str(int(a.cost))]
 	if c.window: cr_notice.text = "Ziel erreicht! Jetzt Schub  ·  %.1f s"%(c.window/120.0)
 	elif c.core: cr_notice.text = "◆ Kern aktiv  ·  %.1f s"%(c.core/120.0)
+	elif cr_notice.text.begins_with("◆ Kern") or cr_notice.text.begins_with("Ziel erreicht!"): cr_notice.text = c.course.hint
 
 func chain_feedback():
 	var c = run.chain
 	while cr_seen<c.log_events.size():
 		var e = c.log_events[cr_seen]
 		cr_seen += 1
-		var tones = {"switch":520,"blast":95,"bumper":330,"bank":330,"ability":520,"destroy":95,"coin":780,"energy":990,"precision":780,"miss":170,"cup":990,"hit":170}
+		var tones = {"water":170,"switch":520,"blast":95,"bumper":330,"bank":330,"ability":520,"destroy":95,"coin":780,"energy":990,"precision":780,"miss":170,"cup":990,"hit":170}
 		if e[3] in tones: fx.tone(tones[e[3]])
 		if e[3]=="energy": cr_notice.text = "+%d Energie"%e[6]
 		if e[3]=="ability": cr_notice.text = c.cfg.skills[e[4]].name+"  ·  −%d Energie"%c.cfg.skills[e[4]].cost
 		if e[3]=="miss": cr_notice.text = "Durchgerollt · im Ring anhalten"
-		if e[3]=="coin": cr_notice.text = "+%d Münze"%e[6]
+		if e[3]=="coin": cr_notice.text = "+%d Münzen"%e[6]
+		if e[3]=="switch": cr_notice.text = "Tor offen"
+		if e[3]=="bumper": cr_notice.text = "Bumper · neuer Impuls"
+		if e[3]=="amplify": cr_notice.text = "Verstärkter Abprall"
+
+func cr_offer(index):
+	clear()
+	var s = run.s
+	var cfg = run.chain.cfg
+	var shop = s.phase=="CR_SHOP"
+	var n = s.offers.size()-int(shop)
+	index = wrapi(index,0,n)
+	var id = s.offers[index]
+	var data = cfg.items.get(id,cfg.balls.get(id,cfg.skills.get(id)))
+	line("Kai-Shop · %d Münzen"%s.coins if shop else "Freier Fund · Wähle eine Belohnung",22)
+	line("Ball wechseln" if id in cfg.balls else ("Neue Fähigkeit" if id in cfg.skills else "Passiver Gegenstand"),15)
+	bar()
+	button("‹",cr_offer.bind(index-1))
+	caption("%s   %d/%d"%[data.name,index+1,n])
+	button("›",cr_offer.bind(index+1))
+	line(data.hint)
+	bar()
+	var take = button("Kaufen · %d Münzen"%cfg.shop_price if shop else "Mitnehmen",cr_pick.bind(id))
+	take.disabled = shop and s.coins<cfg.shop_price
+	if shop: button("Weiter",cr_pick.bind("skip"))
+	button("Menü",chain_home)
+
+func cr_pick(id):
+	if run.chain_choice(id):
+		save()
+		chain_play()
