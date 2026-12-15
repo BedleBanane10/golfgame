@@ -1,5 +1,11 @@
 # Kostenlos testen
 
+## Stabile Foundation-Veröffentlichung
+
+Version und Buildnummer kommen aus `project.godot`. Die GitHub-Laufnummer dient nur der Zuordnung des Workflows. Für lokale Testpakete `GOLF_TEST=1` vor `python3 ci/livecontainer.py --build 51`, `python3 ci/godot.py export windows dist/windows` oder `python3 tools/package_mobile.py dist/test.zip` setzen. Das Menü zeigt „Test“. Die regulären Pakete werden ohne diese Variable mit deaktivierten Testfunktionen erzeugt.
+
+Nach Geräte- und Spielabnahme nur mit Veröffentlichungsauftrag die vollständigen Native checks am endgültigen Commit von main starten. Die erfolgreiche Lauf-ID an archive.yml übergeben. Der Archivworkflow prüft Commit, Paket-Hashes, Projektdatei und deaktivierte Testfunktionen. Er veröffentlicht das stabile GitHub-Release als Latest und lädt seine Dateien zum Prüfsummenvergleich erneut. Anschließend README-Downloads aktualisieren und gegen die Release-Dateien prüfen. Historische Tags und die Build-42-Laufzeit erhalten. Kein Vorabrelease für Foundation, keine Änderung an `ci/chain_release.txt` und kein kostenpflichtiger Lauf.
+
 ## Test-Releases ab 0.5.0
 
 Native checks laufen im PR oder manuell auf einem öffentlichen Standardrunner. Die Artefakte bleiben 30 Tage verfügbar. Für einen erfolgreichen Lauf führt archive.yml auf main nach explizitem Start mit der Run-ID die Hashprüfung der drei GitHub-Archive aus. Die Version und die Buildnummer werden mit dem Projektpaket abgeglichen. Das GitHub-Release wird als Latest markiert und enthält die unsignierte IPA, Windows, Xogot und die Prüfsummen der ausgelieferten Dateien. [Versionsakte](releases/HAFENRUNDE.md).

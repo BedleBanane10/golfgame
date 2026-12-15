@@ -2,7 +2,7 @@ name: Native checks
 on:
   workflow_dispatch:
   pull_request:
-    paths: [app/**, assets/**, content/**, locales/**, project.godot, tests/**, tools/**, ci/**, .github/workflows/native.yml]
+    paths: [app/**, assets/**, content/**, locales/**, project.godot, tests/**, qa/**, tools/**, ci/**, .github/workflows/native.yml]
 permissions:
   contents: read
 concurrency:
@@ -36,11 +36,13 @@ jobs:
           done
           run_checked --fixed-fps 60 --script qa/shots/touch.gd
           grep -Fxq 'TOUCH_SEQUENCES passed' "$RUNNER_TEMP/godot.log"
+          run_checked --script qa/chain_runs.gd -- 20 random
           python3 tools/package_mobile.py dist/Hafengruen-Xogot.zip
           unzip -q dist/Hafengruen-Xogot.zip -d "$RUNNER_TEMP/mobile"
           run_checked --path "$RUNNER_TEMP/mobile/HarborLinks" --import
           run_checked --path "$RUNNER_TEMP/mobile/HarborLinks" --quit-after 5
-          grep -Fq "Build $GITHUB_RUN_NUMBER" "$RUNNER_TEMP/godot.log"
+          build=$(python3 -c 'from ci.godot import project_build; print(project_build())')
+          grep -Fq "Build $build" "$RUNNER_TEMP/godot.log"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with: {name: mobile-project, path: dist/Hafengruen-Xogot.zip, retention-days: 30, if-no-files-found: error}
   windows:
@@ -55,10 +57,11 @@ jobs:
       - name: Launch exported executable
         shell: pwsh
         run: |
+          $build = python -c "from ci.godot import project_build; print(project_build())"
           $log = Join-Path $env:RUNNER_TEMP 'golf.log'
           $p = Start-Process -FilePath .\dist\Golf.exe -ArgumentList @('--headless','--quit-after','12','--log-file',"`"$log`"") -PassThru
           if (-not $p.WaitForExit(30000)) { $p.Kill(); throw 'Startup timed out' }
-          if ($p.ExitCode -ne 0 -or -not (Select-String -Path $log -Pattern 'GOLF_PROBE_READY' -Quiet)) { throw 'Exported game failed startup' }
+          if ($p.ExitCode -ne 0 -or -not (Select-String -Path $log -Pattern "GOLF_PROBE_READY .*Build $build$" -Quiet)) { throw 'Exported game failed startup' }
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with: {name: windows-x64, path: dist/Golf.exe, retention-days: 30, if-no-files-found: error}
   ios-simulator:

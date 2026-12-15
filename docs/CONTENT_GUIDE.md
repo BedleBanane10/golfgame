@@ -1,5 +1,14 @@
 # Content hinzufügen
 
+## Foundation · Revision 1
+
+Definitionen liegen in `content/foundation/`. Historische Kataloge bleiben unverändert. IDs sind dauerhaft, Namen und Hinweise verweisen auf `locales/de.json`. Die deutsche Fassung ist der Rückfall für fehlende Übersetzungen. Vor dem Verpacken `python3 tools/validate_content.py` und `python3 -m unittest discover -s tools/tests` ausführen.
+
+- Statistik-Items verwenden positive additive `mods`, `common` oder `rare` und optional `last_shop: false`. `shop_price`, `upgrade_price` und `sell_price` überschreiben die Standardpreise 10/5/3. Rabatte betreffen Käufe und Aufwertungen. Optionale Icons sind lokale SVG- oder PNG-Dateien unter `assets/`.
+- Fähigkeiten benötigen einen registrierten Handler, Kosten und drei aufsteigende Werte. Bälle referenzieren Startfähigkeit und Merkmal. Neue Verhaltensweisen benötigen Tests und eine explizite Registrierung. Keine Skriptausdrücke in Daten.
+- Bahnen haben stabile IDs. `runs.json` verbindet `course`, `reward`, `shop` und `finish` über `next`. Jeder Fund und Shop benötigt einen eindeutigen ganzzahligen `roll` für die Angebotsfolge. `area` ist optional. Die Reihenfolge der Definitionen bestimmt die Reihenfolge im Zufallspool.
+- Künftige Begegnungen verwenden einen Eintritt über die Knoten-ID und eine protokollierte Auswahl. Bosse liefern Erfolg oder Niederlage vor der Prämienberechnung. Bis zur tatsächlichen Implementierung weist der Validator beide Knotentypen ab.
+
 ## Itemprüfung für Regel 6
 
 | ID aus Build 49 | Entscheidung | Wirkung in Build 50 |

@@ -11,27 +11,82 @@ var ticks := 0
 const Trial = preload("res://app/trial.gd")
 var trial
 var chain
+const Catalog = preload("res://app/content_catalog.gd")
+const Route = preload("res://app/run_plan.gd")
+var run_id := ""
+var tracing = ProjectSettings.get_setting("application/config/test_metrics",false) or "--script" in OS.get_cmdline_args()
+var checks := []
 
-func start_chain(ball_id:String, skills:Array, index:=0, sandbox:=true, seed_id:=0) -> bool:
+func checkpoint():
+	if tracing and s.rules==7 and not chain.sandbox:
+		checks.append(digest(snapshot()))
+
+static func digest(state):
+	var sha = HashingContext.new()
+	sha.start(HashingContext.HASH_SHA256)
+	sha.update(var_to_bytes(state))
+	return sha.finish().hex_encode()
+
+func start_foundation(ball_id:String,seed_id:int,identity:="") -> bool:
+	var cfg = Catalog.get_data()
+	if not history.is_empty() or ball_id not in cfg.balls: return false
+	if identity and (identity.length()!=32 or not identity.is_valid_hex_number()): return false
+	var route = Route.new()
+	s.rules = 7
+	run_id = Crypto.new().generate_random_bytes(16).hex_encode() if identity=="" else identity
+	return start_chain(ball_id,[cfg.balls[ball_id].start],route.course_index(cfg),false,seed_id,route)
+
+func start_sandbox(ball_id:String,skills:Array,index:int,items:Array,levels:Dictionary,seed_id:int,coins:int,strokes:int,unlimited:=false) -> bool:
+	if not history.is_empty() or (skills.size()>3 and not unlimited): return false
+	if coins<0 or coins>99999 or strokes<1 or strokes>99: return false
+	var cfg = Catalog.get_data()
+	var seen = {}
+	for id in items:
+		if id in seen or id not in cfg.items: return false
+		seen[id] = true
+	for id in skills:
+		if id in seen or id not in cfg.skills: return false
+		seen[id] = true
+	for id in levels:
+		if id not in seen or levels[id] not in [1,2,3]: return false
+	if ball_id not in cfg.balls or index<0 or index>=cfg.courses.size(): return false
+	s.rules = 7
+	if not start_chain(ball_id,skills,index,true,seed_id): return false
+	s.items = items.duplicate()
+	s.coins = coins
+	s.strokes = strokes
+	hole.strokes_left = strokes
+	chain.levels = levels.duplicate()
+	chain.equip()
+	return true
+
+func start_chain(ball_id:String, skills:Array, index:=0, sandbox:=true, seed_id:=0,route=null) -> bool:
 	var c = preload("res://app/chain49.gd").new() if s.rules==5 else preload("res://app/chain.gd").new()
+	if s.rules==7:
+		if not sandbox and not route: return false
+		c.cfg = Catalog.get_data()
+		c.route = route
 	if not history.is_empty() or not c.cfg.balls.has(ball_id) or index<0 or index>=c.cfg.courses.size(): return false
 	for id in skills:
 		if not c.cfg.skills.has(id): return false
-	if not sandbox and (index!=1 or skills!=[c.cfg.balls[ball_id].start]): return false
+	if not sandbox and ((not route and index!=1) or skills!=[c.cfg.balls[ball_id].start]): return false
 	chain = c
 	c.s = s
 	c.skills = skills.duplicate()
 	c.sandbox = sandbox
 	if s.rules!=5:
-		s.rules = 6
+		if s.rules!=7: s.rules = 6
 		c.seed_id = seed_id
 	s.gear = ball_id
 	s.strokes = 99 if sandbox else int(c.cfg.strokes)
 	s.coins = 0
-	s.course = index+1 if sandbox else index
+	s.course = index+1 if sandbox else (1 if route else index)
 	c.configure(hole,index)
 	history.append(["chain",ball_id,skills.duplicate(),index])
 	if s.rules==6: history[0].append(seed_id)
+	if route:
+		history[0] = ["foundation",ball_id,seed_id,run_id]
+		checkpoint()
 	return true
 
 func start_trial(gear: String, contract: String) -> bool:
@@ -119,6 +174,7 @@ func brake() -> bool:
 
 func activate_ability(id: String) -> bool:
 	if s.phase != "ROLLING": return false
+	if s.rules==7 and history.back()[3].size()>=64: return false
 	if chain:
 		if not chain.activate(hole,id): return false
 	elif trial:
@@ -140,6 +196,8 @@ func tick() -> void:
 		return
 	if chain:
 		chain.finish(hole)
+		if s.phase=="ADVANCE": chain.route.advance(self)
+		checkpoint()
 		return
 	s.phase = "RESOLVING"
 	if trial:
@@ -237,15 +295,30 @@ func decide(id: String) -> bool:
 	return true
 
 func chain_change(op:String,id:String) -> bool:
-	if not chain or s.rules!=6 or history.size()>=490: return false
+	if not chain or s.rules not in [6,7] or history.size()>=490: return false
 	if op not in ["on","off","sell","upgrade"]: return false
 	var q = chain.preview(op,id)
 	if not q or q.cost>s.coins: return false
 	chain.apply(q)
 	history.append(["bag",op,id])
+	checkpoint()
 	return true
 
-func chain_choice(id:String) -> bool:
+func chain_choice(id:String,replace_id:="") -> bool:
+	if s.rules==7:
+		if not chain or not chain.route or s.phase not in ["CR_REWARD","CR_SHOP"]: return false
+		if id=="skip":
+			if replace_id!="": return false
+		else:
+			var op = "buy" if s.phase=="CR_SHOP" else "take"
+			var quote = chain.preview(op,id,replace_id)
+			if not quote or quote.cost>s.coins: return false
+			chain.apply(quote)
+		history.append(["choose",chain.route.current,id,replace_id])
+		chain.route.advance(self)
+		checkpoint()
+		return true
+	if replace_id!="": return false
 	if s.rules==5: return legacy_choice(id)
 	if not chain or id not in s.offers or s.phase not in ["CR_REWARD","CR_SHOP"]: return false
 	var shop = s.phase=="CR_SHOP"
@@ -291,6 +364,14 @@ func legacy_choice(id:String) -> bool:
 	return true
 
 func replay(cmd: Array) -> bool:
+	if s.rules==7:
+		if history.is_empty():
+			return cmd.size()==4 and cmd[0]=="foundation" and cmd[1] is String and cmd[2] is int and cmd[3] is String and cmd[3].length()==32 and cmd[3].is_valid_hex_number() and start_foundation(cmd[1],cmd[2],cmd[3])
+		if cmd.size()==4 and cmd[0]=="choose" and cmd[1]==chain.route.current and cmd[2] is String and cmd[3] is String:
+			return chain_choice(cmd[2],cmd[3])
+		if cmd.size()==3 and cmd[0]=="bag" and cmd[1] is String and cmd[2] is String:
+			return chain_change(cmd[1],cmd[2])
+		if cmd.size()!=4 or cmd[0]!="shot2": return false
 	if s.rules in [5,6]:
 		if history.is_empty() and s.rules==6:
 			return cmd.size()==5 and cmd[0]=="chain" and cmd[1] is String and cmd[2] is Array and cmd[3] is int and cmd[4] is int and start_chain(cmd[1],cmd[2],cmd[3],false,cmd[4])
@@ -312,7 +393,7 @@ func replay(cmd: Array) -> bool:
 		return false
 	var actions := []
 	if s.rules >= 3:
-		if not cmd[3] is Array or cmd[3].size() > (64 if s.rules==6 else (7 if chain else 1)):
+		if not cmd[3] is Array or cmd[3].size() > (64 if s.rules in [6,7] else (7 if chain else 1)):
 			return false
 		actions = cmd[3]
 	elif not cmd[3] is int or cmd[3] < -1:
@@ -338,8 +419,10 @@ func replay(cmd: Array) -> bool:
 	return s.phase != "ROLLING" and history.back()[3] == cmd[3]
 
 func snapshot() -> Array:
-	if s.rules==6:
-		return [s.phase,s.course,s.coins,s.strokes,s.shots,s.paid,s.offers,hole.ball,chain.loadout(),chain.gone,chain.used_rescues,chain.remainder,chain.protected_water,chain.seed_id]
+	if s.rules in [6,7]:
+		var state = [s.phase,s.course,s.coins,s.strokes,s.shots,s.paid,s.offers,hole.ball,chain.loadout(),chain.gone,chain.used_rescues,chain.remainder,chain.protected_water,chain.seed_id]
+		if s.rules==7: state.append_array([run_id,chain.route.current if chain.route else "sandbox"])
+		return state
 	if chain:
 		return [s.phase,s.course,s.gear,s.coins,s.strokes,s.shots,s.paid,s.items,s.offers,hole.ball,chain.skills,chain.gone]
 	var data = [plan.snapshot(),s.phase,s.course,s.route,s.strokes,s.coins,s.gear,s.items,s.offers,s.layout,s.armor,s.rescued,s.paid,hole.ball,hole.brake_ready,hole.contract_id,hole.paid]

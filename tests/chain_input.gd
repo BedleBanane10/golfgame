@@ -41,7 +41,32 @@ func test():
 		await click("Zurück")
 		await click("Weiter")
 		assert(ui.cr_repo.resume().s.course==2)
+		await swap_skill()
 		print("CHAIN INPUT ",mode)
 		ui.queue_free()
 		await settle()
 	quit()
+
+func swap_skill():
+	var r = ui.Run.new()
+	assert(r.start_foundation("bank",50))
+	for target in [Vector2(135,22),Vector2(56,40),Vector2(135,40)]:
+		var delta = target-r.hole.ball
+		assert(r.shoot(delta,sqrt(2*r.hole.drag*delta.length())/148))
+		while r.s.phase=="ROLLING": r.tick()
+		if r.s.phase=="CR_REWARD" and r.s.course==1:
+			assert(r.chain_choice("brake") and r.chain_choice("skip"))
+	assert(r.chain_choice("core"))
+	ui.run = r
+	ui.cr_offer(r.s.offers.find("magnet"))
+	var original = r.snapshot().duplicate(true)
+	await click("Kaufen")
+	await click("Bremse")
+	await click("Abbrechen")
+	assert(original==r.snapshot())
+	await click("Kaufen")
+	await click("Bremse")
+	await click("Bestätigen")
+	assert(r.chain.skills==["boost","magnet","core"])
+	assert(r.s.coins==original[2]-10 and r.s.course==3)
+	assert(ui.cr_repo.resume().snapshot()==r.snapshot())

@@ -1,0 +1,41 @@
+{
+ "bank": {
+  "name": "balls.bank.name",
+  "start": "boost",
+  "hint": "balls.bank.hint",
+  "trait": "bank"
+ },
+ "stop": {
+  "name": "balls.stop.name",
+  "start": "brake",
+  "hint": "balls.stop.hint",
+  "trait": "stop"
+ },
+ "break": {
+  "name": "balls.break.name",
+  "start": "magnet",
+  "hint": "balls.break.hint",
+  "trait": "break"
+ },
+ "plain": {
+  "name": "balls.plain.name",
+  "start": "core",
+  "hint": "balls.plain.hint",
+  "trait": "plain"
+ },
+ "magnetic": {
+  "name": "balls.magnetic.name",
+  "start": "steer",
+  "hint": "balls.magnetic.hint",
+  "mods": {
+   "radius": 7
+  },
+  "trait": "plain"
+ },
+ "float": {
+  "name": "balls.float.name",
+  "start": "jump",
+  "hint": "balls.float.hint",
+  "trait": "float"
+ }
+}

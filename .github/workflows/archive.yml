@@ -27,7 +27,10 @@ jobs:
           gh api "$api" > run.json
           jq -e --arg repo "$GITHUB_REPOSITORY" '.conclusion=="success" and .path==".github/workflows/native.yml" and .head_repository.full_name==$repo' run.json
           sha=$(jq -r .head_sha run.json)
-          build=$(jq -r .run_number run.json)
+          test "$sha" = "$GITHUB_SHA"
+          test "$sha" = "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)"
+          build=$(python3 -c 'from ci.godot import project_build; print(project_build())')
+          grep -Fx 'config/test_metrics=false' project.godot
           gh api "$api/artifacts" > assets.json
           mkdir release
           for name in windows-x64 ios-device-unsigned mobile-project; do
@@ -39,6 +42,7 @@ jobs:
           done
           unzip -p mobile-project.zip '*.zip' > project.zip
           unzip -p project.zip HarborLinks/project.godot > settings
+          cmp settings project.godot
           grep -Fx "config/build_number=\"$build\"" settings
           version=$(sed -n 's/^config\/version="\([0-9.]*\)"$/\1/p' settings)
           [[ "$version" =~ ^0\.[0-9]+\.[0-9]+$ ]]
@@ -48,4 +52,8 @@ jobs:
           unzip -p ios-device-unsigned.zip '*.ipa' > "$base-LiveContainer.ipa"
           unzip -tq "$base-LiveContainer.ipa"
           (cd release && sha256sum * > SHA256SUMS.txt)
-          gh release create "v$version-build.$build" release/* --target "$sha" --latest --title "Hafengrün $version · Build $build" --notes "Commit $sha · https://github.com/$GITHUB_REPOSITORY/actions/runs/$RUN · Unsigned IPA für LiveContainer. Geräteabnahme offen. Testanleitung im Repository unter docs/releases/."
+          tag="v$version-build.$build"
+          gh release create "$tag" release/* --target "$sha" --latest --title "Hafengrün $version · Build $build" --notes "Foundation · Chain Reaction, drei aktive Plätze und lokales Profil. Unsignierte LiveContainer-IPA. Commit $sha · https://github.com/$GITHUB_REPOSITORY/actions/runs/$RUN"
+          gh release download "$tag" --dir check
+          (cd check && sha256sum -c SHA256SUMS.txt)
+          test "$tag" = "$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)"

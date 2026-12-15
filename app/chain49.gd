@@ -244,3 +244,6 @@ func demolish(h,first):
 			if pos.distance_to(center(other))<=cfg.blast:
 				gone[other[0]] = true
 				queue.append(other)
+
+func trait_id():
+	return s.gear

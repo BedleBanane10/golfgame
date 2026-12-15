@@ -1,0 +1,45 @@
+{
+ "revision": 1,
+ "start": "dock",
+ "strokes": 8,
+ "nodes": {
+  "dock": {
+   "type": "course",
+   "course": "dock",
+   "next": "find_a"
+  },
+  "find_a": {
+   "type": "reward",
+   "roll": 2,
+   "next": "shop_a"
+  },
+  "shop_a": {
+   "type": "shop",
+   "roll": 3,
+   "next": "lock"
+  },
+  "lock": {
+   "type": "course",
+   "course": "lock",
+   "next": "find_b"
+  },
+  "find_b": {
+   "type": "reward",
+   "roll": 4,
+   "next": "shop_b"
+  },
+  "shop_b": {
+   "type": "shop",
+   "roll": 5,
+   "next": "yard"
+  },
+  "yard": {
+   "type": "course",
+   "course": "yard",
+   "next": "end"
+  },
+  "end": {
+   "type": "finish"
+  }
+ }
+}

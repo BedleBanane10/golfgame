@@ -1,5 +1,12 @@
 # Änderungen
 
+## 0.17.0 · Foundation · Build 51 · unveröffentlicht
+
+- Chain Reaction ist der primäre Start. Drei aktive Plätze mit bestätigtem Austausch, unbegrenzte passive Ausrüstung und optionale Funde gelten für neue Runs.
+- Regel 7 verwendet einen versionierten Katalog und Run-Plan. Die bestehenden Spielstände laufen unter ihren bisherigen Regeln weiter.
+- Lokales Profil, aufgeteilte Ansichten, deutsche Textschlüssel und Ereignisklänge. Testvariante mit konfigurierbarer Sandbox und lokalem Replay-Export.
+- [Prüfstand und offene Geräteabnahme](docs/releases/0.17.0.md).
+
 ## 0.16.0 · Gameplay-Rework · Build 50
 
 * SIM-001 bis SIM-006 als gemeinsamer Teststand. Einmalige Energiekugeln ersetzen die Aufladung durch ballabhängige Ereignisse.

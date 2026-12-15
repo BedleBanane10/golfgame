@@ -2,12 +2,21 @@ extends Node
 var reduced := false
 var vibration := true
 var sounds := {}
+var profile
+var volume := 100
+const CUES = {"water":170,"switch":520,"blast":95,"bumper":330,"bank":330,"ability":520,"destroy":95,"coin":780,"energy":990,"precision":780,"miss":170,"cup":990,"hit":170}
+
+func cue(kind):
+	if kind in CUES: tone(CUES[kind])
+
 var player := AudioStreamPlayer.new()
 const PATH = "user://settings.cfg"
 
 func _ready():
-	var settings := ConfigFile.new()
-	if settings.load(PATH)==OK:
+	var settings = profile.config if profile else ConfigFile.new()
+	if profile or settings.load(PATH)==OK:
+		var level = settings.get_value("ui","volume",100)
+		if level is int: volume = clampi(level,0,100)
 		reduced = settings.get_value("ui","reduced",false)==true
 		vibration = settings.get_value("ui","vibration",true)==true
 	player.max_polyphony = 4
@@ -27,16 +36,20 @@ func _ready():
 
 func tone(hz):
 	if DisplayServer.get_name()=="headless": return
-	player.stream = sounds[hz]
-	player.play()
+	if volume:
+		player.volume_db = linear_to_db(volume/100.0)
+		player.stream = sounds[hz]
+		player.play()
 	if vibration and hz in [170,95,990] and OS.get_name() in ["iOS","Android"]:
 		Input.vibrate_handheld(25)
 
 func store():
-	var settings := ConfigFile.new()
+	var settings = profile.config if profile else ConfigFile.new()
+	settings.set_value("ui","volume",volume)
 	settings.set_value("ui","reduced",reduced)
 	settings.set_value("ui","vibration",vibration)
-	settings.save(PATH)
+	if profile: profile.store()
+	else: settings.save(PATH)
 
 func _exit_tree():
 	player.stop()

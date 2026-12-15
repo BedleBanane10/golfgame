@@ -11,6 +11,8 @@ func test():
 		await bounds("start")
 		ui.chain_menu()
 		await bounds("sandbox")
+		ui.sandbox_options()
+		await bounds("configuration")
 		ui.chain_items()
 		await bounds("passives")
 		var data = preload("res://content/chain.json").data
@@ -33,6 +35,25 @@ func test():
 		await bounds("luck")
 		ui.bag_confirm("sell","boost",0)
 		await bounds("sale")
+		ui.run = ui.Run.new()
+		assert(ui.run.start_foundation("bank",1))
+		ui.run.chain.skills = ["brake","core","boost"]
+		ui.run.s.phase = "CR_REWARD"
+		ui.run.s.offers = ["magnet"]
+		var before = ui.run.snapshot().duplicate(true)
+		ui.cr_offer(0)
+		await bounds("fourth")
+		ui.swap_view("magnet")
+		await bounds("choose")
+		ui.swap_view("magnet","core")
+		await bounds("confirm")
+		ui.cr_offer(0)
+		assert(ui.run.snapshot()==before)
+		ui.run.s.offers = []
+		ui.cr_offer(0)
+		await bounds("empty")
+		ui.profile_view()
+		await bounds("profile")
 		view.queue_free()
 		await process_frame
 	print("Chain layout issues=",issues)

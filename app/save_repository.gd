@@ -3,6 +3,9 @@ extends RefCounted
 const Run = preload("res://app/run.gd")
 const CONTENT = 3
 const CHAIN = "user://chain_reaction.v1"
+const FORMAT = 8
+var blocked := false
+var completed
 var path: String
 var experimental := false
 var warning := ""
@@ -20,10 +23,16 @@ func read(file: String):
 		return null
 	f.seek(0)
 	var data = f.get_var(false)
-	if not data is Array or data.size()!=4 or not data[0] is int or not data[1] is int or not data[2] is Array:
+	if not data is Array or data.size()<4 or not data[0] is int or not data[1] is int or not data[2] is Array:
 		return null
+	if data[0]>FORMAT or data[1]>7 or (data[0]==FORMAT and data.size()==5 and data[4]!=Run.Catalog.Plan.data.revision):
+		if file==path:
+			blocked = true
+			warning = "Unbekannte Spielversion. Spielstand bleibt geschützt."
+		return null
+	if data.size()!=(5 if data[0]==FORMAT else 4): return null
 	if experimental:
-		if data[0]!=data[1] or data[1] not in [5,6]: return null
+		if [data[0],data[1]] not in [[5,5],[6,6],[FORMAT,7]]: return null
 		if data[2].size()>(13 if data[1]==5 else 512): return null
 	elif data[0] == 3:
 		if data[1] not in [1,2] or f.get_length()>65536 or data[2].size()>64:
@@ -41,11 +50,14 @@ func read(file: String):
 	return run
 
 func resume():
+	completed = null
 	var run = read(path)
+	if blocked: return null
 	if run == null and (FileAccess.file_exists(path) or FileAccess.file_exists(path+".bak")):
 		warning = "Spielstand beschädigt. Sicherung wird geprüft."
 		run = read(path+".bak")
 	if run and run.s.phase in ["VICTORY","DEFEAT"]:
+		completed = run
 		return null
 	return run
 
@@ -53,9 +65,16 @@ func save(run) -> bool:
 	if experimental != (run.chain!=null) or (run.chain and run.chain.sandbox): return false
 	if run.s.phase == "ROLLING" or run.history.is_empty():
 		return false
+	if FileAccess.file_exists(path) and verified_digest!=FileAccess.get_sha256(path): read(path)
+	if blocked: return false
+	var container = run.s.rules if experimental else (4 if run.s.rules>=3 else 3)
+	var payload = [container,run.s.rules,run.history,run.snapshot()]
+	if run.s.rules==7:
+		payload[0] = FORMAT
+		payload.append(Run.Catalog.Plan.data.revision)
 	var tmp := path+".tmp"
 	var f := FileAccess.open(tmp,FileAccess.WRITE)
-	if not f or not f.store_var([run.s.rules if experimental else (4 if run.s.rules >= 3 else 3),run.s.rules,run.history,run.snapshot()]):
+	if not f or not f.store_var(payload):
 		return false
 	f.close()
 	if FileAccess.file_exists(path):

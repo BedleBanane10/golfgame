@@ -9,7 +9,7 @@ import subprocess
 import tempfile
 from zipfile import ZipFile
 
-from godot import ROOT, VERSION, checked_version, export
+from godot import ROOT, VERSION, checked_version, export, project_build
 
 BASE = "Hafengruen-0.10.0-Build-42-LiveContainer.ipa"
 URL = f"https://github.com/BedleBanane10/golfgame/releases/download/v0.10.0-build.42/{BASE}"
@@ -51,6 +51,8 @@ def main():
     parser.add_argument("--base", type=Path, default=ROOT / "dist" / "runtime" / BASE)
     args = parser.parse_args()
     version = checked_version()
+    if args.build != project_build():
+        raise ValueError("Build must match project.godot")
     if VERSION != "4.7.2" or not subprocess.check_output(
             [os.environ.get("GODOT", "godot"), "--version"], text=True).startswith("4.7.2.stable.official.ed1daf0bf"):
         raise ValueError("Runtime change requires a fresh Xcode build")

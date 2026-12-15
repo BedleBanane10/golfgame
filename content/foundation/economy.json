@@ -1,0 +1,17 @@
+{
+ "ticks": 2400,
+ "speed_cap": 175,
+ "blast": 18,
+ "kick": 44,
+ "shop_price": 10,
+ "cup_coins": 7,
+ "stop_drag": 1.32,
+ "upgrade_price": 5,
+ "sell_price": 3,
+ "rare_chance": 15,
+ "rare_per_luck": 5,
+ "rarities": [
+  "common",
+  "rare"
+ ]
+}

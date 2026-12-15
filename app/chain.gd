@@ -1,6 +1,11 @@
 extends RefCounted
 const Data = preload("res://content/chain.json")
 const Rewards = preload("res://app/rewards.gd")
+const Loadout = preload("res://app/chain_loadout.gd")
+const Economy = preload("res://app/chain_economy.gd")
+const Abilities = preload("res://app/chain_abilities.gd")
+const Events = preload("res://app/chain_events.gd")
+var route
 var cfg = Data.data
 var s
 var course
@@ -31,82 +36,25 @@ func loadout():
 	return {"ball":s.gear,"items":s.items.duplicate(),"skills":skills.duplicate(),"levels":levels.duplicate(),"off":off.duplicate()}
 
 func equip():
-	stats = Stats.calculate(loadout())
+	stats = Stats.calculate(loadout(),cfg)
 
 func value(id):
 	return stats[id].value
 
 func strength(id):
-	return Stats.amount(id,levels.get(id,1))
+	return Stats.amount(id,levels.get(id,1),cfg)
 
-func preview(op,id):
-	var state = loadout()
-	var owned = id in state.items or id in state.skills
-	var cost = 0
-	var level = levels.get(id,1)
-	match op:
-		"take","buy":
-			if id not in s.offers or id=="skip" or owned: return {}
-			if op=="take" and s.phase!="CR_REWARD": return {}
-			if op=="buy":
-				if s.phase!="CR_SHOP": return {}
-				cost = Stats.price(cfg.shop_price,value("discount"))
-			if id in cfg.skills: state.skills.append(id)
-			elif id in cfg.items: state.items.append(id)
-			elif id in cfg.balls: state.ball = id
-			else: return {}
-		"upgrade","sell","on","off":
-			if not owned or s.phase not in ["AIM","CR_SHOP","CR_REWARD"]: return {}
-			if op=="upgrade":
-				if level>=3 or id in off or s.phase!="CR_SHOP": return {}
-				state.levels[id] = level+1
-				cost = Stats.price(cfg.upgrade_price,value("discount"))
-			elif op=="sell":
-				if s.phase!="CR_SHOP": return {}
-				state.items.erase(id)
-				state.skills.erase(id)
-				state.levels.erase(id)
-				state.off.erase(id)
-				cost = -int(cfg.sell_price)
-			elif op=="off" and id not in off: state.off.append(id)
-			elif op=="on" and id in off: state.off.erase(id)
-			else: return {}
-		_: return {}
-	return {"state":state,"cost":cost,"stats":Stats.calculate(state)}
+func preview(op,id,replace_id:=""):
+	return Loadout.preview(self,op,id,replace_id)
 
 func apply(q):
-	s.coins -= int(q.cost)
-	s.gear = q.state.ball
-	s.items = q.state.items
-	skills = q.state.skills
-	levels = q.state.levels
-	off = q.state.off
-	stats = q.stats
+	Loadout.apply(self,q)
 
 func offers(shop):
-	var rng = RandomNumberGenerator.new()
-	rng.seed = seed_id + s.course*2 + int(shop)
-	var result = []
-	if shop:
-		for id in cfg.balls:
-			if id!=s.gear: result.append(id)
-	for id in cfg.skills:
-		if id not in skills: result.append(id)
-	var rare = []
-	var common = []
-	for id in cfg.items:
-		if id in s.items: continue
-		if shop and s.course==cfg.courses.size()-2 and not cfg.items[id].get("last_shop",true): continue
-		if id=="fine" and shop and s.course==cfg.courses.size()-2: continue
-		if cfg.items[id].rare: rare.append(id)
-		else: common.append(id)
-	var pool = rare if rng.randi_range(1,100)<=Stats.chance(value("luck")) and not rare.is_empty() else common
-	if pool: result.push_front(pool.pop_at(rng.randi_range(0,pool.size()-1)))
-	for i in mini(3,common.size()):
-		result.append(common.pop_at(rng.randi_range(0,common.size()-1)))
-	if shop: result.append("skip")
-	return result
+	return Economy.offers(self,shop)
 
+func trait_id():
+	return cfg.balls[s.gear].get("trait",s.gear)
 
 func configure(h,index):
 	course = cfg.courses[index]
@@ -123,10 +71,10 @@ func configure(h,index):
 	h.cups = {"finish":point(course.cup)}
 	h.ball = point(course.tee)
 	h.strokes_left = s.strokes
-	h.choose(h.REBOUND if s.gear=="bank" else h.GLOVE)
+	h.choose(h.REBOUND if trait_id()=="bank" else h.GLOVE)
 	h.equipment = h.equipment.duplicate()
-	if s.gear=="bank": h.equipment.wall_retention = 1.0
-	h.drag = h.DRAG*(cfg.stop_drag if s.gear=="stop" else 1.0)
+	if trait_id()=="bank": h.equipment.wall_retention = 1.0
+	h.drag = h.DRAG*(cfg.stop_drag if trait_id()=="stop" else 1.0)
 	h.brake_ready = false
 	h.chain = self
 	for i in h.surfaces.size(): h.surfaces[i].append("edge%d"%i)
@@ -156,7 +104,7 @@ func begin(h):
 	event("start","tee",h.ball)
 
 func event(kind,id,pos,value:=0):
-	log_events.append([s.shots,ticks,log_events.size(),kind,id,pos,value])
+	Events.record(log_events,s.shots,ticks,kind,id,pos,value)
 	flash[id] = ticks
 
 func gain(id,pos,n):
@@ -175,26 +123,10 @@ func coin(id,pos,n:=1):
 		event("coin",id,pos,payout)
 
 func can(h,id) -> bool:
-	if s.phase!="ROLLING" or id not in skills or id in off or h.velocity.is_zero_approx(): return false
-	if (id=="core" and core>0) or (id=="jump" and jump>0): return false
-	return energy>=cfg.skills[id].cost
+	return Abilities.can(self,h,id)
 
 func activate(h,id) -> bool:
-	if not can(h,id): return false
-	energy -= int(cfg.skills[id].cost)
-	event("cost",id,h.ball,-int(cfg.skills[id].cost))
-	var amount = strength(id)
-	match id:
-		"brake": h.velocity *= (100-amount)/100.0
-		"boost": h.velocity = h.velocity.normalized()*minf(cfg.speed_cap,h.velocity.length()+amount)
-		"core": core = roundi(amount*120)
-		"magnet": collect(h.ball,value("radius")+amount)
-		"steer":
-			var angle = h.velocity.angle_to(h.cups.finish-h.ball)
-			h.velocity = h.velocity.rotated(clampf(angle,-deg_to_rad(amount),deg_to_rad(amount)))
-		"jump": jump = roundi(amount*120)
-	event("ability",id,h.ball)
-	return true
+	return Abilities.activate(self,h,id)
 
 func before_step(h) -> bool:
 	ticks += 1
@@ -224,7 +156,7 @@ func contact(h,surface,normal) -> bool:
 		demolish(h,o)
 		return true
 	if o[1]=="crate":
-		if core>0 or s.gear=="break":
+		if core>0 or trait_id()=="break":
 			demolish(h,o)
 			return true
 	elif not spent.has(id):
@@ -259,7 +191,7 @@ func after_move(h) -> bool:
 			if inside.erase(id): event("miss",id,h.ball)
 			continue
 		if o[1]=="water":
-			if s.gear=="float" or id in protected_water: continue
+			if trait_id()=="float" or id in protected_water: continue
 			if airborne and jump>0 and not h.velocity.is_zero_approx(): continue
 			if used_rescues<value("rescues"):
 				used_rescues += 1
@@ -294,7 +226,9 @@ func finish(h):
 	energy = 0
 	jump = 0
 	core = 0
-	if win and (sandbox or s.course==cfg.courses.size()-1):
+	if route and win and (s.strokes>0 or route.definition.nodes[route.node.next].type=="finish"):
+		s.phase = "ADVANCE"
+	elif win and (sandbox or (not route and s.course==cfg.courses.size()-1)):
 		s.phase = "VICTORY"
 	elif s.strokes==0:
 		s.phase = "DEFEAT"

@@ -1,0 +1,74 @@
+{
+ "brake": {
+  "name": "skills.brake.name",
+  "cost": 1,
+  "hint": "skills.brake.hint",
+  "values": [
+   73,
+   82,
+   91
+  ],
+  "unit": "%",
+  "handler": "brake"
+ },
+ "boost": {
+  "name": "skills.boost.name",
+  "cost": 1,
+  "hint": "skills.boost.hint",
+  "values": [
+   42,
+   54,
+   66
+  ],
+  "unit": "m/s",
+  "handler": "boost"
+ },
+ "core": {
+  "name": "skills.core.name",
+  "cost": 2,
+  "hint": "skills.core.hint",
+  "values": [
+   1.2,
+   1.8,
+   2.4
+  ],
+  "unit": "s",
+  "handler": "core"
+ },
+ "magnet": {
+  "name": "skills.magnet.name",
+  "cost": 1,
+  "hint": "skills.magnet.hint",
+  "values": [
+   22,
+   30,
+   38
+  ],
+  "unit": "m",
+  "handler": "magnet"
+ },
+ "steer": {
+  "name": "skills.steer.name",
+  "cost": 2,
+  "hint": "skills.steer.hint",
+  "values": [
+   35,
+   60,
+   90
+  ],
+  "unit": "°",
+  "handler": "steer"
+ },
+ "jump": {
+  "name": "skills.jump.name",
+  "cost": 2,
+  "hint": "skills.jump.hint",
+  "values": [
+   0.45,
+   0.65,
+   0.85
+  ],
+  "unit": "s",
+  "handler": "jump"
+ }
+}

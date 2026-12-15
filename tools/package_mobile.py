@@ -1,7 +1,6 @@
 """Build a small source project that can be opened by a mobile Godot editor."""
 import argparse
 import os
-import re
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
@@ -19,16 +18,8 @@ def package_project(destination):
     with ZipFile(destination, 'w', ZIP_DEFLATED) as archive:
         for source in files:
             relative = 'HarborLinks/' + source.relative_to(ROOT).as_posix()
-            if source.name == 'project.godot' and 'GITHUB_RUN_NUMBER' in os.environ:
-                number = os.environ['GITHUB_RUN_NUMBER']
-                if not re.fullmatch(r'[1-9][0-9]*', number):
-                    raise ValueError('Invalid CI build number')
-                config, count = re.subn(r'^config/build_number="[^"]*"$',
-                                        f'config/build_number="{number}"',
-                                        source.read_text(), flags=re.MULTILINE)
-                if count != 1:
-                    raise ValueError('Missing or ambiguous build number')
-                archive.writestr(relative, config)
+            if source.name == 'project.godot' and os.environ.get('GOLF_TEST') == '1':
+                archive.writestr(relative, source.read_text().replace('config/test_metrics=false', 'config/test_metrics=true'))
             else:
                 archive.write(source, relative)
     with ZipFile(destination) as archive:

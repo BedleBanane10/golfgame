@@ -184,8 +184,8 @@ func _draw() -> void:
 	draw_circle(center + Vector2(1.1, 1.3) * view_scale, (Hole.RADIUS + 0.1) * view_scale, Color("#4a7953"), true, -1, true)
 	var ball_color = hole.equipment.ball_color
 	if sim and sim.chain:
-		if sim.chain.s.gear=="break": ball_color = Color("#ff8659")
-		if sim.chain.s.rules==6 and sim.chain.jump>0:
+		if sim.chain.trait_id()=="break": ball_color = Color("#ff8659")
+		if sim.chain.s.rules!=5 and sim.chain.jump>0:
 			draw_circle(center,view_scale*2.5,Color(0,0,0,0.4))
 			center.y -= view_scale*5*sin(PI*sim.chain.jump/(120*sim.chain.strength("jump")))
 		if sim.chain.core>0:

@@ -89,7 +89,7 @@ func step(dt: float) -> void:
 		var target
 		for surface in surfaces:
 			if chain and chain.gone.has(surface[3]): continue
-			if chain and chain.s.rules==6 and chain.jump>0 and surface.size()>4 and surface[4][1]=="crate": continue
+			if chain and chain.s.rules!=5 and chain.jump>0 and surface.size()>4 and surface[4][1]=="crate": continue
 			var hit := Sweep.rail(ball,delta,surface[0],surface[1],surface[2])
 			if hit.x<t:
 				t = hit.x

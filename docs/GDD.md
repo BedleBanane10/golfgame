@@ -4,11 +4,15 @@
 
 [Einfache Regeln, verständliche Gegenstände, komplexe Spielmöglichkeiten](GAMEPLAY_REWORK.md). Die buildabhängige Aufladung und verschachtelte Itembedingungen aus [Build 49](MILESTONE_CHAIN_REACTION.md) sind überholt. Die Hafenrunde bleibt getrennt.
 
-Jeder Ball startet pro Schlag mit 2 von 6 Energiepunkten. Jede Kugel bringt grundsätzlich 1 Punkt und verschwindet für diese Bahn. Restenergie verfällt. Münzen bleiben getrennt. Aktive Fähigkeiten kosten Energie. Das Golfbag erklärt wirksame Werte und zeigt Änderungen vor der Bestätigung. Freie Kombinationen bleiben erhalten.
+Jeder Ball startet pro Schlag mit 2 von 6 Energiepunkten. Jede Kugel bringt grundsätzlich 1 Punkt und verschwindet für diese Bahn. Restenergie verfällt. Münzen bleiben getrennt. Aktive Fähigkeiten kosten Energie. Das Golfbag erklärt wirksame Werte und zeigt Änderungen vor der Bestätigung. Passive Kombinationen bleiben frei.
 
 **Spielprobe** · Gegenüber Build 49 sollen Spieler nach einem Versuch die Aufladung erklären und auf derselben Bahn je nach Ausrüstung bewusst zwischen direkter Linie und Ressourcenweg wählen können.
 
-### Spielregeln in Build 50
+### Regel 7 ab Build 51
+
+Ein Ball, bis zu drei aktive Fähigkeiten und unbegrenzt viele passive Items. Bei einer vierten Fähigkeit zeigt die Auswahl den Verlust einschließlich Stufe. Bestätigung ersetzt den gewählten Platz ohne Verkaufserlös und bezahlt gegebenenfalls den Kauf. Abbrechen bewahrt das Angebot, Ablehnen überspringt den Fund. Der Verkauf einer Fähigkeit am Kai gibt den Platz frei. Es gibt keine passive Reserve für aktive Fähigkeiten. Die Controller-Taste gehört weiterhin zur Fähigkeit. Die Hypothese ist, dass drei sichtbare Aktionen die Wahl während des Rollens erleichtern. Vergleich mit Build 50 und Abnahme siehe [Prüfstand](releases/0.17.0.md).
+
+### Historische Spielregeln in Build 50
 
 Volle Kapazität lässt die nächste Energiekugel liegen. Münzen und Kugeln zählen ab dem konfigurierten Sammelradius. Die aktive Magnetfähigkeit sammelt einmalig mit zusätzlicher Reichweite. Die freie Wahl von Ball, aktiven und passiven Gegenständen bleibt bestehen. Sechs aktive Fähigkeiten passen im Layouttest gleichzeitig in die Sandbox. Eine feste Grenze von drei bringt derzeit keinen belegten Vorteil.
 

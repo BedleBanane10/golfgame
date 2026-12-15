@@ -1,0 +1,88 @@
+{
+ "generator": {
+  "name": "items.generator.name",
+  "mods": {
+   "capacity": 2
+  },
+  "rarity": "common"
+ },
+ "regen": {
+  "name": "items.regen.name",
+  "mods": {
+   "start": 1
+  },
+  "rarity": "common"
+ },
+ "amp": {
+  "name": "items.amp.name",
+  "mods": {
+   "gain": 1
+  },
+  "rarity": "rare"
+ },
+ "fine": {
+  "name": "items.fine.name",
+  "mods": {
+   "luck": 3
+  },
+  "rarity": "common",
+  "last_shop": false
+ },
+ "wave": {
+  "name": "items.wave.name",
+  "mods": {
+   "radius": 4
+  },
+  "rarity": "common"
+ },
+ "gold": {
+  "name": "items.gold.name",
+  "mods": {
+   "bonus": 20
+  },
+  "last_shop": false,
+  "rarity": "rare"
+ },
+ "card": {
+  "name": "items.card.name",
+  "mods": {
+   "discount": 10
+  },
+  "last_shop": false,
+  "rarity": "common"
+ },
+ "eye": {
+  "name": "items.eye.name",
+  "mods": {
+   "guide": 25
+  },
+  "rarity": "common"
+ },
+ "drive": {
+  "name": "items.drive.name",
+  "mods": {
+   "power": 9
+  },
+  "rarity": "rare"
+ },
+ "ring": {
+  "name": "items.ring.name",
+  "mods": {
+   "rescues": 1
+  },
+  "rarity": "rare"
+ },
+ "scrap": {
+  "name": "items.scrap.name",
+  "special": "salvage",
+  "hint": "items.scrap.hint",
+  "values": [
+   1,
+   2,
+   3
+  ],
+  "unit": "Münzen",
+  "last_shop": false,
+  "rarity": "common"
+ }
+}

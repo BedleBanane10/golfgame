@@ -1,8 +1,12 @@
 # Von der Prüf-App bis zur Veröffentlichung
 
-## Gameplay-Rework · persönliche Abnahme offen
+## Foundation · technische Abnahme
 
-[Build 50](releases/0.16.0.md) fasst SIM-001 bis SIM-006 als einen spielbaren Abschnitt zusammen. Ausgangspunkt ist Build 49 bei `d2ec632`. Der [Auftrag](GAMEPLAY_REWORK.md) ersetzt die widersprüchlichen CR-Vorgaben. Der nächste Schritt ist die persönliche Spielprobe. Weitere Contentproduktion bleibt bis zur Freigabe zurückgestellt.
+Build 50 wurde positiv bewertet. FND-001 bis FND-012 sind im lokalen [Build 51](releases/0.17.0.md) gebündelt. FND-013 benötigt noch native und mobile Messungen sowie den persönlichen Vergleich der drei Plätze. FND-014 folgt erst nach Freigabe als stabiles Latest. Neue Inhalte, weitere Seltenheiten, Gebietsfunktionen, Begegnungen und Bosse bleiben zurückgestellt.
+
+## Gameplay-Rework · Referenz
+
+[Build 50](releases/0.16.0.md) fasst SIM-001 bis SIM-006 als einen spielbaren Abschnitt zusammen. Ausgangspunkt ist Build 49 bei `d2ec632`. Der [Auftrag](GAMEPLAY_REWORK.md) ersetzt die widersprüchlichen CR-Vorgaben. Weitere Contentproduktion bleibt bis zur Freigabe zurückgestellt.
 
 | Abschnitt | Ergebnis und Nachweis |
 |---|---|

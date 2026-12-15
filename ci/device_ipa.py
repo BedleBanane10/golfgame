@@ -1,5 +1,4 @@
 """Build and verify a device-only, unsigned test package from the Godot export."""
-import os
 from pathlib import Path
 import plistlib
 import shutil
@@ -7,7 +6,7 @@ import subprocess
 import tempfile
 import zipfile
 
-from godot import checked_version
+from godot import checked_version, project_build
 
 
 def command(*args):
@@ -16,7 +15,7 @@ def command(*args):
 
 def main():
     version = checked_version()
-    build = os.environ["GITHUB_RUN_NUMBER"]
+    build = project_build()
     output = Path("dist-device").resolve()
     output.mkdir(exist_ok=True)
     ipa = output / f"Hafengruen-{version}-Build-{build}-LiveContainer.ipa"

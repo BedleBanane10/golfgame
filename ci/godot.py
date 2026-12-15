@@ -93,12 +93,19 @@ def checked_version():
     return re.search(r'^config/version="(\d+\.\d+\.\d+)"$', config, re.MULTILINE).group(1)
 
 
+def project_build():
+    number = re.search(r'^config/build_number="([1-9][0-9]*)"$', (ROOT / "project.godot").read_text(), re.MULTILINE)
+    if not number:
+        raise ValueError("Invalid build number")
+    return number[1]
+
+
 def export(target, output):
     output = output.resolve()
     output.mkdir(parents=True, exist_ok=True)
     godot = os.environ.get("GODOT", "godot")
     version = checked_version()
-    build = os.environ.get("GOLF_BUILD", os.environ.get("GITHUB_RUN_NUMBER", "1"))
+    build = os.environ.get("GOLF_BUILD", project_build())
     if not re.fullmatch(r"[1-9][0-9]*", build):
         raise ValueError("Build number must be a positive integer")
     with tempfile.TemporaryDirectory(prefix="golf-project-") as tmp:
@@ -111,6 +118,8 @@ def export(target, output):
                                 config, flags=re.MULTILINE)
         if count != 1:
             raise ValueError("Expected application/config/build_number exactly once")
+        if os.environ.get("GOLF_TEST") == "1":
+            config = config.replace("config/test_metrics=false", "config/test_metrics=true")
         (stage / "project.godot").write_text(config, encoding="utf-8")
         name = "Windows Desktop" if target == "windows" else "iOS"
         settings = [

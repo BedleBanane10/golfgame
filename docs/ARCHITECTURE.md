@@ -1,5 +1,15 @@
 # Architektur
 
+## Foundation · Regel 7
+
+`Run.start_foundation(ball_id, seed)` startet neue Runs. `start_chain` bleibt der Einstieg für die historischen Regeln und die gemeinsame Initialisierung. Die Simulation behält die 120-Hz-Schrittweite, Sweep und Kraftkurve. `ContentCatalog` hält die Definitionen, `RunPlan` den aktuellen Knoten. Nach erfolgreichem Bahnabschluss oder einer gültigen Wahl schaltet nur Run weiter. Die letzte Bahn kann mit dem letzten Schlag gewonnen werden.
+
+`ChainLoadout.preview` kalkuliert auf einer Kopie. `Run.chain_choice(id, replace_id)` prüft unmittelbar vor der Änderung Angebot, Platz, Preis und Guthaben. `ChainEconomy` verwendet den Seed des Runs und den stabilen Wurfschlüssel des Knotens. `ChainAbilities` verbucht Energie synchron. `ChainEvents` benennt die Felder des schlagbezogenen Protokolls. Audio und die sieben Ansichten in `app/ui/` lesen diese Ergebnisse. Harbor koordiniert Navigation, Lebenszyklus und Spielkommandos.
+
+`user://chain_reaction.v1` behält seinen Pfad. Container 8 speichert Regel 7, Kommandos, Snapshot und Inhaltsrevision 1. Container 5 und 6 behalten ihre vier Felder, ihre alten Kataloge und ihre Regeln. Die Dateien der Hafenrunde bleiben getrennt. Bei einer zukünftigen Regeländerung zuerst Fixtures sichern, eine explizite Migration oder einen separaten Lesepfad ergänzen und die Versionsprüfung anpassen.
+
+`user://profile.v1` übernimmt die UI-Einstellungen und gesehenen Hinweise einmalig. Erst nach dem Speichern des Endzustands verbucht das Profil den Run anhand einer lokalen Zufalls-ID. Nach einem Abbruch zwischen beiden Schreibvorgängen wird die Buchung beim Öffnen des Menüs nachgeholt. Pro Startball zählen Runs und Siege. Münzen sind eingesammelte Bahnerträge, keine Verkaufserlöse. Profil und Replay verändern die Physik nicht.
+
 ## Regel 6 · [Gameplay-Rework](GAMEPLAY_REWORK.md)
 
 `Run` protokolliert Start mit Angebotsseed, Schläge mit tickgenauen Aktionen, Auswahl und Golfbag-Kommandos. `Chain` trennt Ressourcen und Zonen beim Laden der Bahn. Die Liste verbrauchter IDs lebt bis zum Bahnwechsel, Energie nur bis zum Schlagende. Kisteninhalte werden erst nach der Zerstörung sichtbar und sammelbar. Je Tick gelten sechs Kollisionsdurchläufe, je Schlag 2400 Ticks als Obergrenze. Landet die Sprungfeder in einer Kiste, kehrt der Ball zur Schlagposition zurück.

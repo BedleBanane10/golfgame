@@ -33,7 +33,7 @@ def load(path):
 
 
 def fields(obj, names):
-    check(isinstance(obj, dict) and set(obj) == set(names.split()), f'expected fields {names}')
+    check(isinstance(obj, dict) and set(obj) == (names if isinstance(names, set) else set(names.split())), f'expected fields {names}')
 
 
 def keys(value, pattern=KEY):
@@ -184,12 +184,105 @@ def validate_trial(data, stock):
               (room == 'SHOP' or 'cash' not in ids), 'invalid trial pool')
 
 
-def validate_chain(data):
+def point(p):
+    check(isinstance(p, list) and len(p) == 2 and
+          all(type(x) in (int, float) and 0 <= x <= limit
+              for x, limit in zip(p, (148, 64))), 'invalid position')
+
+
+def validate_plan(plan, courses):
+    fields(plan, {'revision', 'start', 'strokes', 'nodes'})
+    check(type(plan['revision']) is int and plan['revision'] > 0, 'invalid revision')
+    nodes = plan['nodes']
+    current = plan['start']
+    visited, rolls = set(), set()
+    while True:
+        check(current in nodes and current not in visited and KEY.fullmatch(current), 'invalid run link')
+        visited.add(current)
+        node = nodes[current]
+        kind = node['type']
+        check(kind in ('course', 'reward', 'shop', 'finish'), 'unimplemented encounter')
+        check(len(visited) > 1 or kind == 'course', 'must start on a course')
+        common = {'type', 'area'} if 'area' in node else {'type'}
+        if 'area' in node:
+            check(KEY.fullmatch(node['area']), 'invalid area')
+        if kind == 'finish':
+            fields(node, common)
+            break
+        if kind == 'course':
+            fields(node, common | {'course', 'next'})
+            check(node['course'] in courses, 'unknown course')
+        else:
+            fields(node, common | {'roll', 'next'})
+            check(type(node['roll']) is int and node['roll'] not in rolls, 'invalid offer seed')
+            rolls.add(node['roll'])
+        current = node['next']
+    check(visited == set(nodes) and len(rolls) + plan["strokes"] <= 22, 'unreachable nodes or replay budget exceeded')
+
+
+def validate_foundation(root):
+    base = root / 'foundation'
+    read = lambda name: load(base / (name + '.json'))
+    text = load(root.parent / 'locales/de.json')
+    for script in (Path(__file__).resolve().parents[1] / "app").rglob("*.gd"):
+        for key in re.findall(r'Catalog.text\("([a-z_.]+)"', script.read_text()):
+            check(key in text, 'unknown UI text ' + key)
+    for locale in (root.parent / 'locales').glob('*.json'):
+        for key, value in load(locale).items():
+            check(key in text and isinstance(value, str) and value, 'missing text')
+            check(sorted(re.findall(r'{\w+}|%[ds%]', value)) == sorted(re.findall(r'{\w+}|%[ds%]', text[key])), 'wrong placeholders')
+    plan, courses = read('runs'), read('courses')
+    validate_plan(plan, courses)
+    data = read('economy')
+    fields(data, set('ticks speed_cap blast kick shop_price cup_coins stop_drag upgrade_price sell_price rare_chance rare_per_luck rarities'.split()))
+    check(len(courses) > 0 and read('balls') and read('abilities'), 'empty catalog')
+    check(data['rarities'] == ['common', 'rare'], 'unknown rarity')
+    data.update(balls=read('balls'), skills=read('abilities'), items=read('items'),
+                stats=read('stats'), strokes=plan['strokes'], courses=list(courses.values()))
+    prices = {'shop_price', 'sell_price', 'upgrade_price'}
+    allowed = {
+        'balls': {'trait', 'start', 'mods', 'hint'},
+        'skills': {'cost', 'handler', 'unit', 'values', 'hint'},
+        'items': {'rarity', 'last_shop', 'mods', 'special', 'unit', 'values', 'hint'},
+        'stats': {'min', 'max', 'base', 'group', 'hint', 'unit'},
+        'courses': {'tee', 'cup', 'objects', 'hint'},
+    }
+    for group, keys in allowed.items():
+        entries = courses if group == 'courses' else data[group]
+        for key, entry in entries.items():
+            extra = set() if group in ('stats', 'courses') else prices | {'icon'}
+            check(KEY.fullmatch(key) and set(entry) <= keys | extra | {'name'}, 'unregistered field ' + key)
+            if group in ('courses','balls','skills','stats'):
+                check('hint' in entry, 'missing hint')
+            check(entry['name'] in text and ('hint' not in entry or entry['hint'] in text), 'missing translation ' + key)
+            if 'icon' in entry:
+                icon = entry['icon']
+                check(re.fullmatch(r'assets/[a-z0-9_/]+\.(svg|png)', icon) and
+                      (root.parent / icon).is_file(), 'unknown icon')
+            for field in prices & set(entry):
+                check(type(entry[field]) is int and entry[field] > 0, 'invalid price')
+            if group == 'balls':
+                check(entry['trait'] in {'bank','break','stop','float','plain'}, 'unknown trait')
+            elif group == 'skills':
+                check(entry['handler'] in {'brake','boost','magnet','jump','core','steer'}, 'unknown handler')
+                if entry['handler'] == 'brake':
+                    check(entry['values'][-1] < 100, 'invalid brake')
+            elif group == 'items':
+                check(entry['rarity'] in data['rarities'] and type(entry.get('last_shop', True)) is bool, 'invalid rarity')
+                check('special' not in entry or (key == 'scrap' and entry['special'] == 'salvage'), 'unknown effect')
+                entry['rare'] = entry['rarity'] == 'rare'
+            elif group == 'courses':
+                point(entry['tee'])
+                point(entry['cup'])
+    validate_chain(data, foundation=True)
+
+
+def validate_chain(data, foundation=False):
     balls, skills, stats = data["balls"], data["skills"], data["stats"]
-    check(set(balls) == {"plain","bank","stop","break","float","magnetic"} and
+    check(foundation or set(balls) == {"plain","bank","stop","break","float","magnetic"} and
           set(skills) == {"boost","brake","core","magnet","steer","jump"}, "unknown chain equipment")
-    check(set(stats) == {"capacity","start","gain","luck","power","radius","guide",
-                         "bonus","discount","rescues"}, "unknown statistic")
+    required = {"capacity","start","gain","luck","power","radius","guide","bonus","discount","rescues"}
+    check(required <= set(stats) if foundation else required == set(stats), "unknown statistic")
     for field in ("ticks","strokes","speed_cap","shop_price","cup_coins","blast","kick",
                   "upgrade_price","sell_price","rare_per_luck"):
         check(type(data[field]) is int and data[field]>0, "invalid "+field)
@@ -249,11 +342,6 @@ def validate_harbor(root):
              'lagoon': {'fund'}, 'lock': {'exit'}}
     check(set(courses) == set(exits), 'unknown course')
 
-    def point(p):
-        check(isinstance(p, list) and len(p) == 2 and
-              all(type(x) in (int, float) and 0 <= x <= limit
-                  for x, limit in zip(p, (148, 64))), 'invalid position')
-
     for ident, course in courses.items():
         check(set(course['cups']) == exits[ident], 'unknown exit')
         point(course['tee'])
@@ -284,6 +372,7 @@ def validate_harbor(root):
               type(amount) in (int, float) and 0 < amount <= 2, 'invalid item')
     check(0 < economy['start'] <= economy['cap'] <= 24 and economy['coins'] >= 0, 'invalid budget')
     validate_chain(load(root / "chain.json"))
+    validate_foundation(root)
     validate_builds(load(root / 'builds.json'), economy['stock'])
     validate_trial(load(root / "trial.json"), economy["stock"])
     jobs = load(root / 'contracts/hafengruen.json')['offers']
@@ -299,5 +388,5 @@ if __name__ == '__main__':
     try:
         validate_harbor(Path(__file__).resolve().parents[1] / 'content')
         print(f'Validated {len(validate(parser.parse_args().root))} content definitions')
-    except (OSError, ValueError) as error:
+    except (OSError, ValueError, KeyError, TypeError, IndexError) as error:
         parser.exit(1, str(error) + '\n')

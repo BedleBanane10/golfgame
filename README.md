@@ -1,18 +1,14 @@
 # Hafengrün
 
-## Foundation · Entwicklung
+## Foundation · 0.17.0 · Build 51 · lokale Abnahme
 
-Basis ist Build 50. Die Speicherreferenzen in `tests/fixtures/` decken die bisherigen Chain-Regeln 5 und 6 ab. Die folgenden Downloads bleiben bis zur Freigabe unverändert.
+**Chain Reaction** öffnet die drei Bahnen mit acht Schlägen. Beim vierten aktiven Fund wählst du, welche Fähigkeit samt Stufen dauerhaft weicht. Abbrechen erhält das Angebot. Einen freien Fund kannst du ablehnen. Passive Gegenstände belegen keinen aktiven Platz. Das lokale Profil zählt abgeschlossene Foundation-Runs und gibt keine Spielvorteile.
 
-## Gameplay-Rework · 0.16.0 · Build 50
+Laufende Runs aus Build 49 und 50 behalten ihre Regeln. Die Hafenrunde bleibt separat erreichbar. Vor dem Wechsel auf eine ältere Version die Spieldaten sichern.
 
-[GitHub-Testrelease](https://github.com/BedleBanane10/golfgame/releases/tag/v0.16.0-cr.50) · [LiveContainer-IPA](https://github.com/BedleBanane10/golfgame/releases/download/v0.16.0-cr.50/Hafengruen-0.16.0-Build-50-LiveContainer.ipa) · [Windows-ZIP](https://github.com/BedleBanane10/golfgame/releases/download/v0.16.0-cr.50/Hafengruen-0.16.0-Build-50-Windows.zip) · [Xogot-ZIP](https://github.com/BedleBanane10/golfgame/releases/download/v0.16.0-cr.50/Hafengruen-0.16.0-Build-50-Xogot.zip) · [SHA-256](https://github.com/BedleBanane10/golfgame/releases/download/v0.16.0-cr.50/SHA256SUMS.txt)
+**Prüfstand** · 27 Godot-Suiten, 22 Python-Tests, Referenzschläge bei 30/60/120 fps und Touch-Sequenzen bestanden. Lokale Exporte für LiveContainer, Windows und Xogot wurden geprüft. Echte Geräte, die native Windows-Ausführung, der Simulator und die persönliche Spielabnahme stehen aus. [Tests und Grenzen](docs/releases/0.17.0.md)
 
-Öffne im Hauptmenü **Chain Reaction · Experiment** und wähle einen Ball für einen neuen Mini-Run. Die drei Bahnen teilen sich acht Schläge. Türkise Kugeln geben Energie, Münzen bezahlen Einkäufe. Im **Golfbag → Statistiken** zeigt ein Tipp die Herkunft jedes Werts. Aufwerten und Verkaufen findest du im Golfbag am Kai. Die Sandbox speichert keine Runden.
-
-Laufende Mini-Runs aus Build 49 verwenden bis zum Ende ihre bisherigen Regeln. Ein neuer Mini-Run ersetzt den alten. Die Hafenrunde bleibt getrennt.
-
-[Spielprobe und Tests](docs/releases/0.16.0.md) · [Auftrag](docs/GAMEPLAY_REWORK.md) · [Roadmap](docs/ROADMAP.md). 26 Godot-Suiten und 20 Python-Tests. Geräteprüfung und persönliche Abnahme offen.
+Build 51 ist noch nicht veröffentlicht. Die Downloadtabelle führt zur letzten stabilen Hafenrunde. [Vergleichsbuild 50](https://github.com/BedleBanane10/golfgame/releases/tag/v0.16.0-cr.50) · [Testprotokoll](docs/releases/0.16.0.md)
 
 ## Stabile Hafenrunde
 
@@ -36,19 +32,6 @@ Vier Bahnen, acht Startschläge und eine Entscheidung am Kai. Spiele ins obere L
 
 [SHA-256-Prüfsummen](https://github.com/BedleBanane10/golfgame/releases/download/v0.12.0-build.46/SHA256SUMS.txt) · [Änderungsverlauf](CHANGELOG.md)
 
-## Neu in 0.10.2
-
-- Kraft in Hundertstelprozent. Die Linie zeigt bis 12 m den freien Weg, danach wächst sie langsamer. Ein bis drei Striche stehen für zunehmende Rollweite.
-- Handschuh · einmal pro Bahn auf 27 % bremsen, 75 % senkrechtes Resttempo. Abprall-Ball · 95 % und eine Vorschau. Bandenkompass · eine weitere Reflexion, insgesamt maximal 25 m nach Kontakt. [Messungen und Playtest](docs/KRAFT.md)
-
-- Ziehe entgegen der Schlagrichtung. Auch kurze gültige Züge ändern die Richtung sofort. Die zusätzlichen Winkeltasten und der Feinmodus entfallen.
-- Der Stoppring verblasst zwischen 12 und 24 m freier Rollweite. Die kurze Linie bleibt beim Zielen sichtbar.
-- Beim Einlochen zählen Eintrittstempo und seitlicher Abstand. Die Hafenkarte bleibt unverändert.
-
-## Teststand
-
-19 Godot-Suiten, 15 Python-Tests, Touch-Sequenzen und Referenzschläge mit 30, 60 und 120 fps bestanden. [Vorher-Nachher-Vergleich und Gerätecheck](docs/PUTTS_0101.md) mit 5.760 Putts und einem Spielstand aus Build 42. Die IPA verwendet die geprüfte Xcode-Laufzeit aus Build 42. LiveContainer, Xogot und Windows müssen noch auf den Zielgeräten getestet werden. Vor einem Downgrade den alten Spielstand sichern.
-
 ## Entwicklung
 
 Jede Änderung umfasst ein README-Update. Spielbare Versionen werden über [GitHub Releases](https://github.com/BedleBanane10/golfgame/releases) verteilt. Die Downloadtabelle verweist auf die zuletzt veröffentlichte Version.
@@ -57,11 +40,11 @@ Projekt mit Godot 4.7.2 Standard öffnen. Für einen lokalen Schnelltest im Proj
 
 ```sh
 godot --headless --import
-godot --headless --script tests/milestone.gd
+godot --headless --script tests/foundation.gd
 python3 -m unittest discover -s tools/tests
 ```
 
-Jeder spielbare Build erhält eine unsignierte LiveContainer-IPA. Für reine Spieländerungen mit installierter iOS-Exportvorlage erzeugt `python3 ci/livecontainer.py --build 45` das nächste Paket in `dist/`. Eine freie Buildnummer wählen. Das Werkzeug prüft die Basis-IPA aus Build 42 per SHA-256. Offline ist `--base PFAD` möglich. Bei Änderungen an Engine, Plugins, App-Symbolen oder iOS-Einstellungen den vollständigen Xcode-Build verwenden.
+Jeder spielbare Build erhält eine unsignierte LiveContainer-IPA. Für reine Spieländerungen mit installierter iOS-Exportvorlage erzeugt `python3 ci/livecontainer.py --build 51` das nächste Paket in `dist/`. Die Nummer muss mit `project.godot` übereinstimmen. Das Werkzeug prüft die Basis-IPA aus Build 42 per SHA-256. Offline ist `--base PFAD` möglich. Bei Änderungen an Engine, Plugins, App-Symbolen oder iOS-Einstellungen den vollständigen Xcode-Build verwenden.
 
 | Frage | Dokument |
 |---|---|

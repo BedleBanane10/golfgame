@@ -14,7 +14,7 @@ static func segment(start:Vector2, delta:Vector2, surfaces, cups, drag:float, li
 	var normal := Vector2.ZERO
 	for surface in surfaces:
 		if sim and sim.chain and sim.chain.gone.has(surface[3]): continue
-		if sim and sim.chain and sim.chain.s.rules==6 and sim.chain.s.gear=="break" and surface.size()>4 and surface[4][1]=="crate": continue
+		if sim and sim.chain and sim.chain.s.rules!=5 and sim.chain.trait_id()=="break" and surface.size()>4 and surface[4][1]=="crate": continue
 		var h = Sweep.rail(start,delta,surface[0],surface[1],surface[2])
 		if h.x<=t:
 			t=h.x
@@ -40,7 +40,7 @@ static func predict(hole,dir:Vector2,power:float):
 	var sim = hole if hole is Sim else null
 	var distance = Hole.free_roll_distance(power)
 	var extension = 1.0
-	if sim and sim.chain and sim.chain.s.rules==6:
+	if sim and sim.chain and sim.chain.s.rules!=5:
 		distance *= pow(sim.chain.value("power")/Hole.SPEED,2)
 		extension = sim.chain.value("guide")/100.0
 	var surfaces = []

@@ -17,6 +17,7 @@ const TIPS={
 }
 var config=ConfigFile.new()
 var path=PATH
+var profile
 
 func _init(file=PATH):
 	path=file
@@ -28,8 +29,10 @@ func seen(id):
 func finish(id):
 	if id!="" and not seen(id):
 		config.set_value("seen",id,true)
-		config.save(path)
+		if profile: profile.store()
+		else: config.save(path)
 
 func reset():
-	config.clear()
-	config.save(path)
+	if config.has_section("seen"): config.erase_section("seen")
+	if profile: profile.store()
+	else: config.save(path)

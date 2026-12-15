@@ -1,5 +1,11 @@
 # Prüfen und abnehmen
 
+## Foundation
+
+Zusätzlich zu den vollständigen unten beschriebenen Prüfungen `tests/foundation.gd` für alte Dateien, den Durchlauf mit Tausch, Profilbuchung und Replay verwenden. In der Testvariante im Golfbag „Diagnose“ öffnen und den JSON-Bericht lokal kopieren. `godot --headless --script qa/verify_replay.gd -- PFAD` prüft die Kommandos und SHA-256-Werte nach stabilen Übergängen. Die erste abweichende Prüfung nennt Schlag und Tick am Kontrollpunkt. Sandbox-Berichte enthalten nur Konfiguration und Messungen.
+
+`godot --headless --script qa/chain_runs.gd -- 1000 reference` spielt den Foundation-Vergleich. Den historischen Lauf mit `legacy` wiederholen. Weitere Strategien sind `direct`, `resources`, `purchase`, `upgrade`, `abilities` und `random`. Ergebnisse und Gerätecheck siehe [Build 51](releases/0.17.0.md).
+
 ## Regression der Hafenrunde
 
 Nach dem Import alle GDScript-Suiten mit Zeitlimit ausführen. Jede Assertion und jede Skriptfehlermeldung ist ein Fehler, auch bei Exitcode 0.
