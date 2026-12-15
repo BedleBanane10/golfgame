@@ -1,5 +1,9 @@
 # Hafengrün
 
+## Foundation · Entwicklung
+
+Basis ist Build 50. Die Speicherreferenzen in `tests/fixtures/` decken die bisherigen Chain-Regeln 5 und 6 ab. Die folgenden Downloads bleiben bis zur Freigabe unverändert.
+
 ## Gameplay-Rework · 0.16.0 · Build 50
 
 [GitHub-Testrelease](https://github.com/BedleBanane10/golfgame/releases/tag/v0.16.0-cr.50) · [LiveContainer-IPA](https://github.com/BedleBanane10/golfgame/releases/download/v0.16.0-cr.50/Hafengruen-0.16.0-Build-50-LiveContainer.ipa) · [Windows-ZIP](https://github.com/BedleBanane10/golfgame/releases/download/v0.16.0-cr.50/Hafengruen-0.16.0-Build-50-Windows.zip) · [Xogot-ZIP](https://github.com/BedleBanane10/golfgame/releases/download/v0.16.0-cr.50/Hafengruen-0.16.0-Build-50-Xogot.zip) · [SHA-256](https://github.com/BedleBanane10/golfgame/releases/download/v0.16.0-cr.50/SHA256SUMS.txt)
