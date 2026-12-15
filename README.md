@@ -2,13 +2,17 @@
 
 ## Foundation · 0.17.0 · Build 51 · Testversion
 
+**[GitHub-Testrelease](https://github.com/BedleBanane10/golfgame/releases/tag/v0.17.0-test.51)** · [LiveContainer-IPA](https://github.com/BedleBanane10/golfgame/releases/download/v0.17.0-test.51/Hafengruen-0.17.0-Build-51-LiveContainer.ipa) · [Windows-ZIP](https://github.com/BedleBanane10/golfgame/releases/download/v0.17.0-test.51/Hafengruen-0.17.0-Build-51-Windows.zip) · [Xogot-ZIP](https://github.com/BedleBanane10/golfgame/releases/download/v0.17.0-test.51/Hafengruen-0.17.0-Build-51-Xogot.zip) · [SHA-256](https://github.com/BedleBanane10/golfgame/releases/download/v0.17.0-test.51/SHA256SUMS.txt)
+
+Auf iPhone oder iPad die unsignierte ARM64-IPA in LiveContainer importieren. Die Testversion enthält Sandbox und Diagnose.
+
 **Chain Reaction** öffnet die drei Bahnen mit acht Schlägen. Beim vierten aktiven Fund wählst du, welche Fähigkeit samt Stufen dauerhaft weicht. Abbrechen erhält das Angebot. Einen freien Fund kannst du ablehnen. Passive Gegenstände belegen keinen aktiven Platz. Das lokale Profil zählt abgeschlossene Foundation-Runs und gibt keine Spielvorteile.
 
 Laufende Runs aus Build 49 und 50 behalten ihre Regeln. Die Hafenrunde bleibt separat erreichbar. Vor dem Wechsel auf eine ältere Version die Spieldaten sichern.
 
-**Prüfstand** · 27 Godot-Suiten, 22 Python-Tests, Referenzschläge bei 30/60/120 fps und Touch-Sequenzen bestanden. Lokale Exporte für LiveContainer, Windows und Xogot wurden geprüft. Echte Geräte, die native Windows-Ausführung, der Simulator und die persönliche Spielabnahme stehen aus. [Tests und Grenzen](docs/releases/0.17.0.md)
+**Prüfstand** · 27 Godot-Suiten, 22 Python-Tests, Referenzschläge bei 30/60/120 fps und Touch-Sequenzen bestanden. [GitHub-Build 51](https://github.com/BedleBanane10/golfgame/actions/runs/49640080579) und die SHA-256-Prüfung der öffentlichen Downloads waren erfolgreich. Echte Geräte, die native Windows-Ausführung, der Simulator und die persönliche Spielabnahme stehen aus. [Tests und Grenzen](docs/releases/0.17.0.md)
 
-Öffentliche Testversionen für die Geräteabnahme stehen unter [GitHub Releases](https://github.com/BedleBanane10/golfgame/releases). Die Downloadtabelle führt zur letzten stabilen Hafenrunde. [Vergleichsbuild 50](https://github.com/BedleBanane10/golfgame/releases/tag/v0.16.0-cr.50) · [Testprotokoll](docs/releases/0.16.0.md)
+Die Downloadtabelle führt zur letzten stabilen Hafenrunde. [Vergleichsbuild 50](https://github.com/BedleBanane10/golfgame/releases/tag/v0.16.0-cr.50) · [Testprotokoll](docs/releases/0.16.0.md)
 
 ## Stabile Hafenrunde
 

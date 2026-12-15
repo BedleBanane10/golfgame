@@ -1,6 +1,6 @@
 # Änderungen
 
-## 0.17.0 · Foundation · Build 51 · unveröffentlicht
+## 0.17.0 · Foundation · Build 51 · [Testrelease](https://github.com/BedleBanane10/golfgame/releases/tag/v0.17.0-test.51)
 
 - Chain Reaction ist der primäre Start. Drei aktive Plätze mit bestätigtem Austausch, unbegrenzte passive Ausrüstung und optionale Funde gelten für neue Runs.
 - Regel 7 verwendet einen versionierten Katalog und Run-Plan. Die bestehenden Spielstände laufen unter ihren bisherigen Regeln weiter.
