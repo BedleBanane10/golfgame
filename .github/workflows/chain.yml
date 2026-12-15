@@ -1,7 +1,7 @@
-name: Chain Reaction prerelease
+name: Hafengrün test release
 on:
   push:
-    branches: [experiment/chain-reaction]
+    branches: [experiment/chain-reaction, development/foundation-update]
     paths: [ci/chain_release.txt]
 permissions:
   contents: read
@@ -13,6 +13,7 @@ jobs:
     timeout-minutes: 25
     env:
       CHAIN_EXPORT: '1'
+      GOLF_TEST: ${{ github.ref_name == 'development/foundation-update' && '1' || '0' }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with: {persist-credentials: false}
@@ -42,8 +43,11 @@ jobs:
           version=$(python3 ci/godot.py version)
           prefix=Hafengruen-$version-Build-$build
           mkdir -p release
-          GITHUB_RUN_NUMBER="$build" python3 tools/package_mobile.py "release/$prefix-Xogot.zip"
+          python3 tools/package_mobile.py "release/$prefix-Xogot.zip"
           unzip -q "release/$prefix-Xogot.zip" -d "$RUNNER_TEMP/mobile"
+          if [[ "$GOLF_TEST" == 1 ]]; then
+            grep -Fx 'config/test_metrics=true' "$RUNNER_TEMP/mobile/HarborLinks/project.godot"
+          fi
           run_checked --path "$RUNNER_TEMP/mobile/HarborLinks" --import
           run_checked --path "$RUNNER_TEMP/mobile/HarborLinks" --quit-after 5
           grep -Fq "Build $build" "$RUNNER_TEMP/godot.log"
@@ -74,11 +78,16 @@ jobs:
           read -r version build < version.txt
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$build" =~ ^[1-9][0-9]*$ ]]
           tag=v$version-cr.$build
+          title="Hafengrün · Chain Reaction · Experiment $version · Build $build"
+          if [[ "$GITHUB_REF_NAME" == development/foundation-update ]]; then
+            tag=v$version-test.$build
+            title="Hafengrün · Foundation · Testversion $version · Build $build"
+          fi
           prefix=Hafengruen-$version-Build-$build
           files=("$prefix-LiveContainer.ipa" "$prefix-Windows.zip" "$prefix-Xogot.zip")
           sha256sum "${files[@]}" | cmp - SHA256SUMS.txt
           prior=$(gh api "repos/$GH_REPO/releases/latest" --jq .tag_name)
-          gh release create "$tag" "${files[@]}" SHA256SUMS.txt --target "$GITHUB_SHA" --prerelease --latest=false --title "Hafengrün · Chain Reaction · Experiment $version · Build $build" --notes-file notes.md
+          gh release create "$tag" "${files[@]}" SHA256SUMS.txt --target "$GITHUB_SHA" --prerelease --latest=false --title "$title" --notes-file notes.md
           gh release download "$tag" -D check
           cmp SHA256SUMS.txt check/SHA256SUMS.txt
           (cd check && sha256sum -c SHA256SUMS.txt)

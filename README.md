@@ -1,6 +1,6 @@
 # Hafengrün
 
-## Foundation · 0.17.0 · Build 51 · lokale Abnahme
+## Foundation · 0.17.0 · Build 51 · Testversion
 
 **Chain Reaction** öffnet die drei Bahnen mit acht Schlägen. Beim vierten aktiven Fund wählst du, welche Fähigkeit samt Stufen dauerhaft weicht. Abbrechen erhält das Angebot. Einen freien Fund kannst du ablehnen. Passive Gegenstände belegen keinen aktiven Platz. Das lokale Profil zählt abgeschlossene Foundation-Runs und gibt keine Spielvorteile.
 
@@ -8,7 +8,7 @@ Laufende Runs aus Build 49 und 50 behalten ihre Regeln. Die Hafenrunde bleibt se
 
 **Prüfstand** · 27 Godot-Suiten, 22 Python-Tests, Referenzschläge bei 30/60/120 fps und Touch-Sequenzen bestanden. Lokale Exporte für LiveContainer, Windows und Xogot wurden geprüft. Echte Geräte, die native Windows-Ausführung, der Simulator und die persönliche Spielabnahme stehen aus. [Tests und Grenzen](docs/releases/0.17.0.md)
 
-Build 51 ist noch nicht veröffentlicht. Die Downloadtabelle führt zur letzten stabilen Hafenrunde. [Vergleichsbuild 50](https://github.com/BedleBanane10/golfgame/releases/tag/v0.16.0-cr.50) · [Testprotokoll](docs/releases/0.16.0.md)
+Öffentliche Testversionen für die Geräteabnahme stehen unter [GitHub Releases](https://github.com/BedleBanane10/golfgame/releases). Die Downloadtabelle führt zur letzten stabilen Hafenrunde. [Vergleichsbuild 50](https://github.com/BedleBanane10/golfgame/releases/tag/v0.16.0-cr.50) · [Testprotokoll](docs/releases/0.16.0.md)
 
 ## Stabile Hafenrunde
 
