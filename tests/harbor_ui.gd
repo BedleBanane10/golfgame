@@ -18,9 +18,8 @@ func test():
 	ui.repo = ui.Saves.new("user://ui-test-"+str(Time.get_ticks_usec()))
 	root.add_child(ui)
 	await process_frame
-	assert(root.gui_get_focus_owner().text.begins_with("Chain Reaction"))
-	await pad(JOY_BUTTON_DPAD_DOWN)
-	await pad(JOY_BUTTON_A)
+	assert(root.gui_get_focus_owner().text=="Neuer Run")
+	ui.request_new()
 	assert(ui.screen=="setup")
 	await pad(JOY_BUTTON_A)
 	assert(ui.gear=="brake_glove")

@@ -12,5 +12,5 @@ for orientation: CGImagePropertyOrientation in [.up, .right, .left, .down] {
     let lines = (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }
     print(lines.joined(separator: "\n"))
     let text = lines.joined(separator: " ").lowercased()
-    if text.contains("neue hafenrunde") { break }
+    if text.contains("neuer run") || text.contains("neue hafenrunde") { break }
 }

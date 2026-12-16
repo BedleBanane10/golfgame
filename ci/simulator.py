@@ -42,7 +42,7 @@ def main():
             result = command(reader, output / 'simulator.png', capture_output=True, text=True)
             log = result.stdout.strip()
             menu = receipt.read_text() if receipt.exists() else ''
-            if ('neue hafenrunde' in log.casefold() and 'Hafengrün' in menu
+            if (any(label in log.casefold() for label in ('neuer run', 'neue hafenrunde')) and 'Hafengrün' in menu
                     and expected in menu):
                 log += '\n' + menu
                 break

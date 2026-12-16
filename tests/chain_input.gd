@@ -7,7 +7,6 @@ func test():
 		ui.cr_repo = ui.Saves.new("user://cr-input-%s"%Time.get_ticks_usec())
 		ui.cr_repo.experimental = true
 		root.add_child(ui)
-		await click("Chain Reaction")
 		await click("Sandbox")
 		await click("Alle Fähigkeiten")
 		if mode=="pad": pad(JOY_BUTTON_A)
@@ -21,7 +20,15 @@ func test():
 		assert(ui.run.chain.energy==energy-1)
 		while ui.run.s.phase=="ROLLING": await process_frame
 		assert(not ui.cr_repo.resume())
-		ui.chain_home()
+		if mode=="pad":
+			pad(JOY_BUTTON_B)
+			await settle()
+			pad(JOY_BUTTON_B)
+			await settle()
+		else:
+			await click("Zurück")
+			await click("Zurück")
+		await click("Neuer Run")
 		await click("Abprallball")
 		await stroke(Vector2(135,22))
 		assert(ui.run.s.phase=="CR_REWARD")

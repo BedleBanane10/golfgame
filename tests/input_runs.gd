@@ -82,7 +82,7 @@ func test():
 		ui = UI.instantiate()
 		ui.repo = ui.Saves.new("user://input-%s" % Time.get_ticks_usec())
 		root.add_child(ui)
-		await click("Neue Hafenrunde")
+		ui.request_new()
 		await click("Bremshandschuh")
 		await click("Ohne Auftrag")
 		await stroke(Vector2(128,18))
