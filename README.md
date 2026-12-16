@@ -6,6 +6,8 @@
 
 **Neuer Run** öffnet die Ballauswahl für Chain Reaction nach Regel 7. **Run fortsetzen** erscheint für einen gespeicherten Run nach Regel 7. **Sandbox → 3D-Labor** öffnet die Testbahn. Weitere Spielvarianten und das Profil sind aus dem Hauptmenü entfernt. Ältere Chain-Reaction-Spielstände werden beim ersten neuen Run gesondert gesichert. [Prüfprotokoll und Testanleitung](docs/releases/0.18.1.md)
 
+28 Godot-Suiten, 22 Python-Tests und Replays bei 30/60/120 FPS bestanden. Die Downloads und Prüfsummen sind verifiziert. Geräteabnahme offen. [GitHub-Build 53](https://github.com/BedleBanane10/golfgame/actions/runs/49739770944)
+
 ## 3D-Labor · 0.18.0 · Build 52 · Vorabversion
 
 **[GitHub-Testrelease](https://github.com/BedleBanane10/golfgame/releases/tag/v0.18.0-3d.52)** · [LiveContainer-IPA](https://github.com/BedleBanane10/golfgame/releases/download/v0.18.0-3d.52/Hafengruen-0.18.0-Build-52-LiveContainer.ipa) · [Windows-ZIP](https://github.com/BedleBanane10/golfgame/releases/download/v0.18.0-3d.52/Hafengruen-0.18.0-Build-52-Windows.zip) · [Xogot-ZIP](https://github.com/BedleBanane10/golfgame/releases/download/v0.18.0-3d.52/Hafengruen-0.18.0-Build-52-Xogot.zip) · [SHA-256](https://github.com/BedleBanane10/golfgame/releases/download/v0.18.0-3d.52/SHA256SUMS.txt)
