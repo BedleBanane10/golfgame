@@ -1,6 +1,10 @@
-54
-**Hafengrün 0.19.0 · Build 54 · 2.5D Visual Lab**
+55
+**Hafengrün 0.19.1 · Build 55 · 2.5D Visual Lab**
 
-Unter **Sandbox → Visual Lab** öffnet sich die Küstenbahn mit fester orthografischer Kamera, Holzsteg, Sprungschanze und einer spielbaren Senke. Beim Blick durch den Steg markiert ein Ring die verdeckte Ballposition. Der normale Run startet Chain Reaction nach Regel 7.
+Unter **Sandbox → Visual Lab** bleibt die Zielhilfe nach dem Loslassen sichtbar. Ziehe erneut, um die Richtung zu ändern, tippe zum Abbrechen auf den Ball oder drücke **Abschlag**. Auch kurze Züge erhalten eine Richtungsanzeige. Die Eingabe übergibt eine exakt horizontale Schlagrichtung.
 
-Die unsignierte ARM64-IPA lässt sich in LiveContainer importieren. Windows enthält Golf.exe. Xogot enthält das Godot-Projekt. [Screenshots, Referenzschläge und Testanleitung](https://github.com/BedleBanane10/golfgame/blob/v0.19.0-visual.54/docs/releases/0.19.0.md).
+Der Ballschatten folgt der Bahn und wird beim Sprung weicher. Unter der Brücke blenden Planken und Querbalken auf 30 % Deckkraft ab. Stützen, Kollisionen, Physik, Kamera und 2D-Spielstände bleiben unverändert.
+
+[Ansicht unter dem Steg](https://github.com/BedleBanane10/golfgame/blob/v0.19.1-visual.55/docs/releases/visual-lab/55-unter-dem-steg.png)
+
+Unsignierte ARM64-IPA für LiveContainer, Golf.exe für Windows und Godot-Projekt für Xogot. Die Geräteabnahme und Frametimes auf iPhone und iPad stehen aus.

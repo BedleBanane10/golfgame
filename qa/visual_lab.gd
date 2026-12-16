@@ -8,6 +8,7 @@ func _initialize():
 
 func frame(lab,path:String,name:String,expected_occluded:bool):
 	lab.refresh()
+	for i in 16: await process_frame
 	await physics_frame
 	await process_frame
 	await RenderingServer.frame_post_draw
@@ -28,7 +29,14 @@ func capture():
 	lab.sim.p = Vector3(2.75,1.5,-2.3)
 	await frame(lab,path,"02-auf-dem-holzsteg",false)
 	lab.sim.p = Vector3(2.75,0,-2.3)
-	await frame(lab,path,"03-unter-dem-holzsteg",true)
+	lab.shot = Vector3(-0.6,0,0)
+	lab.preview()
+	await frame(lab,path,"03-unter-dem-holzsteg",false)
+	lab.cancel()
+	lab.sim.p = Vector3(-2,1,-2)
+	await frame(lab,path,"06-rampe",false)
+	lab.sim.p.y += 1
+	await frame(lab,path,"07-sprung",false)
 	lab.sim.p = Vector3(6.5,-0.62,2.4)
 	await frame(lab,path,"04-in-der-senke",false)
 	root.size = Vector2i(1024,768)

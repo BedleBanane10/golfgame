@@ -101,6 +101,41 @@ func run():
 		touch(lab,0,origin-Vector2(80,0),false,true)
 		lab.fire()
 		check(not lab.sim.moving,"cancel")
+		for offset in [Vector2(6,1),Vector2(60,27),Vector2(500,300),origin,origin-Vector2(size)]:
+			touch(lab,0,origin,true)
+			var drag := InputEventScreenDrag.new()
+			drag.position = origin-offset
+			lab._input(drag)
+			check(lab.dots[0].visible,"drag preview")
+			touch(lab,1,origin,true)
+			touch(lab,1,origin,false)
+			touch(lab,0,drag.position,false)
+			var saved = lab.shot
+			lab.layout()
+			lab.refresh()
+			check(lab.dots[0].visible and saved.y==0 and saved==lab.shot and not lab.hit.disabled,"armed")
+			for pressed in [true,false]:
+				var tap := InputEventScreenTouch.new()
+				tap.position = lab.hit.get_global_rect().get_center()
+				tap.pressed = pressed
+				root.push_input(tap,true)
+			check(lab.sim.strokes==1 and lab.sim.moving and not lab.dots[0].visible,"fire")
+			lab.restart()
+		touch(lab,0,origin,true)
+		touch(lab,0,origin-pull,false)
+		touch(lab,0,origin,true)
+		touch(lab,0,origin+pull,false)
+		check(lab.shot.x<0,"re-aim")
+		lab.cancel()
+	lab.coast.update_ball(lab.sim,1)
+	lab.sim.p = Vector3(2,0,-2)
+	lab.coast.update_ball(lab.sim,0.05)
+	check(lab.coast.deck_alpha<1 and lab.coast.deck_alpha>0.3,"fade")
+	lab.coast.update_ball(lab.sim,1)
+	check(is_equal_approx(lab.coast.deck_alpha,0.3) and lab.coast.material(lab.coast.WOOD).albedo_color.a==1,"under deck")
+	lab.restart()
+	lab.coast.update_ball(lab.sim,1)
+	check(lab.coast.deck_alpha==1,"restore")
 	lab.sim.command("hit",shots[2][0])
 	for frame in 6*fps:
 		await process_frame

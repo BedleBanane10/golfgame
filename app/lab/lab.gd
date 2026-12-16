@@ -86,6 +86,7 @@ func _ready():
 		var at:Vector3 = Course.PICKUPS[id]+Vector3.UP*0.22
 		markers[id] = coast.sphere(at,0.19,Color("edb853") if id=="coin" else TEAL)
 	ball = coast.sphere(Vector3.ZERO,Course.R,Color("fffbec"))
+	ball.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for i in 8:
 		var dot = coast.sphere(Vector3.ZERO,0.06,CREAM)
 		dot.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -130,7 +131,7 @@ func _ready():
 	refresh()
 
 func layout():
-	cancel()
+	owner_id = -3
 	occlusion_dirty = true
 	var s := get_viewport().get_visible_rect().size
 	var w := minf(s.x-80,740)
@@ -146,7 +147,7 @@ func layout():
 	cam.v_offset = -26*cam.size/s.y
 
 func swap():
-	if owner_id==-3: sim.command("ball")
+	if owner_id==-3 and sim.command("ball") and not shot.is_zero_approx(): preview()
 
 func restart():
 	if owner_id!=-3: return
@@ -165,7 +166,7 @@ func cancel():
 	for dot in dots: dot.hide()
 
 func _notification(what):
-	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT,NOTIFICATION_APPLICATION_PAUSED]: cancel()
+	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT,NOTIFICATION_APPLICATION_PAUSED]: owner_id = -3
 
 func plane(point):
 	return Plane(Vector3.UP,sim.p.y).intersects_ray(cam.project_ray_origin(point),cam.project_ray_normal(point))
@@ -180,31 +181,46 @@ func _input(e):
 		if not press or not e.pressed or e.position.distance_to(cam.unproject_position(ball.position))>24: return
 		for control in [header,row]:
 			if control.get_global_rect().has_point(e.position): return
-		cancel()
 		owner_id = id
 		start = e.position
 	get_viewport().set_input_as_handled()
 	if id!=owner_id: return
 	var length:float = start.distance_to(e.position)
-	if press and (e.canceled or (not e.pressed and length<=4)):
+	if press and e.canceled:
 		cancel()
 		return
-	var screen := get_viewport().get_visible_rect().size
-	var reach := clampf(minf(minf(start.x,screen.x-start.x),minf(start.y,screen.y-start.y))-8,44,145)
-	shot = (plane(start)-plane(e.position)).normalized()*clampf((length-4)/(reach-4),0,1)
+	if length>4:
+		var screen := get_viewport().get_visible_rect().size
+		var reach := clampf(minf(minf(start.x,screen.x-start.x),minf(start.y,screen.y-start.y))-8,44,145)
+		var pull:Vector3 = plane(start)-plane(e.position)
+		# The command requires an exactly horizontal vector, even after projection.
+		pull.y = 0
+		shot = pull.normalized()*clampf((length-4)/(reach-4),0,1)
+		preview()
 	if press and not e.pressed:
+		if length<=4:
+			cancel()
+			return
 		owner_id = -3
-		for dot in dots: dot.hide()
-		return
+		hit.disabled = shot.is_zero_approx()
+
+func preview():
 	var ghost = Course.new()
 	ghost.p = sim.p
 	ghost.surface = sim.surface
 	ghost.bank = sim.bank
 	ghost.command("hit",shot)
+	var short_pull := shot.length()<0.42
+	var index := 0
 	for dot in dots:
+		index += 1
 		for i in 4: ghost.step()
 		dot.visible = ghost.moving
 		dot.position = ghost.p+Vector3.UP*Course.R
+		if short_pull:
+			dot.position = sim.p+Vector3.UP*Course.R+shot.normalized()*(0.18+index*0.15)
+			dot.position.y += (dot.position.x-sim.p.x)*sim.grade(sim.surface)
+			dot.visible = index<=3
 
 func _physics_process(_dt):
 	var before := Time.get_ticks_usec()
@@ -229,12 +245,14 @@ func _process(_dt):
 		frames.append((now-last)/1000.0)
 		if frames.size()>300: frames.pop_front()
 	last = now
+	coast.update_ball(sim,_dt)
 	refresh()
 
 func update_occlusion():
 	var point:Vector3 = sim.p+Vector3.UP*Course.R
 	var screen := cam.unproject_position(point)
 	var query := PhysicsRayQueryParameters3D.create(cam.project_ray_origin(screen),point,2)
+	if coast.beneath_deck(sim.p): query.exclude = coast.deck_bodies
 	hidden_ball.visible = not sim.won and not get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 	hidden_ball.position = screen-hidden_ball.size/2
 

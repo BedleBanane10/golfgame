@@ -10,6 +10,52 @@ const ROCK := Color("766957")
 const WOOD := Color("ab724b")
 const SEA := Color("236962")
 var materials := {}
+var deck_finishes := {}
+var deck_alpha := 1.0
+var deck_bodies:Array[RID] = []
+var contact := ShaderMaterial.new()
+
+func _init():
+	contact.shader = preload("res://app/lab/contact.gdshader")
+	contact.render_priority = -1
+
+func receiver(node:MeshInstance3D):
+	var finish := node.material_override.duplicate() as StandardMaterial3D
+	finish.next_pass = contact
+	node.material_override = finish
+
+func deck_part(node:MeshInstance3D,plank:bool):
+	deck_bodies.append(node.get_child(0).get_rid())
+	var base := node.material_override
+	if not deck_finishes.has(base):
+		var finish := base.duplicate() as StandardMaterial3D
+		finish.cull_mode = BaseMaterial3D.CULL_BACK
+		if plank: finish.next_pass = contact
+		deck_finishes[base] = finish
+	node.material_override = deck_finishes[base]
+
+func beneath_deck(p:Vector3) -> bool:
+	return Course.TRACK.bridge[0].has_point(Vector2(p.x,p.z)) and p.y+Course.R < Course.TRACK.bridge[1]
+
+func update_ball(sim,dt:float):
+	var point := Vector2(sim.p.x,sim.p.z)
+	var floor_y := Basin.sample(point).y
+	for id in Course.TRACK:
+		if Course.TRACK[id][0].has_point(point):
+			var top:float = sim.height(id,point.x)
+			if sim.p.y >= top-0.001: floor_y = top
+	var gap := clampf(sim.p.y-floor_y,0,3)
+	contact.set_shader_parameter("foot",sim.p)
+	contact.set_shader_parameter("radius",Course.R*(1.52+gap*0.22))
+	contact.set_shader_parameter("strength",0.0 if sim.won else 0.68/(1.0+gap*0.48))
+	var below := beneath_deck(sim.p)
+	var target := 0.3 if below else 1.0
+	if deck_alpha == target: return
+	deck_alpha = move_toward(deck_alpha,target,dt*4.5)
+	for finish in deck_finishes.values():
+		finish.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA if deck_alpha<1 else BaseMaterial3D.TRANSPARENCY_DISABLED
+		finish.albedo_color.a = deck_alpha
+
 
 func material(color:Color) -> StandardMaterial3D:
 	if not materials.has(color):
@@ -111,13 +157,14 @@ func build(sim):
 		quad(cup_mesh,cup+a*0.32,cup+a_square,cup+b_square,cup+b*0.32)
 		quad(liner,cup+a*0.32-Vector3.UP*0.36,cup+a*0.32,
 			cup+b*0.32,cup+b*0.32-Vector3.UP*0.36)
-	mesh(ground.commit(),Vector3.ZERO,GRASS,true)
-	mesh(rough.commit(),Vector3.ZERO,ROUGH,true)
+	receiver(mesh(ground.commit(),Vector3.ZERO,GRASS,true))
+	receiver(mesh(rough.commit(),Vector3.ZERO,ROUGH,true))
 	var basin_mesh := mesh(inset.commit(),Vector3.ZERO,Color.WHITE,true)
 	var basin_finish := material(Color.WHITE).duplicate() as StandardMaterial3D
 	basin_finish.vertex_color_use_as_albedo = true
 	basin_mesh.material_override = basin_finish
-	mesh(cup_mesh.commit(),Vector3.ZERO,GRASS,true)
+	receiver(basin_mesh)
+	receiver(mesh(cup_mesh.commit(),Vector3.ZERO,GRASS,true))
 	mesh(liner.commit(),Vector3.ZERO,Color("403c32"),true)
 	cylinder(cup-Vector3.UP*0.365,0.32,0.01,Color("35392d"))
 	cylinder(cup+Vector3.UP*0.79,0.025,1.58,Color("fff0cd"))
@@ -137,7 +184,7 @@ func raised_tracks(sim):
 		var d := Vector3(a.x,a.y,area.end.y)
 		var top := surface()
 		quad(top,a,b,c,d)
-		mesh(top.commit(),Vector3.ZERO,GRASS.lightened(0.14),true)
+		receiver(mesh(top.commit(),Vector3.ZERO,GRASS.lightened(0.14),true))
 		var cliff := surface()
 		for edge in [[b,c],[c,d],[d,a]]:
 			var from:Vector3 = edge[0]
@@ -150,10 +197,10 @@ func raised_tracks(sim):
 	var top_y:float = Course.TRACK.bridge[1]
 	for i in 16:
 		var color := WOOD.lightened(0.07*(i%3))
-		box(Vector3(deck.position.x+(i+0.5)*plank_width,top_y-Course.DECK_THICKNESS/2,deck.get_center().y),
-			Vector3(plank_width+0.001,Course.DECK_THICKNESS,deck.size.y),color,true)
+		deck_part(box(Vector3(deck.position.x+(i+0.5)*plank_width,top_y-Course.DECK_THICKNESS/2,deck.get_center().y),
+			Vector3(plank_width+0.001,Course.DECK_THICKNESS,deck.size.y),color,true),true)
 	for z in [-3.79,-0.86]:
-		box(Vector3(2,1.25,z),Vector3(4,0.19,0.16),WOOD.darkened(0.26),true)
+		deck_part(box(Vector3(2,1.25,z),Vector3(4,0.19,0.16),WOOD.darkened(0.26),true),false)
 	for pier in Course.PIERS:
 		cylinder(Vector3(pier.x,0.65,pier.y),Course.PIER_RADIUS,1.3,WOOD.darkened(0.25),true)
 	# The raised runway ends at X=-1. The sand below the jump is part of the fairway.
@@ -162,6 +209,7 @@ func shore():
 	var inlet := surface()
 	rect(inlet,0,3,1.5,4.15,0)
 	var water:MeshInstance3D = mesh(inlet.commit(),Vector3.ZERO,Color("418d87"))
+	receiver(water)
 	water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var sea := PlaneMesh.new()
 	sea.size = Vector2(250,250)
@@ -220,11 +268,15 @@ func details():
 		var x := -9.7+i*2.7
 		rect(markings,x,x+0.22,-0.36,-0.33,0.008)
 	rect(markings,-7.34,-6.66,0.34,0.39,0.008)
-	mesh(markings.commit(),Vector3.ZERO,GRASS.lightened(0.3)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var markings_mesh := mesh(markings.commit(),Vector3.ZERO,GRASS.lightened(0.3))
+	markings_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	receiver(markings_mesh)
 	var lip := surface()
 	quad(lip,Vector3(-1.18,1.42,-3.94),Vector3(-1.02,1.5,-3.94),
 		Vector3(-1.02,1.5,-0.7),Vector3(-1.18,1.42,-0.7))
-	mesh(lip.commit(),Vector3.ZERO,SAND).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var lip_mesh := mesh(lip.commit(),Vector3.ZERO,SAND)
+	lip_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	receiver(lip_mesh)
 	# Reed tufts and bare rocks are entirely outside the playfield.
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 538

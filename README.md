@@ -1,12 +1,12 @@
 # Hafengrün
 
-## 2.5D Visual Lab · 0.19.0 · Build 54 · Vorabversion
+## 2.5D Visual Lab · 0.19.1 · Build 55 · Vorabversion
 
-**[GitHub-Testrelease](https://github.com/BedleBanane10/golfgame/releases/tag/v0.19.0-visual.54)** · [LiveContainer-IPA](https://github.com/BedleBanane10/golfgame/releases/download/v0.19.0-visual.54/Hafengruen-0.19.0-Build-54-LiveContainer.ipa) · [Windows-ZIP](https://github.com/BedleBanane10/golfgame/releases/download/v0.19.0-visual.54/Hafengruen-0.19.0-Build-54-Windows.zip) · [Xogot-ZIP](https://github.com/BedleBanane10/golfgame/releases/download/v0.19.0-visual.54/Hafengruen-0.19.0-Build-54-Xogot.zip) · [SHA-256](https://github.com/BedleBanane10/golfgame/releases/download/v0.19.0-visual.54/SHA256SUMS.txt)
+**[GitHub-Testrelease](https://github.com/BedleBanane10/golfgame/releases/tag/v0.19.1-visual.55)** · [LiveContainer-IPA](https://github.com/BedleBanane10/golfgame/releases/download/v0.19.1-visual.55/Hafengruen-0.19.1-Build-55-LiveContainer.ipa) · [Windows-ZIP](https://github.com/BedleBanane10/golfgame/releases/download/v0.19.1-visual.55/Hafengruen-0.19.1-Build-55-Windows.zip) · [Xogot-ZIP](https://github.com/BedleBanane10/golfgame/releases/download/v0.19.1-visual.55/Hafengruen-0.19.1-Build-55-Xogot.zip) · [SHA-256](https://github.com/BedleBanane10/golfgame/releases/download/v0.19.1-visual.55/SHA256SUMS.txt)
 
-**Sandbox → Visual Lab** öffnet die Küstenbahn mit orthografischer Kamera, Sprungschanze, Holzsteg und spielbarer Senke. Die sechs bisherigen Labor-Referenzschläge entsprechen Build 53. **Neuer Run** startet Chain Reaction nach Regel 7. Die persönliche Geräteabnahme steht aus. [Gerenderte Screenshots, Tests und Spielanleitung](docs/releases/0.19.0.md)
+**Sandbox → Visual Lab** zeigt den Ballschatten auf der Bahn, auch in der Senke und beim Sprung. [Unter dem Steg](docs/releases/visual-lab/55-unter-dem-steg.png) bleiben Ball und Zielhilfe durch die auf 30 % ausgeblendeten Planken sichtbar. Nach dem Loslassen bleibt die Richtung bis zum Abschlag, erneutem Zielen oder einem Tipp auf den Ball erhalten. Kurze Züge zeigen drei Richtungspunkte. Physik, Kamera und 2D-Spielstände bleiben unverändert.
 
-28 Godot-Suiten, 22 Python-Tests und Replays bei 30/60/120 FPS bestanden. Die README-Downloads wurden per SHA-256 verifiziert. [GitHub-Build 54](https://github.com/BedleBanane10/golfgame/actions/runs/49743543718)
+Die Prüfung umfasst kurze und lange Züge, Bildschirmränder, Mehrfinger-Eingaben, erneutes Zielen und den Abschlag per Touch. Gerenderte Ansichten wurden mit Godot 4.7.2 und Mesa llvmpipe geprüft. Geräteabnahme und Frametimes auf iPhone und iPad stehen aus.
 
 ## Chain Reaction und 3D-Labor · 0.18.1 · Build 53 · Vorabversion
 
@@ -74,7 +74,7 @@ godot --headless --script tests/foundation.gd
 python3 -m unittest discover -s tools/tests
 ```
 
-Jeder spielbare Build erhält eine unsignierte LiveContainer-IPA. Für reine Spieländerungen mit installierter iOS-Exportvorlage erzeugt `python3 ci/livecontainer.py --build 54` das nächste Paket in `dist/`. Die Nummer muss mit `project.godot` übereinstimmen. Das Werkzeug prüft die Basis-IPA aus Build 42 per SHA-256. Offline ist `--base PFAD` möglich. Bei Änderungen an Engine, Plugins, App-Symbolen oder iOS-Einstellungen den vollständigen Xcode-Build verwenden.
+Jeder spielbare Build erhält eine unsignierte LiveContainer-IPA. Für reine Spieländerungen mit installierter iOS-Exportvorlage erzeugt `python3 ci/livecontainer.py --build 55` das nächste Paket in `dist/`. Die Nummer muss mit `project.godot` übereinstimmen. Das Werkzeug prüft die Basis-IPA aus Build 42 per SHA-256. Offline ist `--base PFAD` möglich. Bei Änderungen an Engine, Plugins, App-Symbolen oder iOS-Einstellungen den vollständigen Xcode-Build verwenden.
 
 | Frage | Dokument |
 |---|---|
