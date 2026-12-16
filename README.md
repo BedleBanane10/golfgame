@@ -8,6 +8,8 @@
 
 Die Prüfung umfasst kurze und lange Züge, Bildschirmränder, Mehrfinger-Eingaben, erneutes Zielen und den Abschlag per Touch. Gerenderte Ansichten wurden mit Godot 4.7.2 und Mesa llvmpipe geprüft. Geräteabnahme und Frametimes auf iPhone und iPad stehen aus.
 
+[Build 55](https://github.com/BedleBanane10/golfgame/actions/runs/49747475625) hat 28 Godot-Suiten, 22 Python-Tests sowie Labor- und Schlag-Replays bei 30, 60 und 120 FPS bestanden. Alle 20 README-Downloadlinks wurden mit den Release-Dateien abgeglichen und die Pakete per SHA-256 geprüft.
+
 ## Chain Reaction und 3D-Labor · 0.18.1 · Build 53 · Vorabversion
 
 **[GitHub-Testrelease](https://github.com/BedleBanane10/golfgame/releases/tag/v0.18.1-test.53)** · [LiveContainer-IPA](https://github.com/BedleBanane10/golfgame/releases/download/v0.18.1-test.53/Hafengruen-0.18.1-Build-53-LiveContainer.ipa) · [Windows-ZIP](https://github.com/BedleBanane10/golfgame/releases/download/v0.18.1-test.53/Hafengruen-0.18.1-Build-53-Windows.zip) · [Xogot-ZIP](https://github.com/BedleBanane10/golfgame/releases/download/v0.18.1-test.53/Hafengruen-0.18.1-Build-53-Xogot.zip) · [SHA-256](https://github.com/BedleBanane10/golfgame/releases/download/v0.18.1-test.53/SHA256SUMS.txt)
