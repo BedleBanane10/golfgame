@@ -4,7 +4,7 @@
 
 **[GitHub-Testrelease](https://github.com/BedleBanane10/golfgame/releases/tag/v0.18.0-3d.52)** · [LiveContainer-IPA](https://github.com/BedleBanane10/golfgame/releases/download/v0.18.0-3d.52/Hafengruen-0.18.0-Build-52-LiveContainer.ipa) · [Windows-ZIP](https://github.com/BedleBanane10/golfgame/releases/download/v0.18.0-3d.52/Hafengruen-0.18.0-Build-52-Windows.zip) · [Xogot-ZIP](https://github.com/BedleBanane10/golfgame/releases/download/v0.18.0-3d.52/Hafengruen-0.18.0-Build-52-Xogot.zip) · [SHA-256](https://github.com/BedleBanane10/golfgame/releases/download/v0.18.0-3d.52/SHA256SUMS.txt)
 
-Unsignierte ARM64-IPA in LiveContainer importieren. **Chain Reaction → Sandbox → 3D-Labor** öffnen, Ball zurückziehen, loslassen und Abschlag drücken. Neu setzt nur die Testbahn zurück. 2D bleibt Referenz. 27 bisherige Suiten und 22 Python-Tests bestanden, 3D-Replays bei 30/60/120 FPS geprüft. Geräteabnahme offen. [Messwerte, Grenzen und Testanleitung](docs/releases/0.18.0.md)
+Unsignierte ARM64-IPA in LiveContainer importieren. **Chain Reaction → Sandbox → 3D-Labor** öffnen, Ball zurückziehen, loslassen und Abschlag drücken. Neu setzt nur die Testbahn zurück. 2D bleibt Referenz. 27 bisherige Suiten und 22 Python-Tests bestanden, 3D-Replays bei 30/60/120 FPS geprüft. [Build und Veröffentlichung](https://github.com/BedleBanane10/golfgame/actions/runs/49737904370) erfolgreich. Alle README-Downloads und SHA-256-Summen geprüft. Geräteabnahme offen. [Messwerte, Grenzen und Testanleitung](docs/releases/0.18.0.md)
 
 ## Foundation · 0.17.0 · Build 51 · Testversion
 
