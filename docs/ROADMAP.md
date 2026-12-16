@@ -16,7 +16,9 @@ Gültige Prioritäten ab Build 51. [Designrichtung und Zuständigkeiten](DESIGN_
 
 Parallel: Designbereich entwickelt Golfbag, Shop, Clubverwaltung, Charakterwahl, Art Bible, Sound/Musik und visuelle Konzepte. Management koordiniert die Gates; Codex erhält kurze einzeln prüfbare Aufträge (max. 4.000 Zeichen im Zielmodus). Versionen/Buildnummern bei Arbeitsbeginn gegen Releases und Branches prüfen. P0 und P1 blockieren finale Kursproduktion, nicht UI-/Story-Konzepte.
 
-**Aktueller Referenzstand:** [Build 51 Testrelease](https://github.com/BedleBanane10/golfgame/releases/tag/v0.17.0-test.51), Release-Commit `121e7e4`; `development/foundation-update` bei `1371a06` ist ein reiner Release-Doku-Commit darüber. `development/build-foundation` ist ein älterer divergierter 0.12.0-Stand, nicht als Basis nehmen. Latest bleibt 0.12.0 Build 46. Die in der Versionsakte genannten 27 Godot-Suiten, 22 Python-Tests und Release-Hashes sind berichtete Nachweise, keine neuen Tests dieses Doku-Auftrags.
+**Aktueller Referenzstand (16.12.2026):** [Build 55 · 2.5D Visual Lab](https://github.com/BedleBanane10/golfgame/releases/tag/v0.19.1-visual.55), Release-Commit `e3dac403`. P0 umfasst inzwischen den isolierten 3D-Versuch und die 2.5D-Visual-Lab-Iteration (Builds 52–55); der normale Run verwendet Regel 7. [Build- und Veröffentlichungsworkflow](https://github.com/BedleBanane10/golfgame/actions/runs/49747475625) erfolgreich. Geräteabnahme, Frametimes und P1-Migrationsentscheidung sind offen. Latest bleibt 0.12.0 Build 46.
+
+**Foundation-Referenz:** [Build 51 Testrelease](https://github.com/BedleBanane10/golfgame/releases/tag/v0.17.0-test.51), Release-Commit `121e7e4`. `development/build-foundation` ist ein älterer Stand, nicht als Basis für Visual Lab verwenden. Die 27 Godot-Suiten, 22 Python-Tests und Release-Hashes aus der Versionsakte sind historische Nachweise, keine neuen Tests dieses Doku-Auftrags.
 
 ## Foundation · bisherige technische Abnahme
 
