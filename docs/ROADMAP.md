@@ -1,6 +1,24 @@
 # Von der Prüf-App bis zur Veröffentlichung
 
-## Foundation · technische Abnahme
+## Aktuelle Roadmap · Designübergabe 16.12.2026
+Gültige Prioritäten ab Build 51. [Designrichtung und Zuständigkeiten](DESIGN_DIRECTION.md). Ältere Produktionsmengen und Phasen weiter unten dienen nur als historische Arbeitsannahmen. Keine Serienproduktion finaler Kursassets vor der 3D-Entscheidung.
+
+| Meilenstein | Ziel / Status | Gate |
+|---|---|---|
+| F0 · Foundation-Referenz | Build 51 (0.17.0) veröffentlicht, Basis für die weitere Entwicklung; Build 50 positiv bewertet. | Vorherige Saves, Drei-Slot-Tausch, Geräteeindruck und Diagnose auf iPhone/iPad prüfen; alte Builds erhalten. |
+| P0 · 3D-Labor | Isolierter Versuch auf eigenem Branch und im Testmenü; eine Testbahn mit echter Höhe, Rampen, Brücke, Loch, zwei Kameras, Energie und Aktionen. | [3D-Auftrag](CODEX_TASKS.md#phy-3d-001--isolierte-3d-testbahn), Replays/Regressionen, öffentliche Test-IPA, persönliche Geräteabnahme. 2D bleibt Referenz. |
+| P1 · Technische Entscheidung | 2D weiterführen, 3D iterieren oder kontrolliert übernehmen; Physik-, Kamera-, Content-, Renderer- und Save-Verträge festlegen. | Explizite Freigabe, gemessene iPhone/iPad-Leistung, identifizierte Risiken; bei 3D zunächst eine bestehende Linie portieren und vergleichen. |
+| F1 · Foundation vervollständigen | Dimensionen und Sim-Adapter nach P1 festigen, registrierte Effekte, versionierte Geometrie/Replay, IDs und Save-Grenzen, flexible Run-Knoten, UI-/Audio-Events und profilbasierte Fortschrittsgrenzen. Vorhandene Foundation wiederverwenden. | Alte Spielstände unverändert lesbar, Testbarer Contentvertrag, stabile Schnittstellen und Release-Pipeline. Keine vorsorgliche Vollarchitektur. |
+| V1 · Club-Roguelite Vertical Slice | Ein Clubzustand hinein/raus, ein sichtbares Ausbauziel, ein kurzer Run mit zwei Entscheidungen, kleinem Boss, einer Quest/Begegnung und zwei verschiedenen Charakterprofilen; abgenommene Art/UI/Sound für diesen Ausschnitt. | Durchgehende Club→Run→Rückkehr→Ausbau-Schleife; Spieler verstehen Vorteile/Risiken, keine doppelte Abschlussbelohnung; frisches Profil und Fortsetzung. |
+| V2 · Build Evolution / große Hafenrunde | Skaliere verständliche aktive/passive Items, Ausrüstungsentscheidungen, variable Route, Shops, Ereignisse, Gebiete, Bosse. | Reale Unterschiede in Linienwahl; keine dominante Pflichtausrüstung; Angebots-/Strategietests und persönliche Freigabe vor Umfangserhöhung. |
+| A · Welt, Story und Club | Weitere Figuren, Quests, filmische Szenen, sichtbare Ausbauphasen, neue Plätze und permanente Freischaltungen; Turnier als möglicher Zielbogen. | Funktionierende Progression vom ersten Run bis zum Ziel, Save-Migration, keine Sackgassen oder trivialisierenden permanenten Vorteile. Umfang nach V1/V2 festlegen. |
+| B · Beta/Polish | Balance, Geräteperformance, Barrierearmut, Audio, Animation, Rechte-/Assetprüfung, Stabilität. | Vollständige Gerätenachweise und persönliche Abnahme; Signierung/Store und Kosten erst gesondert freigeben. |
+
+Parallel: Designbereich entwickelt Golfbag, Shop, Clubverwaltung, Charakterwahl, Art Bible, Sound/Musik und visuelle Konzepte. Management koordiniert die Gates; Codex erhält kurze einzeln prüfbare Aufträge (max. 4.000 Zeichen im Zielmodus). Versionen/Buildnummern bei Arbeitsbeginn gegen Releases und Branches prüfen. P0 und P1 blockieren finale Kursproduktion, nicht UI-/Story-Konzepte.
+
+**Aktueller Referenzstand:** [Build 51 Testrelease](https://github.com/BedleBanane10/golfgame/releases/tag/v0.17.0-test.51), Release-Commit `121e7e4`; `development/foundation-update` bei `1371a06` ist ein reiner Release-Doku-Commit darüber. `development/build-foundation` ist ein älterer divergierter 0.12.0-Stand, nicht als Basis nehmen. Latest bleibt 0.12.0 Build 46. Die in der Versionsakte genannten 27 Godot-Suiten, 22 Python-Tests und Release-Hashes sind berichtete Nachweise, keine neuen Tests dieses Doku-Auftrags.
+
+## Foundation · bisherige technische Abnahme
 
 Build 50 wurde positiv bewertet. FND-001 bis FND-012 sind im lokalen [Build 51](releases/0.17.0.md) gebündelt. FND-013 benötigt noch native und mobile Messungen sowie den persönlichen Vergleich der drei Plätze. FND-014 folgt erst nach Freigabe als stabiles Latest. Neue Inhalte, weitere Seltenheiten, Gebietsfunktionen, Begegnungen und Bosse bleiben zurückgestellt.
 
@@ -69,4 +87,4 @@ Freischaltungen erweitern Funde, Startteile und Golfbag. In der Alpha Exposition
 
 **Arbeitsbudget.** Nach drei ausgelieferten Beispielfunden Zeit für Daten, Code, Bild, Klang, Tests, Review und Nacharbeit je Einheit protokollieren. Formel: verbleibende Stückzahl je Familie × beobachtete Medianzeit plus dokumentierter Integrations- und Spieltestaufwand. Für Bosse und Biome separat kalkulieren. Simulierte Schläge ersetzen weder externe Tester noch Zugang zu Leistungsmessungen. Einen Kalendertag- oder Verkaufsplan erst aus diesen Daten ableiten.
 
-**Stand 3. Dezember 2026.** Phase 1 ist mit dem persönlichen iPhone-Test zu Build 6 abgeschlossen. Phase 2 läuft. Der Vergleich von Direkt-, Banden- und Bremsschlag ist im [Prüfprotokoll](PROBE_RESULTS.md#referenzschläge-für-phase-2) dokumentiert. Der spielbare Vergleich der beiden Startausrüstungen und die Messung auf echter Hardware folgen.
+**Historischer Stand 3. Dezember 2026.** Phase 1 ist mit dem persönlichen iPhone-Test zu Build 6 abgeschlossen. Phase 2 läuft. Der Vergleich von Direkt-, Banden- und Bremsschlag ist im [Prüfprotokoll](PROBE_RESULTS.md#referenzschläge-für-phase-2) dokumentiert. Der spielbare Vergleich der beiden Startausrüstungen und die Messung auf echter Hardware folgen.

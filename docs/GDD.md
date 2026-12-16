@@ -1,4 +1,8 @@
-# Golf-Roguelite · Spielentwurf
+# Hafengrün · Spielentwurf
+
+## Übergeordnete Zielvision (16.12.2026)
+
+[Abgenommene Designrichtung](DESIGN_DIRECTION.md): taktisches Golf-Roguelite, humorvolles Story-Adventure, sichtbarer Wiederaufbau eines Küstengolfclubs, mehrere Charaktere und permanente Freischaltungen. Die Club→Run→Rückkehr→Ausbau-Schleife wird zunächst in einem kleinen Vertical Slice geprüft. Eigenständige Welt, maritimer 2.5D-Hybridstil. Echte 3D-Physik ist ein isoliertes Experiment vor einer möglichen Migration; bis zur Abnahme bleiben die vorhandenen Regeln erhalten. Story, Figurenfähigkeiten und Wirtschaft noch nicht final. [Aktuelle Roadmap](ROADMAP.md).
 
 ## Verbindliches Ziel für Chain Reaction
 

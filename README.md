@@ -14,6 +14,10 @@ Laufende Runs aus Build 49 und 50 behalten ihre Regeln. Die Hafenrunde bleibt se
 
 Die Downloadtabelle führt zur letzten stabilen Hafenrunde. [Vergleichsbuild 50](https://github.com/BedleBanane10/golfgame/releases/tag/v0.16.0-cr.50) · [Testprotokoll](docs/releases/0.16.0.md)
 
+## Nächster Meilenstein: 3D-Labor
+
+Hafengrün verbindet künftig taktisches Golf, humorvolle Geschichte, Clubwiederaufbau, Charaktere und permanente Freischaltungen. [Abgenommene Designrichtung](docs/DESIGN_DIRECTION.md) · [Aktuelle Roadmap](docs/ROADMAP.md) · [Codex-Auftrag PHY-3D-001](docs/CODEX_TASKS.md#phy-3d-001--isolierte-3d-testbahn). Eine isolierte echte 3D-Testbahn soll Höhe, Steuerung, Ballphysik, Energie und Geräteleistung prüfen. Die Migration ist noch nicht entschieden. Dieses Doku-Update verändert weder Build 51 noch die verfügbaren Downloads oder Spielstände; es enthält noch keine 3D-Implementierung.
+
 ## Stabile Hafenrunde
 
 **0.12.0 · [Spielprobe mit drei Startausrüstungen](docs/releases/0.12.0.md)**
