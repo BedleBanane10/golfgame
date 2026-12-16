@@ -3,14 +3,12 @@ extends RefCounted
 static func chain_home(ui):
 	ui.clear()
 	ui.screen = "chain"
-	ui.line(ui.Catalog.text("menu.title"),23)
+	ui.line(ui.Catalog.text("menu.new"),23)
 	var saved = ui.resume_chain()
 	if ui.cr_repo.warning: ui.line(ui.cr_repo.warning,14)
 	ui.bar()
-	if saved: ui.button(ui.Catalog.text("ui.resume"),ui.resume_cr.bind(saved))
-	if ui.metrics_enabled: ui.button("Sandbox",ui.chain_menu)
-	ui.button(ui.Catalog.text("ui.menu"),ui.menu)
-	if saved: ui.line(ui.Catalog.text("menu.warning") + (" · Regel %d"%saved.s.rules if saved.s.rules<7 else ""),14)
+	ui.button(ui.Catalog.text("ui.back"),ui.menu)
+	if saved: ui.line(ui.Catalog.text("menu.warning"),14)
 	else: ui.line(ui.Catalog.text("menu.start"),16)
 	if not ui.cr_repo.blocked: ui.select_ball(false)
 
@@ -39,6 +37,9 @@ static func resume_cr(ui,saved):
 	ui.chain_play()
 
 static func start_mini(ui,id):
+	if not ui.cr_repo.archive_older_chain_saves():
+		ui.pulse("Älterer Spielstand konnte nicht gesichert werden.")
+		return
 	ui.run = ui.Run.new()
 	if ui.run.start_foundation(id,randi()):
 		ui.save()

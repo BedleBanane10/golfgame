@@ -131,28 +131,22 @@ func menu():
 	comparison_start = false
 	screen = "menu"
 	clear()
-	run = repo.resume()
+	run = null
 	var art = preload("res://app/harbor_art.gd").new()
 	art.reduced = fx.reduced
 	column.add_child(art)
 	line("Hafengrün",32)
 	line(build+(" · Test" if metrics_enabled else "")+(" · Marke "+Marker.read() if Marker.read() else ""),13)
-	if repo.warning:
-		line(repo.warning)
-	bar()
 	var saved = resume_chain()
+	if cr_repo.warning:
+		line(cr_repo.warning)
+	line(Catalog.text("menu.title"),21)
+	bar()
 	if saved: button(Catalog.text("menu.resume"),resume_cr.bind(saved))
-	button(Catalog.text("menu.new"),chain_home)
+	if not cr_repo.blocked: button(Catalog.text("menu.new"),chain_home)
 	bar()
-	if run: button("Hafenrunde fortsetzen",play)
-	button("Neue Hafenrunde",request_new)
-	button("Build-Test · 17",request_trial)
-	bar()
-	button(Catalog.text("menu.profile"),profile_view)
-	button("Übungsplatz",practice.bind(false))
+	if metrics_enabled: button("Sandbox",chain_menu)
 	button("Einstellungen",settings.bind(false))
-	if Legacy.restore():
-		button("Alte Runde",practice.bind(true))
 
 func practice(legacy):
 	screen = "practice"
@@ -633,7 +627,9 @@ func _input(event):
 			chain_play()
 			return
 		if screen=="game" and run.chain:
-			if run.s.phase!="ROLLING": chain_home()
+			if run.s.phase!="ROLLING":
+				if run.chain.sandbox: chain_menu()
+				else: menu()
 			return
 		match screen:
 			"game": pause_game()
@@ -950,7 +946,7 @@ func reset_hints():
 
 func help_page(paused):
 	clear()
-	line("Hilfe · Hafenrunde",20)
+	line("Hilfe · Hafenrunde" if paused else "Hilfe · Chain Reaction",20)
 	var scroll=ScrollContainer.new()
 	scroll.size_flags_vertical=SIZE_EXPAND_FILL
 	scroll.follow_focus=true
@@ -958,7 +954,12 @@ func help_page(paused):
 	var list=VBoxContainer.new()
 	list.size_flags_horizontal=SIZE_EXPAND_FILL
 	scroll.add_child(list)
-	for text in hints.TIPS.values():
+	var tips = hints.TIPS.values() if paused else [
+		"Ball zurückziehen, loslassen und Abschlag drücken.",
+		"Türkise Kugeln geben Energie für Fähigkeiten. Goldene Münzen kannst du im Shop ausgeben.",
+		"Im Golfbag siehst du Fähigkeiten und Ausrüstung."
+	]
+	for text in tips:
 		var entry=Label.new()
 		entry.text="•  "+text
 		entry.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
@@ -999,7 +1000,7 @@ func lessons():
 func resume_chain():
 	var saved = cr_repo.resume()
 	if cr_repo.completed and cr_repo.completed.s.rules==7: profile.complete(cr_repo.completed)
-	return saved
+	return saved if saved and saved.s.rules==7 else null
 
 func profile_view():
 	clear()

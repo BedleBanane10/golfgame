@@ -61,6 +61,19 @@ func resume():
 		return null
 	return run
 
+func archive_older_chain_saves() -> bool:
+	for file in [path, path+".bak"]:
+		var previous = read(file)
+		if not previous or previous.s.rules>=7:
+			continue
+		var digest := FileAccess.get_sha256(file)
+		var archive := "%s.regel-%d-%s" % [path, previous.s.rules, digest]
+		if FileAccess.get_sha256(archive)==digest:
+			continue
+		if DirAccess.copy_absolute(file,archive)!=OK or FileAccess.get_sha256(archive)!=digest:
+			return false
+	return not blocked
+
 func save(run) -> bool:
 	if experimental != (run.chain!=null) or (run.chain and run.chain.sandbox): return false
 	if run.s.phase == "ROLLING" or run.history.is_empty():

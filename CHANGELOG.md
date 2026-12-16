@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.18.1 · Chain Reaction und 3D-Labor · Build 53
+
+- Neuer Run startet die Ballauswahl für Chain Reaction (Regel 7). Das Hauptmenü bietet außerdem Fortsetzen für Regel 7, Sandbox und Einstellungen. Ältere Chain-Reaction-Spielstände bleiben als separate Dateien erhalten.
+
 ## 0.18.0 · 3D-Labor · Build 52
 
 - Isolierte Testbahn mit zwei Kameras, Höhenroute, drei Fähigkeiten und Replay-Tests. [Prüfstand](docs/releases/0.18.0.md). 2D und Spielstände unverändert.

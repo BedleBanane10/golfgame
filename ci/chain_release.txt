@@ -1,6 +1,6 @@
-52
-**Hafengrün 0.18.0 · Build 52 · PHY-3D-001**
+53
+**Hafengrün 0.18.1 · Build 53**
 
-Unsignierte ARM64-IPA in LiveContainer importieren. Vor Versionswechsel Spielstände sichern. Unter Chain Reaction → Sandbox → 3D-Labor den Ball zurückziehen, loslassen und separat abschlagen. Geradeaus etwa 88 % oder leicht nach links unten ziehen für die Rampe. Standard und Abprall sowie beide Kameras vergleichen.
+Im Hauptmenü führen Neuer Run und Run fortsetzen zur aktuellen Chain Reaction nach Regel 7. Das 3D-Labor ist über Sandbox erreichbar. Die Einstellungen bleiben im Hauptmenü.
 
-Die Testbahn speichert keinen Fortschritt. 2D bleibt Referenz. Persönlicher Test auf iPhone und iPad, Windows-Start und Simulator stehen aus. Windows enthält Golf.exe, Xogot das Projekt. [Prüfprotokoll](https://github.com/BedleBanane10/golfgame/blob/v0.18.0-3d.52/docs/releases/0.18.0.md)
+Auf iPhone oder iPad die unsignierte ARM64-IPA in LiveContainer importieren. Vor dem Wechsel Spieldaten sichern. Windows enthält Golf.exe. Das Xogot-Archiv enthält das Godot-Projekt. [Testanleitung](https://github.com/BedleBanane10/golfgame/blob/v0.18.1-test.53/docs/releases/0.18.1.md).

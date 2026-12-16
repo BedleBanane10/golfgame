@@ -14,7 +14,7 @@ static func chain_play(ui):
 		ui.line("%d Schläge · %d Münzen"%[ui.run.s.shots,ui.run.s.coins])
 		ui.bar()
 		if c.sandbox: ui.button(ui.Catalog.text("hud.again"),ui.chain_start.bind(ui.run.s.gear,c.skills))
-		ui.button(ui.Catalog.text("hud.choose"),ui.chain_home)
+		ui.button(ui.Catalog.text("ui.menu"),ui.chain_menu if c.sandbox else ui.menu)
 		if ui.metrics_enabled and ui.run.s.rules==7: ui.button("Diagnose",ui.diagnose)
 		return
 	if ui.run.s.phase in ["CR_SHOP","CR_REWARD"]:
@@ -47,7 +47,7 @@ static func chain_play(ui):
 	ui.angle = ui.slider(-180,180,ui.saved_aim.x,0)
 	ui.power = ui.slider(1,100,ui.saved_aim.y,0)
 	ui.action = ui.button(ui.Catalog.text("hud.shoot"),ui.strike)
-	ui.cr_controls = [ui.angle,ui.power,ui.action,ui.button(ui.Catalog.text("ui.back"),ui.chain_menu if c.sandbox else ui.chain_home)]
+	ui.cr_controls = [ui.angle,ui.power,ui.action,ui.button(ui.Catalog.text("ui.back"),ui.chain_menu if c.sandbox else ui.menu)]
 	if ui.run.s.rules!=5: ui.cr_controls.append(ui.button(ui.Catalog.text("ui.bag"),ui.bag))
 	ui.board.pull_started.connect(ui.begin_drag)
 	ui.board.pull_finished.connect(ui.end_drag)

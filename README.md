@@ -1,5 +1,11 @@
 # Hafengrün
 
+## Chain Reaction und 3D-Labor · 0.18.1 · Build 53 · Vorabversion
+
+**[GitHub-Testrelease](https://github.com/BedleBanane10/golfgame/releases/tag/v0.18.1-test.53)** · [LiveContainer-IPA](https://github.com/BedleBanane10/golfgame/releases/download/v0.18.1-test.53/Hafengruen-0.18.1-Build-53-LiveContainer.ipa) · [Windows-ZIP](https://github.com/BedleBanane10/golfgame/releases/download/v0.18.1-test.53/Hafengruen-0.18.1-Build-53-Windows.zip) · [Xogot-ZIP](https://github.com/BedleBanane10/golfgame/releases/download/v0.18.1-test.53/Hafengruen-0.18.1-Build-53-Xogot.zip) · [SHA-256](https://github.com/BedleBanane10/golfgame/releases/download/v0.18.1-test.53/SHA256SUMS.txt)
+
+**Neuer Run** öffnet die Ballauswahl für Chain Reaction nach Regel 7. **Run fortsetzen** erscheint für einen gespeicherten Run nach Regel 7. **Sandbox → 3D-Labor** öffnet die Testbahn. Weitere Spielvarianten und das Profil sind aus dem Hauptmenü entfernt. Ältere Chain-Reaction-Spielstände werden beim ersten neuen Run gesondert gesichert. [Prüfprotokoll und Testanleitung](docs/releases/0.18.1.md)
+
 ## 3D-Labor · 0.18.0 · Build 52 · Vorabversion
 
 **[GitHub-Testrelease](https://github.com/BedleBanane10/golfgame/releases/tag/v0.18.0-3d.52)** · [LiveContainer-IPA](https://github.com/BedleBanane10/golfgame/releases/download/v0.18.0-3d.52/Hafengruen-0.18.0-Build-52-LiveContainer.ipa) · [Windows-ZIP](https://github.com/BedleBanane10/golfgame/releases/download/v0.18.0-3d.52/Hafengruen-0.18.0-Build-52-Windows.zip) · [Xogot-ZIP](https://github.com/BedleBanane10/golfgame/releases/download/v0.18.0-3d.52/Hafengruen-0.18.0-Build-52-Xogot.zip) · [SHA-256](https://github.com/BedleBanane10/golfgame/releases/download/v0.18.0-3d.52/SHA256SUMS.txt)
@@ -58,7 +64,7 @@ godot --headless --script tests/foundation.gd
 python3 -m unittest discover -s tools/tests
 ```
 
-Jeder spielbare Build erhält eine unsignierte LiveContainer-IPA. Für reine Spieländerungen mit installierter iOS-Exportvorlage erzeugt `python3 ci/livecontainer.py --build 52` das nächste Paket in `dist/`. Die Nummer muss mit `project.godot` übereinstimmen. Das Werkzeug prüft die Basis-IPA aus Build 42 per SHA-256. Offline ist `--base PFAD` möglich. Bei Änderungen an Engine, Plugins, App-Symbolen oder iOS-Einstellungen den vollständigen Xcode-Build verwenden.
+Jeder spielbare Build erhält eine unsignierte LiveContainer-IPA. Für reine Spieländerungen mit installierter iOS-Exportvorlage erzeugt `python3 ci/livecontainer.py --build 53` das nächste Paket in `dist/`. Die Nummer muss mit `project.godot` übereinstimmen. Das Werkzeug prüft die Basis-IPA aus Build 42 per SHA-256. Offline ist `--base PFAD` möglich. Bei Änderungen an Engine, Plugins, App-Symbolen oder iOS-Einstellungen den vollständigen Xcode-Build verwenden.
 
 | Frage | Dokument |
 |---|---|

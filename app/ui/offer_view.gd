@@ -52,7 +52,7 @@ static func cr_offer(ui,index):
 	take.disabled = shop and s.coins<price
 	if shop or s.rules==7: ui.button(ui.Catalog.text("shop.skip" if shop else "reward.skip"),ui.cr_pick.bind("skip"))
 	if s.rules!=5: ui.button(ui.Catalog.text("ui.bag"),ui.bag)
-	ui.button(ui.Catalog.text("ui.menu"),ui.chain_home)
+	ui.button(ui.Catalog.text("ui.menu"),ui.menu)
 
 static func swap_view(ui,id,old_id:=""):
 	ui.clear()

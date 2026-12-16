@@ -15,7 +15,7 @@ static func chain_menu(ui):
 	ui.button("Passiv · %d"%ui.cr_items.size(),ui.chain_items)
 	ui.button("Konfiguration",ui.sandbox_options)
 	if ui.sandbox_skills: ui.button("Test starten",ui.chain_start.bind(cfg.balls.keys()[ui.ball_index],ui.sandbox_skills))
-	ui.button("Zurück",ui.chain_home)
+	ui.button("Zurück",ui.menu)
 
 static func sandbox_options(ui,index:=0):
 	ui.clear()
