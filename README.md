@@ -6,6 +6,8 @@
 
 **Sandbox → Visual Lab** öffnet die Küstenbahn mit orthografischer Kamera, Sprungschanze, Holzsteg und spielbarer Senke. Die sechs bisherigen Labor-Referenzschläge entsprechen Build 53. **Neuer Run** startet Chain Reaction nach Regel 7. Die persönliche Geräteabnahme steht aus. [Gerenderte Screenshots, Tests und Spielanleitung](docs/releases/0.19.0.md)
 
+28 Godot-Suiten, 22 Python-Tests und Replays bei 30/60/120 FPS bestanden. Die README-Downloads wurden per SHA-256 verifiziert. [GitHub-Build 54](https://github.com/BedleBanane10/golfgame/actions/runs/49743543718)
+
 ## Chain Reaction und 3D-Labor · 0.18.1 · Build 53 · Vorabversion
 
 **[GitHub-Testrelease](https://github.com/BedleBanane10/golfgame/releases/tag/v0.18.1-test.53)** · [LiveContainer-IPA](https://github.com/BedleBanane10/golfgame/releases/download/v0.18.1-test.53/Hafengruen-0.18.1-Build-53-LiveContainer.ipa) · [Windows-ZIP](https://github.com/BedleBanane10/golfgame/releases/download/v0.18.1-test.53/Hafengruen-0.18.1-Build-53-Windows.zip) · [Xogot-ZIP](https://github.com/BedleBanane10/golfgame/releases/download/v0.18.1-test.53/Hafengruen-0.18.1-Build-53-Xogot.zip) · [SHA-256](https://github.com/BedleBanane10/golfgame/releases/download/v0.18.1-test.53/SHA256SUMS.txt)
