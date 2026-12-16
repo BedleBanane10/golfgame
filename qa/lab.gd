@@ -61,6 +61,24 @@ func run():
 	s.command("hit",Vector3.BACK)
 	for i in 50: s.step()
 	check(s.v.z< -9,"bank")
+	# A short shot from the lip reaches the bottom without triggering water recovery.
+	s = C.new()
+	s.p = Vector3(6.5,0,0.9)
+	check(s.command("hit",Vector3(0,0,0.26)),"basin shot")
+	for i in 400: s.step()
+	check(s.surface=="basin" and absf(s.p.y+0.62)<0.002 and not s.moving,s.logbook)
+	check(not s.events.any(func(e): return e[1]=="reset"),"basin reset")
+	# A ball flying upwards reaches the opaque deck's underside.
+	s = C.new()
+	s.p = Vector3(2,0.84,-2.5)
+	s.v = Vector3(0,7,0)
+	s.moving = true
+	s.surface = "air"
+	var max_y:float = s.p.y
+	for i in 30:
+		s.step()
+		max_y = maxf(max_y,s.p.y)
+	check(max_y<=1.5-C.DECK_THICKNESS-2*C.R+0.001,max_y)
 	var lab = preload("res://app/lab/lab.tscn").instantiate()
 	root.add_child(lab)
 	for size in [Vector2i(780,360),Vector2i(640,480)]:
@@ -68,21 +86,21 @@ func run():
 		root.size = size
 		await process_frame
 		lab.layout()
-		for i in 2:
-			await process_frame
-			var origin = lab.cam.unproject_position(lab.ball.position)
-			var box = lab.row.get_global_rect()
-			check(box.end.x<=size.x and box.end.y<=size.y and origin.y<box.position.y-40,[size,box,origin])
-			touch(lab,0,origin,true)
-			touch(lab,1,origin,false)
-			check(lab.owner_id==0,"second finger")
-			touch(lab,0,origin-Vector2(80,0),false)
-			check(lab.shot.x>0.4 and abs(lab.shot.z)<0.001 and lab.sim.tick==0,"aim")
-			touch(lab,0,origin,true)
-			touch(lab,0,origin-Vector2(80,0),false,true)
-			lab.fire()
-			check(not lab.sim.moving,"cancel")
-			lab.toggle()
+		await process_frame
+		var origin = lab.cam.unproject_position(lab.ball.position)
+		var box = lab.row.get_global_rect()
+		check(box.end.x<=size.x and box.end.y<=size.y and origin.y<box.position.y-40,[size,box,origin])
+		touch(lab,0,origin,true)
+		touch(lab,1,origin,false)
+		check(lab.owner_id==0,"second finger")
+		var screen_x = lab.cam.unproject_position(lab.ball.position+Vector3.RIGHT)
+		var pull = (screen_x-origin).normalized()*80
+		touch(lab,0,origin-pull,false)
+		check(lab.shot.x>0.4 and abs(lab.shot.z)<0.001 and lab.sim.tick==0,"aim")
+		touch(lab,0,origin,true)
+		touch(lab,0,origin-Vector2(80,0),false,true)
+		lab.fire()
+		check(not lab.sim.moving,"cancel")
 	lab.sim.command("hit",shots[2][0])
 	for frame in 6*fps:
 		await process_frame

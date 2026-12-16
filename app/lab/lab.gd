@@ -1,14 +1,15 @@
 extends Node3D
 
 const Course = preload("res://app/lab/course.gd")
+const Coast = preload("res://app/lab/coast.gd")
 const CREAM := Color("fff2d2")
 const TEAL := Color("31e5c8")
 var sim = Course.new()
 var host
 var cam := Camera3D.new()
-var top := false
+var coast := Coast.new()
 var ball
-var shadow
+var hidden_ball := Label.new()
 var markers := {}
 var dots := []
 var hud := CanvasLayer.new()
@@ -19,7 +20,6 @@ var header := HBoxContainer.new()
 var slots := {}
 var hit
 var mode
-var view
 var owner_id := -3
 var start := Vector2.ZERO
 var shot := Vector3.ZERO
@@ -27,6 +27,8 @@ var frames := []
 var physics := []
 var last := 0
 var metrics := ""
+var occlusion_dirty := true
+var occlusion_position := Vector3.ZERO
 
 func open(ui):
 	host = ui
@@ -39,22 +41,6 @@ func leave():
 		host.show()
 		host.process_mode = Node.PROCESS_MODE_INHERIT
 	queue_free()
-
-func block(pos:Vector3,extent:Vector3,color:Color,round_shape:=false):
-	var node := MeshInstance3D.new()
-	if round_shape:
-		node.mesh = SphereMesh.new()
-	else:
-		node.mesh = BoxMesh.new()
-	node.scale = extent
-	node.position = pos
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = color
-	if color.a<1:
-		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	node.material_override = mat
-	add_child(node)
-	return node
 
 func button(parent,title,action,fill:=Color("125054")):
 	var b := Button.new()
@@ -77,50 +63,51 @@ func button(parent,title,action,fill:=Color("125054")):
 func _ready():
 	add_child(cam)
 	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
+	cam.position = Vector3(3.6,25,24)
+	cam.look_at(Vector3.ZERO)
 	var light := DirectionalLight3D.new()
-	light.rotation_degrees = Vector3(-55,-25,0)
+	light.rotation_degrees = Vector3(-58,-32,0)
+	light.light_color = Color("fff0d8")
+	light.light_energy = 0.72
+	light.shadow_enabled = true
+	light.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	light.directional_shadow_max_distance = 65.0
+	light.shadow_bias = 0.15
+	light.shadow_normal_bias = 1.1
 	add_child(light)
 	var env := Environment.new()
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color.WHITE
-	env.ambient_light_energy = 0.58
+	env.ambient_light_color = Color("afcfcd")
+	env.ambient_light_energy = 0.50
 	cam.environment = env
-	for side in [-1,1]:
-		block(Vector3(11.08*side,0.04,0),Vector3(0.16,0.88,8),CREAM)
-		block(Vector3(0,0.04,4.08*side),Vector3(22,0.88,0.16),CREAM)
-	block(Vector3(0,-0.21,0),Vector3(22,0.42,8),Color("778e91"))
-	block(Vector3(1.5,0,2.75),Vector3(3,0.025,2.5),Color("107aa3"))
-	for id in Course.TRACK:
-		var area:Rect2 = Course.TRACK[id][0]
-		var x := area.get_center().x
-		var angle := atan(sim.grade(id))
-		var deck = block(Vector3(x,sim.height(id,x),area.get_center().y),Vector3(area.size.x/cos(angle),0.09,area.size.y),Color("b3cac6aa") if id=="bridge" else Color("a7b3b2"))
-		deck.rotation.z = angle
-		deck.translate_object_local(Vector3(0,-0.5,0))
-	block(Course.CUP,Vector3(0.8,0.06,0.8),Color("05222a"),true)
-	block(Course.CUP+Vector3(0,0.85,0),Vector3(0.05,1.7,0.05),CREAM)
-	block(Course.CUP+Vector3(0.42,1.55,0),Vector3(0.84,0.48,0.06),Color.CORAL)
+	add_child(coast)
+	coast.build(sim)
 	for id in Course.PICKUPS:
-		markers[id] = block(Course.PICKUPS[id]+Vector3.UP*0.22,Vector3.ONE*0.43,Color.GOLD if id=="coin" else TEAL,true)
-	for x in range(-10,11,2):
-		block(Vector3(x,0.005,3.68),Vector3(0.055,0.018,0.3),CREAM)
-	for id in ["ramp","slope"]:
-		var area:Rect2 = Course.TRACK[id][0]
-		for i in 4:
-			var x := area.position.x+(i+0.5)*area.size.x/4
-			var stripe = block(Vector3(x,sim.height(id,x)+0.01,area.get_center().y),Vector3(0.07,0.02,2.8),CREAM)
-			stripe.rotation.z = atan(sim.grade(id))
-	shadow = block(Vector3.ZERO,Vector3(0.45,0.02,0.45),Color("123c45"),true)
-	ball = block(Vector3.ZERO,Vector3.ONE*Course.R*2,Color.WHITE,true)
-	ball.material_override.no_depth_test = true
+		var at:Vector3 = Course.PICKUPS[id]+Vector3.UP*0.22
+		markers[id] = coast.sphere(at,0.19,Color("edb853") if id=="coin" else TEAL)
+	ball = coast.sphere(Vector3.ZERO,Course.R,Color("fffbec"))
 	for i in 8:
-		var dot = block(Vector3.ZERO,Vector3.ONE*0.12,CREAM,true)
+		var dot = coast.sphere(Vector3.ZERO,0.06,CREAM)
+		dot.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		dot.hide()
 		dots.append(dot)
 	add_child(hud)
-	for control in [header,meter,status,row]: hud.add_child(control)
+	for control in [hidden_ball,header,meter,status,row]: hud.add_child(control)
+	hidden_ball.text = "◎"
+	hidden_ball.add_theme_font_size_override("font_size",25)
+	hidden_ball.add_theme_color_override("font_color",CREAM)
+	hidden_ball.add_theme_color_override("font_outline_color",Color("244541"))
+	hidden_ball.add_theme_constant_override("outline_size",6)
+	hidden_ball.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hidden_ball.hide()
 	button(header,"Zurück",leave)
-	view = button(header,"Draufsicht",toggle)
+	var title := Label.new()
+	title.text = "Küstenbahn · Visual Lab"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.add_theme_font_size_override("font_size",16)
+	title.add_theme_color_override("font_color",CREAM)
+	header.add_child(title)
 	mode = button(header,"Ball",swap)
 	button(header,"Neu",restart)
 	meter.max_value = 6
@@ -131,6 +118,10 @@ func _ready():
 	status.add_theme_font_size_override("font_size",12)
 	status.add_theme_color_override("font_color",CREAM)
 	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var plate := StyleBoxFlat.new()
+	plate.bg_color = Color("164341eb")
+	plate.set_corner_radius_all(6)
+	status.add_theme_stylebox_override("normal",plate)
 	for id in Course.ACTIONS:
 		slots[id] = button(row,{"jump":"Sprung","boost":"Schub","brake":"Bremse"}[id]+" · %d"%sim.cfg.skills[id].cost,use.bind(id))
 	hit = button(row,"Abschlag",fire,Color("d54638"))
@@ -140,6 +131,7 @@ func _ready():
 
 func layout():
 	cancel()
+	occlusion_dirty = true
 	var s := get_viewport().get_visible_rect().size
 	var w := minf(s.x-80,740)
 	header.position = Vector2((s.x-w)/2,6)
@@ -150,16 +142,8 @@ func layout():
 	status.size = Vector2(w,34)
 	meter.position = row.position-Vector2(0,9)
 	meter.size = Vector2(w,6)
-	cam.size = maxf(28*s.y/s.x,(9.0 if top else 8.0)*s.y/(s.y-170))
-	cam.position = Vector3(0,30,0 if top else 23)
-	cam.look_at(Vector3.ZERO,Vector3.FORWARD if top else Vector3.UP)
-	cam.v_offset = -22*cam.size/s.y
-
-func toggle():
-	if owner_id!=-3: return
-	top = not top
-	view.text = "Schräg" if top else "Draufsicht"
-	layout()
+	cam.size = maxf(27.8*s.y/s.x,8.8*s.y/maxf(1.0,s.y-144))
+	cam.v_offset = -26*cam.size/s.y
 
 func swap():
 	if owner_id==-3: sim.command("ball")
@@ -194,6 +178,8 @@ func _input(e):
 	var press := e is InputEventScreenTouch or e is InputEventMouseButton
 	if owner_id==-3:
 		if not press or not e.pressed or e.position.distance_to(cam.unproject_position(ball.position))>24: return
+		for control in [header,row]:
+			if control.get_global_rect().has_point(e.position): return
 		cancel()
 		owner_id = id
 		start = e.position
@@ -226,6 +212,10 @@ func _physics_process(_dt):
 	if sim.moving:
 		physics.append((Time.get_ticks_usec()-before)/1000.0)
 		if physics.size()>600: physics.pop_front()
+	if sim.p!=occlusion_position or occlusion_dirty:
+		update_occlusion()
+		occlusion_position = sim.p
+		occlusion_dirty = false
 
 func percentile(data):
 	if data.is_empty(): return 0.0
@@ -241,13 +231,16 @@ func _process(_dt):
 	last = now
 	refresh()
 
+func update_occlusion():
+	var point:Vector3 = sim.p+Vector3.UP*Course.R
+	var screen := cam.unproject_position(point)
+	var query := PhysicsRayQueryParameters3D.create(cam.project_ray_origin(screen),point,2)
+	hidden_ball.visible = not sim.won and not get_world_3d().direct_space_state.intersect_ray(query).is_empty()
+	hidden_ball.position = screen-hidden_ball.size/2
+
 func refresh():
 	ball.position = sim.p+Vector3.UP*Course.R
-	shadow.position = Vector3(sim.p.x,0.025,sim.p.z)
-	for id in Course.TRACK:
-		if Course.TRACK[id][0].has_point(Vector2(sim.p.x,sim.p.z)) and sim.height(id,sim.p.x)<=sim.p.y+0.01:
-			shadow.position.y += sim.height(id,sim.p.x)
-	shadow.visible = not sim.won
+	ball.visible = not sim.won
 	for id in markers: markers[id].visible = not sim.taken.has(id)
 	mode.text = "Abprall" if sim.bank else "Standard"
 	mode.disabled = sim.moving or sim.won

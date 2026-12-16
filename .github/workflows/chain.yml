@@ -1,7 +1,7 @@
 name: Hafengrün test release
 on:
   push:
-    branches: [experiment/chain-reaction-menu, experiment/3d-golf, experiment/chain-reaction, development/foundation-update]
+    branches: [experiment/visual-lab, experiment/chain-reaction-menu, experiment/3d-golf, experiment/chain-reaction, development/foundation-update]
     paths: [ci/chain_release.txt]
 permissions:
   contents: read
@@ -32,7 +32,7 @@ jobs:
             run_checked --fixed-fps 60 --script "$suite"
           done
           for fps in 30 60 120; do
-            if [[ "$GITHUB_REF_NAME" == experiment/3d-golf || "$GITHUB_REF_NAME" == experiment/chain-reaction-menu ]]; then
+            if [[ -f qa/lab.gd ]]; then
               run_checked --fixed-fps "$fps" --script qa/lab.gd -- "$fps"
               grep -Fxq "LAB_OK $fps" "$RUNNER_TEMP/godot.log"
             fi
@@ -89,6 +89,9 @@ jobs:
           elif [[ "$GITHUB_REF_NAME" == experiment/3d-golf ]]; then
             tag=v$version-3d.$build
             title="Hafengrün · 3D-Labor · $version · Build $build"
+          elif [[ "$GITHUB_REF_NAME" == experiment/visual-lab ]]; then
+            tag=v$version-visual.$build
+            title="Hafengrün · 2.5D Visual Lab · $version · Build $build"
           elif [[ "$GITHUB_REF_NAME" == experiment/chain-reaction-menu ]]; then
             tag=v$version-test.$build
             title="Hafengrün · Chain Reaction und 3D-Labor · $version · Build $build"

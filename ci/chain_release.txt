@@ -1,6 +1,6 @@
-53
-**Hafengrün 0.18.1 · Build 53**
+54
+**Hafengrün 0.19.0 · Build 54 · 2.5D Visual Lab**
 
-Im Hauptmenü führen Neuer Run und Run fortsetzen zur aktuellen Chain Reaction nach Regel 7. Das 3D-Labor ist über Sandbox erreichbar. Die Einstellungen bleiben im Hauptmenü.
+Unter **Sandbox → Visual Lab** öffnet sich die Küstenbahn mit fester orthografischer Kamera, Holzsteg, Sprungschanze und einer spielbaren Senke. Beim Blick durch den Steg markiert ein Ring die verdeckte Ballposition. Der normale Run startet Chain Reaction nach Regel 7.
 
-Auf iPhone oder iPad die unsignierte ARM64-IPA in LiveContainer importieren. Vor dem Wechsel Spieldaten sichern. Windows enthält Golf.exe. Das Xogot-Archiv enthält das Godot-Projekt. [Testanleitung](https://github.com/BedleBanane10/golfgame/blob/v0.18.1-test.53/docs/releases/0.18.1.md).
+Die unsignierte ARM64-IPA lässt sich in LiveContainer importieren. Windows enthält Golf.exe. Xogot enthält das Godot-Projekt. [Screenshots, Referenzschläge und Testanleitung](https://github.com/BedleBanane10/golfgame/blob/v0.19.0-visual.54/docs/releases/0.19.0.md).

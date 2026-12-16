@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.19.0 · 2.5D Visual Lab · Build 54
+
+- Stilisierte Küstenbahn mit fester Kamera, Holzsteg, Sprungschanze, Wasser und befahrbarer Senke.
+- Die Kugel erhält einen natürlichen Schatten. Ein Ring zeigt bei Verdeckung ihre Bildschirmposition. Labor und regulärer Chain-Reaction-Run bleiben getrennt.
+
 ## 0.18.1 · Chain Reaction und 3D-Labor · Build 53
 
 - Neuer Run startet die Ballauswahl für Chain Reaction (Regel 7). Das Hauptmenü bietet außerdem Fortsetzen für Regel 7, Sandbox und Einstellungen. Ältere Chain-Reaction-Spielstände bleiben als separate Dateien erhalten.

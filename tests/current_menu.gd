@@ -38,7 +38,7 @@ func test() -> void:
 	await press("Zurück")
 	await press("Zurück")
 	await press("Sandbox")
-	await press("3D-Labor")
+	await press("Visual Lab")
 	var lab := root.get_node("Pier")
 	assert(lab and not ui.visible)
 	lab.leave()
