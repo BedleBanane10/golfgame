@@ -1,5 +1,27 @@
 # Ausführbare Aufträge
 
+## PHY-3D-001 · Isolierte 3D-Testbahn
+
+Priorität nach Foundation Build 51. Zielmodus, High Reasoning; der folgende Auftrag hat 3578 Zeichen (ohne Codeblock). Persönliche Abnahme vor produktiver Integration.
+
+```text
+Ziel: Isolierte, spielbare echte 3D-Testbahn für Hafengrün auf Basis des aktuellen Foundation-Branches (Build 51). Lies AGENTS.md und die neue Roadmap, docs/DESIGN_DIRECTION.md sowie den Abschnitt 3D in docs/ARCHITECTURE.md. Arbeite in experiment/3d-golf (eigener Branch von der dokumentierten Foundation-Basis). Prüfe zuerst HEAD und Release-Tag; keine alten Branches als Basis. Kein Umstieg ohne persönliche Freigabe.
+
+Scope:
+- Eigener Testmenü-Eintrag, getrennte Szene und Testzustand; bestehende 2D-Runs, Regeln 5/6/7, Saves, Profil, Inhalte und Steuerung unverändert erhalten.
+- Eine kompakte, graue/stilisierte 3D-Testbahn: ebene Referenzstrecke, Banden, geneigte Fläche, Rampe mit Flug/Landung, Brücke mit Weg darunter, Abgrund/Wasser mit Rücksetzung, echtes Loch. Direkte und vertikale Route. Höhe muss physisch wirken; keine rein optische Projektion.
+- Erhöhte schräge Übersicht als Standard, alternative Draufsicht zum Vergleich. Am Ball zurückziehen, stufenlos Richtung/Kraft, separat abschlagen, Touch/Maus. Bildschirmzug korrekt in Weltkoordinaten auf Schlag-Ebene abbilden, keine versehentlichen Schläge oder Kamerasprünge. Ball/Landung auch hinter Höhe lesbar, kurze ehrliche Zielhilfe aus derselben Physik, keine Dauervorschau.
+- Energie wie Build 51: 2/6 Basis, Kugeln +1 einmal pro Bahn, Münzen getrennt, Reset je Schlag. Durchgehende türkise Leiste mit Zahl, drei Slots und Kosten, dunkeltürkise/cremefarbene UI, korallroter Abschlag. Mindestens Bremse, Schub und Sprung als unabhängige Fähigkeiten, Abprallball vergleichbar; klare Kosten und Verhalten in Luft/Boden. Kein Energie-/Item-Rework.
+- Prüfe 3D-Simulationsansatz (fester Tick, native vs. kontrollierte Bewegung) anhand reproduzierbarer Referenzschläge, Sweep/Kontakt, Flug, Ruhezustand, Einlochen und Rücksetzen. Bestehende Katalog-/Regellogik soweit sinnvoll wiederverwenden, dimensionsabhängige Zugriffe isolieren, keine globale Vector2->Vector3-Ersetzung. 3D-Format/Regelkennung getrennt, tickgenaue Kommandos und reproduzierbare Checkpoints; klare Toleranzen dokumentieren, keine plattformübergreifende Bitgleichheit versprechen. UI/Kamera beeinflussen Simulation nicht.
+- Geräteorientiert einfache Geometrie, begrenzte Effekte, vorhandene Godot-Laufzeit/GL-Compatibility zunächst erhalten. Diagnose für FPS, Framezeit, Physikzeit, Speicher soweit verfügbar und Wiederholbarkeit. Keine finale Art-/Story-/Hub-/Content-Produktion.
+
+Abnahme: Alte Suites/Fixtures unverändert grün. 3D-Tests: flacher Direkt-/Bandenschlag, Hang auf/ab, Rampenflug/Landung, Brücke oben/unten, Wasser/Abgrund, langsames Einlochen und schneller/seitlicher Vorbeilauf, Fähigkeiten/Energie, keine doppelte Buchung. Wiederholung bei 30/60/120 Render-FPS, dokumentierte Endpositionstoleranz und Ereignisse; sichere Touch- und Layouttests (iPhone/iPad). Testzustand darf keine produktiven Saves/Profil verändern. Gerätemessung 60 FPS Ziel, p95 Framezeit am Budget von 16,7 ms ausweisen, tatsächliche iPhone/iPad-Abnahme offen bis zur persönlichen Geräteprüfung.
+
+Deliver: minimaler Diff, README/Changelog/Versionsakte, relevante vollständige Regressionen und Exporte, freie Version/Buildnummer (frühestens 52). Testrelease mit IPA, Windows/Xogot-ZIP, SHA256 über GitHub Releases; Latest und alte Tags erhalten. chain.yml ist branchgebunden: eigenen expliziten Testrelease-Pfad sicher einrichten, keine kostenpflichtigen Runner. Prüfe Download/Hashes und nenne Commit, Links, Messwerte, Grenzen sowie kurze Geräte-Testanleitung. Stoppe vor Integration in Hauptspiel; umsetzungsreife Dokumentation der Entscheidung 3D vs. 2D.
+```
+
+## Historische Aufträge
+
 ## INF-001 · Native Probe von sauberem Checkout bauen
 
 Ziel: Einen unabhängig vom Entwicklungsrechner abrufbaren Teststand aus derselben Commit-SHA erzeugen. Kontext: Godot 4.7.2, erste Messbahn, kostenloses öffentliches GitHub-Repo. Abhängigkeit: Initialisiertes, im Connector freigegebenes Zielrepo. Ohne Apple-Mitgliedschaft sind ausschließlich kostenlose Tests aktiv.

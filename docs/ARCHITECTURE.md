@@ -1,5 +1,22 @@
 # Architektur
 
+## Priorität: isolierter 3D-Versuch (P0, noch keine Migration)
+Das aktuelle Modell ist echte, deterministisch getaktete **ebene** Physik, nicht 3D: `Run` instanziiert `HoleSimulation`, Schläge und Snapshots verwenden Vector2; `hole_simulation.gd` und `sweep.gd` behandeln Kapseln/Kreise und flache Ziele. `fairway.gd` projiziert mit Transform2D, `pull_aim.gd` erbt davon, `trajectory_preview.gd` rechnet mit den 2D-Kollisionen. `chain.gd` und `chain_abilities.gd` greifen direkt auf Ballposition, Geschwindigkeit, Oberflächen und Loch zu; der derzeitige Sprung verwendet Ticks, nicht tatsächliche Höhe. `chain_replay.gd` rekonstruiert Run und prüft Checkpoints. Das direkte Austauschen von Vector2 gegen Vector3 würde Physik, Vorschau, UI und historische Replays gleichzeitig gefährden.
+
+| Grenze | Versuch / nach Freigabe |
+|---|---|
+| Simulation | Eigene Testszene und -zustand, 3D-Weltachsen/Einheiten dokumentieren, fester Tick (120 Hz als Referenz). Native Physik gegen kontrollierten Ansatz bewerten; keine deterministische Bitgleichheit zwischen Plattformen voraussetzen. Zeit-/Kontaktgrenzen, Boden/Luft, Loch, Absturz und Rücksetzung testen. |
+| Eingabe/Kamera | Bildschirmzug → Welt-Richtung auf eindeutig definierter Schlag-Ebene, Kraft wie bisher. Stabile schräge Übersicht, zweite Ansicht; Projektion/Vorschau und Ballposition aus derselben Simulation, Kamerabewegung ohne Regelwirkung. |
+| Fähigkeiten/Energie | Katalog, IDs, Kosten, Statistikwerte und Buchungsregeln behalten; räumliche Impulse/Sammlung/Locherkennung über kleine dimensionsspezifische Adapter. Kein kompletter Effekt-Refactor, bevor sinnvoller P0-Nachweis besteht. Höhe muss bei Sammlung und Kollision zählen. |
+| Geometrie | Getrennt versionierte 3D-Bahn-Daten/Testszene, stabile Objekt-IDs, Materialien, Kollisionsform und sichtbare Meshes abgestimmt. Brücke mit physisch getrennten Ebenen. Keine Konvertierung der bisherigen Bahn-Assets. |
+| Replay/Save | 2D-Regeln 5/6/7 inkl. Fixtures unverändert; Testprotokoll separat mit Simulations-, Content- und Engine-Version, Seed, tickgenauen Kommandos und Kontrollpunkten. Exakte Wiederholung in gleicher Umgebung, Toleranzen/Ereignisfolge für geräteübergreifenden Vergleich. Test schreibt nicht in produktive Run- oder Profildateien. |
+| Renderer | Vorhandenes GL-Compatibility-Projekt und geprüfte Build-42-Runtime zuerst nutzen. Renderer-/Engine-Wechsel nur durch begründeten Versuchsvergleich und kompatible Exportkette; keine automatischen Wechsel. |
+| Profil/Hub | Vorhandenes `player_profile.gd` ist Statistikgrundlage, kein fertiges Metasystem. Später versionsgebundene Club-/Quest-/Charakterzustände mit stabilen IDs, idempotenten Run-Belohnungen und separatem UI; kein vorweggenommener Umbau im P0. |
+
+P0 zeigt eine direkte und eine vertikale Route, Bremse/Schub/Sprung, Abprallvergleich, Energie und durchgehende Anzeige. Referenzschläge bei 30/60/120 Render-FPS, Landung, Brücke, Hang, Loch, Rücksetzung, Berührungs-/Layouttests; p95 Framezeit und Physikzeit, Speicher soweit verfügbar, Gerätetest auf iPhone 16 und iPad M1. Ziel 60 FPS (16,7 ms Framebudget), keine Behauptung echter Geräteleistung aus CI. Exakte Toleranzen vor Messung festlegen und begründen. Erst persönliche Abnahme entscheidet über die produktive 3D-Architektur.
+
+Die Release-Pipeline `.github/workflows/chain.yml` akzeptiert bislang nur zwei Branches, Testfunktionen/Tag-Namen sind branchabhängig. P0 muss einen begrenzten eigenen Testrelease-Pfad herstellen, Version/Build/Hash und unverändertes Latest prüfen. Keine neue produktive Save-Version oder Entfernung historischer Releases für das Labor.
+
 ## Foundation · Regel 7
 
 `Run.start_foundation(ball_id, seed)` startet neue Runs. `start_chain` bleibt der Einstieg für die historischen Regeln und die gemeinsame Initialisierung. Die Simulation behält die 120-Hz-Schrittweite, Sweep und Kraftkurve. `ContentCatalog` hält die Definitionen, `RunPlan` den aktuellen Knoten. Nach erfolgreichem Bahnabschluss oder einer gültigen Wahl schaltet nur Run weiter. Die letzte Bahn kann mit dem letzten Schlag gewonnen werden.
