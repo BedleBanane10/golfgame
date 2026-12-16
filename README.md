@@ -1,5 +1,11 @@
 # Hafengrün
 
+## 3D-Labor · 0.18.0 · Build 52 · Vorabversion
+
+**[GitHub-Testrelease](https://github.com/BedleBanane10/golfgame/releases/tag/v0.18.0-3d.52)** · [LiveContainer-IPA](https://github.com/BedleBanane10/golfgame/releases/download/v0.18.0-3d.52/Hafengruen-0.18.0-Build-52-LiveContainer.ipa) · [Windows-ZIP](https://github.com/BedleBanane10/golfgame/releases/download/v0.18.0-3d.52/Hafengruen-0.18.0-Build-52-Windows.zip) · [Xogot-ZIP](https://github.com/BedleBanane10/golfgame/releases/download/v0.18.0-3d.52/Hafengruen-0.18.0-Build-52-Xogot.zip) · [SHA-256](https://github.com/BedleBanane10/golfgame/releases/download/v0.18.0-3d.52/SHA256SUMS.txt)
+
+Unsignierte ARM64-IPA in LiveContainer importieren. **Chain Reaction → Sandbox → 3D-Labor** öffnen, Ball zurückziehen, loslassen und Abschlag drücken. Neu setzt nur die Testbahn zurück. 2D bleibt Referenz. 27 bisherige Suiten und 22 Python-Tests bestanden, 3D-Replays bei 30/60/120 FPS geprüft. Geräteabnahme offen. [Messwerte, Grenzen und Testanleitung](docs/releases/0.18.0.md)
+
 ## Foundation · 0.17.0 · Build 51 · Testversion
 
 **[GitHub-Testrelease](https://github.com/BedleBanane10/golfgame/releases/tag/v0.17.0-test.51)** · [LiveContainer-IPA](https://github.com/BedleBanane10/golfgame/releases/download/v0.17.0-test.51/Hafengruen-0.17.0-Build-51-LiveContainer.ipa) · [Windows-ZIP](https://github.com/BedleBanane10/golfgame/releases/download/v0.17.0-test.51/Hafengruen-0.17.0-Build-51-Windows.zip) · [Xogot-ZIP](https://github.com/BedleBanane10/golfgame/releases/download/v0.17.0-test.51/Hafengruen-0.17.0-Build-51-Xogot.zip) · [SHA-256](https://github.com/BedleBanane10/golfgame/releases/download/v0.17.0-test.51/SHA256SUMS.txt)
@@ -14,9 +20,9 @@ Laufende Runs aus Build 49 und 50 behalten ihre Regeln. Die Hafenrunde bleibt se
 
 Die Downloadtabelle führt zur letzten stabilen Hafenrunde. [Vergleichsbuild 50](https://github.com/BedleBanane10/golfgame/releases/tag/v0.16.0-cr.50) · [Testprotokoll](docs/releases/0.16.0.md)
 
-## Nächster Meilenstein: 3D-Labor
+## Entscheidung nach dem Gerätetest
 
-Hafengrün verbindet künftig taktisches Golf, humorvolle Geschichte, Clubwiederaufbau, Charaktere und permanente Freischaltungen. [Abgenommene Designrichtung](docs/DESIGN_DIRECTION.md) · [Aktuelle Roadmap](docs/ROADMAP.md) · [Codex-Auftrag PHY-3D-001](docs/CODEX_TASKS.md#phy-3d-001--isolierte-3d-testbahn). Eine isolierte echte 3D-Testbahn soll Höhe, Steuerung, Ballphysik, Energie und Geräteleistung prüfen. Die Migration ist noch nicht entschieden. Dieses Doku-Update verändert weder Build 51 noch die verfügbaren Downloads oder Spielstände; es enthält noch keine 3D-Implementierung.
+Hafengrün verbindet künftig taktisches Golf, humorvolle Geschichte, Clubwiederaufbau, Charaktere und permanente Freischaltungen. [Abgenommene Designrichtung](docs/DESIGN_DIRECTION.md) · [Aktuelle Roadmap](docs/ROADMAP.md) · [Codex-Auftrag PHY-3D-001](docs/CODEX_TASKS.md#phy-3d-001--isolierte-3d-testbahn). Eine isolierte echte 3D-Testbahn prüft Höhe, Steuerung, Ballphysik, Energie und Geräteleistung. Die Migration ist noch nicht entschieden.
 
 ## Stabile Hafenrunde
 
@@ -52,7 +58,7 @@ godot --headless --script tests/foundation.gd
 python3 -m unittest discover -s tools/tests
 ```
 
-Jeder spielbare Build erhält eine unsignierte LiveContainer-IPA. Für reine Spieländerungen mit installierter iOS-Exportvorlage erzeugt `python3 ci/livecontainer.py --build 51` das nächste Paket in `dist/`. Die Nummer muss mit `project.godot` übereinstimmen. Das Werkzeug prüft die Basis-IPA aus Build 42 per SHA-256. Offline ist `--base PFAD` möglich. Bei Änderungen an Engine, Plugins, App-Symbolen oder iOS-Einstellungen den vollständigen Xcode-Build verwenden.
+Jeder spielbare Build erhält eine unsignierte LiveContainer-IPA. Für reine Spieländerungen mit installierter iOS-Exportvorlage erzeugt `python3 ci/livecontainer.py --build 52` das nächste Paket in `dist/`. Die Nummer muss mit `project.godot` übereinstimmen. Das Werkzeug prüft die Basis-IPA aus Build 42 per SHA-256. Offline ist `--base PFAD` möglich. Bei Änderungen an Engine, Plugins, App-Symbolen oder iOS-Einstellungen den vollständigen Xcode-Build verwenden.
 
 | Frage | Dokument |
 |---|---|

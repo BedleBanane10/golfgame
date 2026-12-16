@@ -1,7 +1,7 @@
 name: Hafengrün test release
 on:
   push:
-    branches: [experiment/chain-reaction, development/foundation-update]
+    branches: [experiment/3d-golf, experiment/chain-reaction, development/foundation-update]
     paths: [ci/chain_release.txt]
 permissions:
   contents: read
@@ -13,7 +13,7 @@ jobs:
     timeout-minutes: 25
     env:
       CHAIN_EXPORT: '1'
-      GOLF_TEST: ${{ github.ref_name == 'development/foundation-update' && '1' || '0' }}
+      GOLF_TEST: ${{ (github.ref_name == 'development/foundation-update' || github.ref_name == 'experiment/3d-golf') && '1' || '0' }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with: {persist-credentials: false}
@@ -32,6 +32,10 @@ jobs:
             run_checked --fixed-fps 60 --script "$suite"
           done
           for fps in 30 60 120; do
+            if [[ "$GITHUB_REF_NAME" == experiment/3d-golf ]]; then
+              run_checked --fixed-fps "$fps" --script qa/lab.gd -- "$fps"
+              grep -Fxq "LAB_OK $fps" "$RUNNER_TEMP/godot.log"
+            fi
             run_checked --fixed-fps "$fps" --script qa/shots/replay.gd -- "$fps"
             grep -Fxq 'SHOT_REPLAY_DONE failures=0' "$RUNNER_TEMP/godot.log"
           done
@@ -82,6 +86,9 @@ jobs:
           if [[ "$GITHUB_REF_NAME" == development/foundation-update ]]; then
             tag=v$version-test.$build
             title="Hafengrün · Foundation · Testversion $version · Build $build"
+          elif [[ "$GITHUB_REF_NAME" == experiment/3d-golf ]]; then
+            tag=v$version-3d.$build
+            title="Hafengrün · 3D-Labor · $version · Build $build"
           fi
           prefix=Hafengruen-$version-Build-$build
           files=("$prefix-LiveContainer.ipa" "$prefix-Windows.zip" "$prefix-Xogot.zip")

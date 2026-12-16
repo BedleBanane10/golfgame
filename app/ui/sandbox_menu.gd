@@ -6,6 +6,7 @@ static func chain_menu(ui):
 	ui.line("Sandbox · Test",21)
 	var cfg = ui.Catalog.get_data()
 	ui.bar()
+	ui.button("3D-Labor",func(): preload("res://app/lab/lab.tscn").instantiate().open(ui))
 	ui.button("‹",ui.cycle_course.bind(-1))
 	ui.button(cfg.courses[ui.cr_index].name,ui.cycle_course.bind(1))
 	ui.button("›",ui.cycle_course.bind(1))

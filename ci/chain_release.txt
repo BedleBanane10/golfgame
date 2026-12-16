@@ -1,8 +1,6 @@
-51
-**Testversion für die persönliche Abnahme** · 0.17.0 · Build 51
+52
+**Hafengrün 0.18.0 · Build 52 · PHY-3D-001**
 
-Auf iPhone oder iPad die Datei mit der Endung `.ipa` herunterladen und in LiveContainer importieren. Die ARM64-Geräte-IPA ist unsigniert. Vor dem Test vorhandene Spieldaten sichern. Das Windows-ZIP enthält Golf.exe, das Xogot-ZIP das Godot-Projekt.
+Unsignierte ARM64-IPA in LiveContainer importieren. Vor Versionswechsel Spielstände sichern. Unter Chain Reaction → Sandbox → 3D-Labor den Ball zurückziehen, loslassen und separat abschlagen. Geradeaus etwa 88 % oder leicht nach links unten ziehen für die Rampe. Standard und Abprall sowie beide Kameras vergleichen.
 
-Chain Reaction startet im Hauptmenü. Bei einer vierten aktiven Fähigkeit wählst du, welche der drei vorhandenen Fähigkeiten samt Stufen weicht. Die Testversion enthält die Sandbox und den Diagnoseexport im Golfbag.
-
-27 Godot-Suiten und 22 Python-Tests bestanden. Geräteprüfung, Windows-Start, Simulator und persönliche Abnahme stehen aus. [Prüfprotokoll und Testschritte](https://github.com/BedleBanane10/golfgame/blob/fbb8d6137edaafa61bb217843bca44110cc4e111/docs/releases/0.17.0.md)
+Die Testbahn speichert keinen Fortschritt. 2D bleibt Referenz. Persönlicher Test auf iPhone und iPad, Windows-Start und Simulator stehen aus. Windows enthält Golf.exe, Xogot das Projekt. [Prüfprotokoll](https://github.com/BedleBanane10/golfgame/blob/v0.18.0-3d.52/docs/releases/0.18.0.md)

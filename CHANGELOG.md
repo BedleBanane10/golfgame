@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.18.0 · 3D-Labor · Build 52
+
+- Isolierte Testbahn mit zwei Kameras, Höhenroute, drei Fähigkeiten und Replay-Tests. [Prüfstand](docs/releases/0.18.0.md). 2D und Spielstände unverändert.
+
 ## 0.17.0 · Foundation · Build 51 · [Testrelease](https://github.com/BedleBanane10/golfgame/releases/tag/v0.17.0-test.51)
 
 - Chain Reaction ist der primäre Start. Drei aktive Plätze mit bestätigtem Austausch, unbegrenzte passive Ausrüstung und optionale Funde gelten für neue Runs.
