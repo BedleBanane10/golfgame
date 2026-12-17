@@ -1,5 +1,12 @@
 # Änderungen
 
+## 0.21.0 · Visual Lab · Build 57
+
+- Lochkontakt nach Eintrittstempo und Versatz, sichtbarer Randlauf und 24 Ticks Einsinken.
+- Landung entlang der lokalen Normalen gedämpft, höchstens ein Nachsprung pro Schlag.
+- Bodenkontakt an Senkennähten, Haftgrenze für Stillstand und erneuten Abschlag.
+- [Vergleich aller 18 Referenzen mit Build 56](docs/releases/visual-lab/57.md).
+
 ## 0.20.0 · Visual Lab · Build 56
 
 - Gemeinsame Kontaktzeit und Restbewegung für Banden, Rampenseiten, Pfeiler und Stegunterseite. Abprallball wirkt jetzt auch an Fels und Pfeilern.

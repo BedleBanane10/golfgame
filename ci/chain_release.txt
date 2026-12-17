@@ -1,8 +1,8 @@
-56
-**Hafengrün 0.20.0 · Build 56 · Visual Lab**
+57
+**Hafengrün 0.21.0 · Build 57 · Visual Lab**
 
-Sandbox → Visual Lab. Vergleiche einen geraden Schlag mit 88 % und einen schrägen Schlag über die Rampe. Probiere den Abprallball an Felswand und Pfeiler. Dort gelten jetzt die gleichen Rückprallregeln wie an der Außenbande. Der Ballradius wirkt bereits vor der Rampenkante.
+Sandbox → Visual Lab. Langsame Putts sinken sichtbar ein. Bei einem Randtreffer entscheiden Eintrittstempo und Versatz über Einlochen oder Ablenkung. Harte Landungen auf Grün können einmal kurz nachspringen. Die Senke bleibt beim Rollen durchgehend befahrbar.
+
+Zum Ausprobieren einen geraden Schlag mit 88 %, einen leicht versetzten Putt und einen Sprung auf Grün spielen.
 
 120 Hz, gemeinsame Vorschau und Spielsimulation. 2D-Runs und Spielstände bleiben unverändert. Unsignierte ARM64-IPA für LiveContainer, Windows-ZIP und Xogot-Projekt. Geräteabnahme und Frametimes auf iPhone und iPad stehen aus.
-
-Automatisch geprüft mit 18 Referenzschlägen und 1.000 Zufallsschlägen.

@@ -38,6 +38,7 @@ func _initialize():
 	var expected = JSON.parse_string(FileAccess.get_file_as_string(BASE))
 	var changes = JSON.parse_string(FileAccess.get_file_as_string("res://qa/build56_changes.json"))
 	expected.merge(changes,true)
+	expected.merge(JSON.parse_string(FileAccess.get_file_as_string("res://qa/build57_changes.json")),true)
 	check(expected.size()==results.size(),"reference count")
 	for key in results:
 		var actual = results[key]
@@ -83,6 +84,7 @@ func _initialize():
 	edge.moving = true
 	edge.step()
 	check(edge.contacts.size()==1 and edge.contacts[0].object_id=="deck_edge" and edge.v.z==0,"deck entry")
+	polish()
 	bench()
 	quit(int(failed))
 
@@ -104,3 +106,55 @@ func bench():
 		if s.moving: stuck += 1
 	check(stuck==0,stuck)
 	print("ticks=",ticks," us/tick=",float(Time.get_ticks_usec()-begin)/ticks," static_delta=",OS.get_static_memory_usage()-memory," stuck=",stuck)
+
+func polish():
+	for item in [[1.4,0.0,true],[1.5,0.25,true],[2.8,0.25,false],[6.0,0.0,false]]:
+		var s = C.new()
+		s.p = C.CUP+Vector3(-0.35,0,item[1])
+		s.command("hit",Vector3.RIGHT*(item[0]/11))
+		var rim = 0
+		var sinking = 0
+		for i in (90 if item[2] else 40):
+			s.step()
+			if s.rim_angle:
+				rim += 1
+				check(absf(s.p.distance_to(C.CUP)-C.CUP_RADIUS)<0.0001,"lip radius")
+			if s.p.y<0 and not s.won: sinking += 1
+		check(s.won==item[2] and (sinking>10)==s.won,item)
+		if item[1]:
+			check(rim>5 and s.events.filter(func(e): return e[1]=="lip").size()==1,"single lip")
+			if not s.won: check(s.v.z<0,"deflection")
+		elif not s.won: check(s.p.x>10 and s.v.z==0,"pass")
+	for speed in [1.0,5.0]:
+		var s = C.new()
+		s.surface = "air"
+		s.p.y = 0.001
+		s.v = Vector3(2,-speed,0)
+		s.moving = true
+		s.step()
+		check(s.v.x<2 and (s.v.y>0)==(speed>3),"landing")
+		for i in 100: s.step()
+		check(not s.moving and s.events.filter(func(e): return e[1]=="bounce").size()==int(speed>3),"settle")
+		check(s.command("hit",Vector3.RIGHT),"replay")
+	var hill = C.new()
+	check(hill.can_rest(Vector3(0.1,0,0)) and not hill.can_rest(Vector3(0.375,0,0)),"static friction")
+	hill.p = Vector3(-3,0.5,-2)
+	hill.surface = "ramp"
+	hill.command("hit",Vector3.RIGHT*0.02)
+	for i in 40: hill.step()
+	check(hill.v.x<0 and hill.p.x< -3,"rollback")
+	for i in 400: hill.step()
+	check(not hill.moving and hill.command("hit",Vector3.LEFT),"hill replay")
+	var gentle = Gentle.new()
+	gentle.p = Vector3(-3,0.1,-2)
+	gentle.surface = "ramp"
+	gentle.command("hit",Vector3.RIGHT*0.01)
+	for i in 120: gentle.step()
+	check(not gentle.moving and gentle.tick<10 and gentle.command("hit",Vector3.LEFT),"gentle rest")
+
+# The actual course has only steep ramps. Exercise static friction on a shallow variant.
+class Gentle extends C:
+	func grade(id):
+		return 0.1 if id=="ramp" else super.grade(id)
+	func height(id,x):
+		return (x+4)*0.1 if id=="ramp" else super.height(id,x)

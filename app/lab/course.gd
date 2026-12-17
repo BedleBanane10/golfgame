@@ -31,6 +31,15 @@ var lie := TEE
 var surface := "flat"
 var moving := false
 var won := false
+const Sweep = preload("res://app/sweep.gd")
+const CUP_RADIUS := 0.32
+const SINK_TICKS := 24
+var cup_locked := false
+var rim_angle := 0.0
+var rim_drop := false
+var sink_tick := 0
+var entry := Vector3.ZERO
+var bounced := false
 var bank := false
 var energy := 2
 var coins := 0
@@ -48,13 +57,14 @@ func checkpoint():
 	logbook.checks.append([tick,p,v,surface,energy,coins,taken.keys(),won,events.size()])
 
 func allowed(id):
-	return moving and id in ACTIONS and energy>=cfg.skills[id].cost and (id!="jump" or surface!="air") and Vector2(v.x,v.z).length()>0.01
+	return moving and not sink_tick and not rim_angle and id in ACTIONS and energy>=cfg.skills[id].cost and (id!="jump" or surface!="air") and Vector2(v.x,v.z).length()>0.01
 
 func command(id,shot:=Vector3.ZERO):
 	if won: return false
 	if id=="hit":
 		if moving or not shot.is_finite() or shot.y!=0 or shot.length()>1.001 or shot.is_zero_approx(): return false
 		lie = p
+		bounced = false
 		v = shot*11
 		energy = 2
 		strokes += 1
@@ -88,14 +98,14 @@ func support(old:Vector3, floor_sample:Vector3):
 	var point := Vector2(p.x,p.z)
 	for id in TRACK:
 		if not TRACK[id][0].has_point(point): continue
-		if surface=="bridge" and id=="slope": return id
+		if surface==id or (surface=="bridge" and id=="slope"): return id
 		var gap:float = old.y-height(id,old.x)
 		if gap>=-0.001 and p.y<=height(id,p.x)+0.001:
 			return id
 	if not WATER.has_point(point):
 		if Basin.contains(point):
-			if p.y<=floor_sample.y+0.001: return "basin"
-		elif p.y<=0:
+			if surface in ["flat","basin"] or p.y<=floor_sample.y+0.001: return "basin"
+		elif surface=="basin" or p.y<=0:
 			return "flat"
 	return "air"
 
@@ -108,11 +118,14 @@ func stop(id):
 func step():
 	if not moving: return
 	tick += 1
+	contacts.clear()
+	if sink_tick or rim_angle:
+		advance_cup()
+		return
 	var old := p
 	var slope:float = grade(surface)
 	var basin := Basin.sample(Vector2(p.x,p.z)) if surface=="basin" else Vector3.ZERO
 	var gradient := Vector3(slope+basin.x,0,basin.z)
-	contacts.clear()
 	Motion.integrate(self,gradient)
 	solver.advance(self)
 	var point := Vector2(p.x,p.z)
@@ -131,18 +144,32 @@ func step():
 		taken[id] = true
 		record(id)
 	if capture(old): return
-	if surface!="air" and gradient.length_squared()==0 and grade(surface)==0 and (surface!="basin" or Vector2(floor.x,floor.z).is_zero_approx()) and v.length()<0.05:
+	if surface!="air" and v.length()<0.05 and can_rest(local_grade(surface,floor)):
 		stop("rest")
 	elif tick%120==0: checkpoint()
+
+func can_rest(gradient:Vector3):
+	return G*gradient.length()/(1+gradient.length_squared()) <= Motion.MATERIALS.grass.drag
+
+func local_grade(id,floor:Vector3) -> Vector3:
+	return Vector3(floor.x,0,floor.z) if id=="basin" else Vector3(grade(id),0,0)
 
 func land(old:Vector3,floor:Vector3):
 	var next = support(old,floor)
 	if next!=surface:
 		if surface=="air":
 			record("land")
-			var slope = Vector3(floor.x,0,floor.z) if next=="basin" else Vector3(grade(next),0,0)
+			var normal := (Vector3.UP-local_grade(next,floor)).normalized()
 			var point := Vector3(p.x,floor.y if next=="basin" else height(next,p.x),p.z)
-			contacts.append(Contacts.Contact.new(point,(Vector3.UP-slope).normalized(),"wood" if next=="bridge" else "grass",next,tick*DT))
+			contacts.append(Contacts.Contact.new(point,normal,"wood" if next=="bridge" else "grass",next,tick*DT))
+			p = point
+			var impact := maxf(0,-v.dot(normal))
+			v = v.slide(normal)*0.96
+			if next!="bridge" and impact>=3 and not bounced:
+				bounced = true
+				v += normal*minf(1.1,impact*0.2)
+				record("bounce")
+				return
 		record(next)
 		surface = next
 	if surface=="basin":
@@ -153,18 +180,56 @@ func land(old:Vector3,floor:Vector3):
 		v.y = grade(surface)*v.x
 
 func capture(old:Vector3):
-	if surface=="flat" and v.length()<=4 and Geometry3D.get_closest_point_to_segment(CUP,old,p).distance_to(CUP)<0.32:
-		p = CUP-Vector3.UP*0.3
+	if cup_locked:
+		if p.distance_to(CUP)>CUP_RADIUS+0.001: cup_locked = false
+		return false
+	if surface!="flat": return false
+	var d := Vector2(p.x-old.x,p.z-old.z)
+	var relative := Vector2(old.x-CUP.x,old.z-CUP.z)
+	var t := Sweep.circle(relative,d,CUP_RADIUS)
+	if t>1: return false
+	cup_locked = true
+	var offset := relative.cross(d.normalized())/CUP_RADIUS
+	var speed := sqrt(v.length_squared()+2*Motion.MATERIALS.grass.drag*d.length()*(1-t))
+	rim_drop = speed<=4*(1-0.77*offset*offset)
+	if not rim_drop and (absf(offset)<0.65 or speed>6.4): return false
+	p = old.lerp(p,t)
+	p.y = 0
+	if absf(offset)>=0.65 and speed>0.05:
+		rim_angle = -signf(offset)*minf(speed,acos(clampf(absf(offset),0,1))+0.28*absf(offset))
+		v *= 0.9
+		record("lip")
+	else:
+		begin_sink()
+	return true
+
+func begin_sink():
+	entry = p
+	sink_tick = 1
+	v = Vector3.ZERO
+
+func advance_cup():
+	if rim_angle:
+		var turn := signf(rim_angle)*minf(absf(rim_angle),v.length()*DT/CUP_RADIUS)
+		var radial := (p-CUP).rotated(Vector3.UP,turn)
+		p = CUP+radial
+		v = Vector3.UP.cross(radial).normalized()*signf(turn)*v.length()
+		rim_angle -= turn
+		if not rim_angle and rim_drop: begin_sink()
+		return
+	var t := float(sink_tick)/SINK_TICKS
+	p = entry.lerp(CUP,t)-Vector3.UP*0.4*t*t
+	sink_tick += 1
+	if sink_tick>SINK_TICKS:
 		won = true
 		stop("cup")
-		return true
-	return false
 
 func prediction(shot:Vector3):
 	var ghost = get_script().new()
 	ghost.p = p
 	ghost.surface = surface
 	ghost.bank = bank
+	ghost.cup_locked = cup_locked
 	ghost.taken = taken.duplicate()
 	ghost.command("hit",shot)
 	return ghost

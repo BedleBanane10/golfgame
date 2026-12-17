@@ -1,18 +1,18 @@
 # Hafengrün
 
-## 2.5D Visual Lab · 0.20.0 · Build 56 · Vorabversion
+## 2.5D Visual Lab · 0.21.0 · Build 57 · Vorabversion
 
-**[GitHub-Testrelease](https://github.com/BedleBanane10/golfgame/releases/tag/v0.20.0-visual.56)** · [LiveContainer-IPA](https://github.com/BedleBanane10/golfgame/releases/download/v0.20.0-visual.56/Hafengruen-0.20.0-Build-56-LiveContainer.ipa) · [Windows-ZIP](https://github.com/BedleBanane10/golfgame/releases/download/v0.20.0-visual.56/Hafengruen-0.20.0-Build-56-Windows.zip) · [Xogot-ZIP](https://github.com/BedleBanane10/golfgame/releases/download/v0.20.0-visual.56/Hafengruen-0.20.0-Build-56-Xogot.zip) · [SHA-256](https://github.com/BedleBanane10/golfgame/releases/download/v0.20.0-visual.56/SHA256SUMS.txt)
+**[GitHub-Testrelease](https://github.com/BedleBanane10/golfgame/releases/tag/v0.21.0-visual.57)** · [LiveContainer-IPA](https://github.com/BedleBanane10/golfgame/releases/download/v0.21.0-visual.57/Hafengruen-0.21.0-Build-57-LiveContainer.ipa) · [Windows-ZIP](https://github.com/BedleBanane10/golfgame/releases/download/v0.21.0-visual.57/Hafengruen-0.21.0-Build-57-Windows.zip) · [Xogot-ZIP](https://github.com/BedleBanane10/golfgame/releases/download/v0.21.0-visual.57/Hafengruen-0.21.0-Build-57-Xogot.zip) · [SHA-256](https://github.com/BedleBanane10/golfgame/releases/download/v0.21.0-visual.57/SHA256SUMS.txt)
 
 **Sandbox → Visual Lab** zeigt den Ballschatten auf der Bahn, auch in der Senke und beim Sprung. [Unter dem Steg](docs/releases/visual-lab/55-unter-dem-steg.png) bleiben Ball und Zielhilfe durch die auf 30 % ausgeblendeten Planken sichtbar. Nach dem Loslassen bleibt die Richtung bis zum Abschlag, erneutem Zielen oder einem Tipp auf den Ball erhalten. Kurze Züge zeigen drei Richtungspunkte. Kamera und 2D-Spielstände bleiben unverändert.
 
-Die Simulation läuft mit 120 Hz. Außenbanden, Rampenseiten und Pfeiler nutzen dieselbe Abprallregel. Der Radius zählt jetzt auch an der Rampe. Zum Vergleich mit Build 55 siehe [Architektur und Referenzschläge](docs/ARCHITECTURE.md). Geräteabnahme und Frametimes auf iPhone und iPad stehen aus.
+Tempo und Versatz am ersten Lochkontakt bestimmen, ob der Ball fällt, am Rand entlangläuft oder weiterrollt. Das Einsinken dauert 0,2 Sekunden. Auf Grün kann eine harte Landung einmal nachspringen. An der Senkenkante bleibt ein rollender Ball auf dem Boden.
 
-[Build 56](https://github.com/BedleBanane10/golfgame/actions/workflows/chain.yml?query=branch%3Aphysics%2Flab56) hat lokal 29 Godot-Suiten, 22 Python-Tests und alle drei FPS-Replays für Labor und 2D-Schläge bestanden. Die LiveContainer-IPA verwendet die geprüfte unsignierte ARM64-Laufzeit aus Build 42.
+[Physik und Testprotokoll](docs/releases/visual-lab/57.md) · [Release-Prüfungen](https://github.com/BedleBanane10/golfgame/actions/workflows/chain.yml?query=branch%3Aphysics%2Flab57). Vorschau und Schlag verwenden dieselbe Simulation mit 120 Hz. Geräteabnahme und Frametimes auf iPhone und iPad stehen aus.
 
 Nach dem Headless-Import prüft `godot --headless --script tests/lab_physics.gd` 18 Schlagverläufe, Vorschau, Ecken und 1.000 Zufallsschläge. Für den Szenentest `godot --headless --fixed-fps 60 --script qa/lab.gd -- 60` beide FPS-Werte auch auf 30 und 120 setzen.
 
-Die folgenden Abschnitte dokumentieren frühere Vorabversionen und ihre damaligen Menüwege. Für aktuelle Tests ist Build 56 maßgeblich; Foundation und die stabile Hafenrunde bleiben separate Referenzen. Die 3D-Migration ist nicht entschieden. [Roadmap](docs/ROADMAP.md)
+Die folgenden Abschnitte dokumentieren frühere Vorabversionen und ihre damaligen Menüwege. Für aktuelle Tests ist Build 57 maßgeblich; Foundation und die stabile Hafenrunde bleiben separate Referenzen. Die 3D-Migration ist nicht entschieden. [Roadmap](docs/ROADMAP.md)
 
 ## Chain Reaction und 3D-Labor · 0.18.1 · Build 53 · Vorabversion
 

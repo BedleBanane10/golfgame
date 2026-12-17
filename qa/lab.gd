@@ -26,7 +26,7 @@ func run():
 	var shots = [
 		[Vector3(0.88,0,0),{},["hit","orb","coin","cup"]],
 		[Vector3(0.5,0,0.65),{},["hit","rail","rest"]],
-		[Vector3(0.94,0,-0.205),{},["hit","ramp","air","orb_high","land","bridge","slope","flat","rail","rail","slope","flat","rest"]],
+		[Vector3(0.94,0,-0.205),{},["hit","ramp","air","orb_high","land","bridge","slope","flat","rail","rail","rest"]],
 		[Vector3(0.95,0,0.3),{},["hit","reset"]],
 		[Vector3(0.6,0,0),{1:"boost",2:"brake"},[]],
 		[Vector3(0.45,0,0),{5:"jump"},[]]]
