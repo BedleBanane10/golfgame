@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.22.0 · Visual Lab · Build 59
+
+- Neue Materialbahn mit Sand zum Bremsen und schnellem Steinweg. Die Küstenbahn bleibt wählbar.
+- Eigene Roll-, Rückprall- und Landewerte für Grün, Holz, Stein und Sand. Auf dem Steg springt der Ball jetzt bei harter Landung nach. Unter dem Steg gilt der Boden.
+- [Vergleich und Regressionen](docs/releases/visual-lab/59.md). Keine Änderungen an Banden, 2D-Runs oder Saves.
+
 ## 0.21.1 · Visual Lab · Build 58
 
 Die rechte Auffahrt schließt bündig an das Brückendeck an. Der Ball bleibt beim Übergang auf dem Boden und stößt nicht mehr gegen die Deckkante.

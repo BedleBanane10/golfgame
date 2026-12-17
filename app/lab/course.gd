@@ -47,8 +47,25 @@ var taken := {}
 var tick := 0
 var strokes := 0
 var events := []
-var logbook := {"rules":"lab3d-2","course":"pier-2","engine":Engine.get_version_info().string,
+var logbook := {"rules":"lab3d-3","course":"pier-2","engine":Engine.get_version_info().string,
 	"seed":0,"commands":[],"checks":[]}
+
+const PATCHES := {
+	"sand":Rect2(-2,-1.95,4,2.55),
+	"stone":Rect2(-5,0.6,9.6,0.84)
+}
+var trial := false
+
+func _init(material_trial:=false):
+	trial = material_trial
+	if trial: logbook.course = "materials-1"
+
+func floor_id(layer:String) -> String:
+	if layer=="bridge": return "wood"
+	if trial and layer=="flat":
+		for id in PATCHES:
+			if PATCHES[id].has_point(Vector2(p.x,p.z)): return id
+	return "grass"
 
 func record(id):
 	events.append([tick,id])
@@ -150,7 +167,7 @@ func step():
 	elif tick%120==0: checkpoint()
 
 func can_rest(gradient:Vector3):
-	return G*gradient.length()/(1+gradient.length_squared()) <= Motion.MATERIALS.grass.drag
+	return G*gradient.length()/(1+gradient.length_squared()) <= Motion.FLOORS[floor_id(surface)].drag
 
 func local_grade(id,floor:Vector3) -> Vector3:
 	return Vector3(floor.x,0,floor.z) if id=="basin" else Vector3(grade(id),0,0)
@@ -162,13 +179,15 @@ func land(old:Vector3,floor:Vector3):
 			record("land")
 			var normal := (Vector3.UP-local_grade(next,floor)).normalized()
 			var point := Vector3(p.x,floor.y if next=="basin" else height(next,p.x),p.z)
-			contacts.append(Contacts.Contact.new(point,normal,"wood" if next=="bridge" else "grass",next,tick*DT))
+			var id := floor_id(next)
+			var profile = Motion.FLOORS[id]
+			contacts.append(Contacts.Contact.new(point,normal,id,next,tick*DT))
 			p = point
 			var impact := maxf(0,-v.dot(normal))
-			v = v.slide(normal)*0.96
-			if next!="bridge" and impact>=3 and not bounced:
+			v = v.slide(normal)*profile.retain
+			if impact>=3 and not bounced:
 				bounced = true
-				v += normal*minf(1.1,impact*0.2)
+				v += normal*minf(profile.cap,impact*profile.rebound)
 				record("bounce")
 				return
 		record(next)
@@ -191,7 +210,7 @@ func capture(old:Vector3):
 	if t>1: return false
 	cup_locked = true
 	var offset := relative.cross(d.normalized())/CUP_RADIUS
-	var speed := sqrt(v.length_squared()+2*Motion.MATERIALS.grass.drag*d.length()*(1-t))
+	var speed := sqrt(v.length_squared()+2*Motion.FLOORS[floor_id(surface)].drag*d.length()*(1-t))
 	rim_drop = speed<=4*(1-0.77*offset*offset)
 	if not rim_drop and (absf(offset)<0.65 or speed>6.4): return false
 	p = old.lerp(p,t)
@@ -226,7 +245,7 @@ func advance_cup():
 		stop("cup")
 
 func prediction(shot:Vector3):
-	var ghost = get_script().new()
+	var ghost = get_script().new(trial)
 	ghost.p = p
 	ghost.surface = surface
 	ghost.bank = bank

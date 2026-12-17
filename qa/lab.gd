@@ -26,7 +26,7 @@ func run():
 	var shots = [
 		[Vector3(0.88,0,0),{},["hit","orb","coin","cup"]],
 		[Vector3(0.5,0,0.65),{},["hit","rail","rest"]],
-		[Vector3(0.94,0,-0.205),{},["hit","ramp","air","orb_high","land","bridge","slope","flat","rail","rail","rest"]],
+		[Vector3(0.94,0,-0.205),{},["hit","ramp","air","orb_high","land","bounce","land","bridge","slope","flat","rail","rail","slope","flat","rest"]],
 		[Vector3(0.95,0,0.3),{},["hit","reset"]],
 		[Vector3(0.6,0,0),{1:"boost",2:"brake"},[]],
 		[Vector3(0.45,0,0),{5:"jump"},[]]]
@@ -142,6 +142,26 @@ func run():
 		if not lab.sim.moving: break
 	var reference = replay(shots[2][0],{},1)
 	check(lab.sim.events==reference.events and lab.sim.logbook==reference.logbook,"engine ticks")
+	for route in [[Vector3.RIGHT,Vector3.RIGHT*0.436],
+			[Vector3(0.52,0,0.085),Vector3(0.671,0,-0.0763)],
+			[Vector3.RIGHT*0.75]]:
+		lab.restart()
+		if not lab.sim.trial: lab.switch_course()
+		for shot in route:
+			var ghost = lab.sim.prediction(shot)
+			lab.shot = shot
+			lab.preview()
+			lab.fire()
+			var start = lab.sim.tick
+			for frame in 6*fps:
+				await process_frame
+				while ghost.tick<lab.sim.tick-start and ghost.moving: ghost.step()
+				check(ghost.p==lab.sim.p and ghost.v==lab.sim.v and ghost.surface==lab.sim.surface,"material preview")
+				if not lab.sim.moving: break
+			check(not lab.sim.moving and not ghost.moving,"rest")
+		if route.size()==1:
+			check(lab.sim.floor_id(lab.sim.surface)=="sand","sand stop")
+		else: check(lab.sim.won,"two shots")
 	print("headless ",fps," p95 ms ",lab.percentile(lab.frames)," step ",lab.percentile(lab.physics)," memory ",OS.get_static_memory_usage())
 	lab.free()
 	if not failures: print("LAB_OK ",fps)

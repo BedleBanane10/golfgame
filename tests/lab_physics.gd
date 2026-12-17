@@ -39,6 +39,7 @@ func _initialize():
 	var changes = JSON.parse_string(FileAccess.get_file_as_string("res://qa/build56_changes.json"))
 	expected.merge(changes,true)
 	expected.merge(JSON.parse_string(FileAccess.get_file_as_string("res://qa/build57_changes.json")),true)
+	expected.merge(JSON.parse_string(FileAccess.get_file_as_string("res://qa/build59_changes.json")),true)
 	check(expected.size()==results.size(),"reference count")
 	for key in results:
 		var actual = results[key]

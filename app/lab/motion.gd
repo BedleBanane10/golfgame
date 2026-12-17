@@ -1,6 +1,13 @@
 extends RefCounted
 
 # p is the bottom of the ball. Keep gravity and drag in simulation units.
+const FLOORS = {
+	"grass":{"drag":2.8,"rebound":0.20,"cap":1.1,"retain":0.96},
+	"wood":{"drag":2.8/1.15,"rebound":0.24,"cap":1.32,"retain":0.97},
+	"stone":{"drag":2.8/1.30,"rebound":0.32,"cap":1.76,"retain":0.99},
+	"sand":{"drag":2.8/0.30,"rebound":0.03,"cap":0.15,"retain":0.60}
+}
+
 const MATERIALS = {
 	"grass":{"drag":2.8,"bounce":0.0,"tangent":1.0,"bank":false},
 	"wood":{"drag":2.8,"bounce":0.0,"tangent":1.0,"bank":false},
@@ -16,7 +23,7 @@ static func integrate(s,gradient:Vector3):
 		h -= gradient*(s.G/(1+gradient.length_squared())*s.DT)
 	else:
 		h.x -= s.G*gradient.x/(1+gradient.x*gradient.x)*s.DT
-	var material = MATERIALS.wood if s.surface=="bridge" else MATERIALS.grass
+	var material = FLOORS[s.floor_id(s.surface)]
 	s.v = h.move_toward(Vector3.ZERO,material.drag*s.DT)
 	s.v.y = gradient.dot(s.v)
 

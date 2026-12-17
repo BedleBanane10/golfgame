@@ -13,6 +13,7 @@ var hidden_ball := Label.new()
 var markers := {}
 var dots := []
 var hud := CanvasLayer.new()
+var variant:Button
 var status := Label.new()
 var meter := ProgressBar.new()
 var row := HBoxContainer.new()
@@ -103,12 +104,13 @@ func _ready():
 	hidden_ball.hide()
 	button(header,"Zurück",leave)
 	var title := Label.new()
-	title.text = "Küstenbahn · Visual Lab"
+	title.text = "Visual Lab"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title.add_theme_font_size_override("font_size",16)
 	title.add_theme_color_override("font_color",CREAM)
 	header.add_child(title)
+	variant = button(header,"Böden",switch_course)
 	mode = button(header,"Ball",swap)
 	button(header,"Neu",restart)
 	meter.max_value = 6
@@ -149,9 +151,15 @@ func layout():
 func swap():
 	if owner_id==-3 and sim.command("ball") and not shot.is_zero_approx(): preview()
 
+func switch_course():
+	if owner_id!=-3 or sim.moving: return
+	sim = Course.new(not sim.trial)
+	coast.patches.visible = sim.trial
+	cancel()
+
 func restart():
 	if owner_id!=-3: return
-	sim = Course.new()
+	sim = Course.new(sim.trial)
 	cancel()
 
 func use(id):
@@ -257,11 +265,15 @@ func refresh():
 	ball.visible = not sim.won
 	for id in markers: markers[id].visible = not sim.taken.has(id)
 	mode.text = "Abprall" if sim.bank else "Standard"
+	variant.disabled = sim.moving
+	variant.text = "Küste" if sim.trial else "Böden"
 	mode.disabled = sim.moving or sim.won
 	hit.disabled = shot.is_zero_approx() or owner_id!=-3 or sim.moving
 	for id in slots: slots[id].disabled = not sim.allowed(id)
 	meter.value = sim.energy
 	var info = "Eingelocht!" if sim.won else ("Flug" if sim.surface=="air" else ("Rollt" if sim.moving else ("Ball ziehen" if shot.is_zero_approx() else "%d %%"%roundi(shot.length()*100))))
+	if sim.trial and not sim.moving and not sim.won:
+		info += " · Sand bremst · Stein schnell"
 	if metrics.is_empty() or Engine.get_process_frames()%15==0:
 		metrics = "%d FPS   ·   p95 %.1f / 16,7 ms   ·   Physik %.3f ms   ·   RAM %.1f MB"%[Engine.get_frames_per_second(),percentile(frames),percentile(physics),OS.get_static_memory_usage()/1e6]
 	status.text = "%s   ·   Energie %d/6   ·   Münzen %d   ·   Schläge %d   ·   Tick %d\n%s"%[info,sim.energy,sim.coins,sim.strokes,sim.tick,metrics]

@@ -1,6 +1,8 @@
-58
-**Hafengrün 0.21.1 · Build 58 · Visual Lab**
+59
+**Hafengrün 0.22.0 · Build 59 · Visual Lab**
 
-Die rechte Auffahrt ist wieder befahrbar. Von rechts mit genügend Kraft die Schräge hochspielen. Der Ball rollt ohne Stopp auf das Deck. Drei Anfahrtslinien sind als Regressionstest für Schlag und Vorschau abgedeckt.
+Sandbox → Visual Lab → Böden. Geradeaus mit 75 % im Sand stoppen oder mit 53 % schräg nach rechts auf die blaugrauen Platten spielen. Mit „Küste“ zurück zur Referenz. Beide Wege sind ohne Fähigkeiten in zwei Schlägen spielbar.
 
-Unsignierte LiveContainer-IPA, Windows-ZIP und Xogot-Projekt. Geräteabnahme steht aus.
+Rollweite relativ zum Grün auf Holz 115,1 %, Stein 130,2 %, Sand 29,5 %. Die rechte Brückenauffahrt aus Build 58 bleibt befahrbar.
+
+Unsignierte LiveContainer-IPA, Windows-ZIP und Xogot-Projekt. Geräteabnahme offen.

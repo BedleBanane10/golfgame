@@ -1,20 +1,20 @@
 # Hafengrün
 
-## 2.5D Visual Lab · 0.21.1 · Build 58 · Vorabversion
+## 2.5D Visual Lab · 0.22.0 · Build 59 · Vorabversion
 
-**[GitHub-Testrelease](https://github.com/BedleBanane10/golfgame/releases/tag/v0.21.1-visual.58)** · [LiveContainer-IPA](https://github.com/BedleBanane10/golfgame/releases/download/v0.21.1-visual.58/Hafengruen-0.21.1-Build-58-LiveContainer.ipa) · [Windows-ZIP](https://github.com/BedleBanane10/golfgame/releases/download/v0.21.1-visual.58/Hafengruen-0.21.1-Build-58-Windows.zip) · [Xogot-ZIP](https://github.com/BedleBanane10/golfgame/releases/download/v0.21.1-visual.58/Hafengruen-0.21.1-Build-58-Xogot.zip) · [SHA-256](https://github.com/BedleBanane10/golfgame/releases/download/v0.21.1-visual.58/SHA256SUMS.txt)
+**[GitHub-Testrelease](https://github.com/BedleBanane10/golfgame/releases/tag/v0.22.0-visual.59)** · [LiveContainer-IPA](https://github.com/BedleBanane10/golfgame/releases/download/v0.22.0-visual.59/Hafengruen-0.22.0-Build-59-LiveContainer.ipa) · [Windows-ZIP](https://github.com/BedleBanane10/golfgame/releases/download/v0.22.0-visual.59/Hafengruen-0.22.0-Build-59-Windows.zip) · [Xogot-ZIP](https://github.com/BedleBanane10/golfgame/releases/download/v0.22.0-visual.59/Hafengruen-0.22.0-Build-59-Xogot.zip) · [SHA-256](https://github.com/BedleBanane10/golfgame/releases/download/v0.22.0-visual.59/SHA256SUMS.txt)
 
-**Build 58** behebt die blockierte Auffahrt von rechts. Mit genügend Tempo rollt der Ball direkt von der Schräge auf den Steg. Der Regressionstest prüft drei Spuren und die Übereinstimmung mit der Vorschau.
+**Sandbox → Visual Lab → Böden** öffnet die [Materialbahn](docs/releases/visual-lab/59-materials.png). Mit 75 % geradeaus im Sand stoppen oder mit rund 53 % die blaugrauen Steinplatten anspielen. „Neu“ startet dieselbe Variante neu, „Küste“ führt zurück zur Referenz. Auch dort rollt der Ball auf dem Holzsteg weiter als auf Grün. Die rechte Auffahrt aus Build 58 bleibt verbunden.
 
 **Sandbox → Visual Lab** zeigt den Ballschatten auf der Bahn, auch in der Senke und beim Sprung. [Unter dem Steg](docs/releases/visual-lab/55-unter-dem-steg.png) bleiben Ball und Zielhilfe durch die auf 30 % ausgeblendeten Planken sichtbar. Nach dem Loslassen bleibt die Richtung bis zum Abschlag, erneutem Zielen oder einem Tipp auf den Ball erhalten. Kurze Züge zeigen drei Richtungspunkte. Kamera und 2D-Spielstände bleiben unverändert.
 
 Tempo und Versatz am ersten Lochkontakt bestimmen, ob der Ball fällt, am Rand entlangläuft oder weiterrollt. Das Einsinken dauert 0,2 Sekunden. Auf Grün kann eine harte Landung einmal nachspringen. An der Senkenkante bleibt ein rollender Ball auf dem Boden.
 
-[Physik und Testprotokoll zu Build 57](docs/releases/visual-lab/57.md) · [Release-Prüfungen](https://github.com/BedleBanane10/golfgame/actions/workflows/chain.yml?query=branch%3Afix%2Flab-right-approach). Vorschau und Schlag verwenden dieselbe Simulation mit 120 Hz. Geräteabnahme und Frametimes auf iPhone und iPad stehen aus.
+[Messwerte und Spieltests zu Build 59](docs/releases/visual-lab/59.md) · [Release-Prüfungen](https://github.com/BedleBanane10/golfgame/actions/workflows/chain.yml?query=branch%3Aexperiment%2Fmaterials-59). Vorschau und Schlag verwenden dieselbe Simulation mit 120 Hz. Geräteabnahme und Frametimes auf iPhone und iPad stehen aus.
 
 Nach dem Headless-Import prüft `godot --headless --script tests/lab_physics.gd` 18 Schlagverläufe, Vorschau, Ecken und 1.000 Zufallsschläge. Für den Szenentest `godot --headless --fixed-fps 60 --script qa/lab.gd -- 60` beide FPS-Werte auch auf 30 und 120 setzen.
 
-Die folgenden Abschnitte dokumentieren frühere Vorabversionen und ihre damaligen Menüwege. Für aktuelle Tests ist Build 58 maßgeblich; Foundation und die stabile Hafenrunde bleiben separate Referenzen. Die 3D-Migration ist nicht entschieden. [Roadmap](docs/ROADMAP.md)
+Die folgenden Abschnitte dokumentieren frühere Vorabversionen und ihre damaligen Menüwege. Für aktuelle Tests ist Build 59 maßgeblich; Foundation und die stabile Hafenrunde bleiben separate Referenzen. Die 3D-Migration ist nicht entschieden. [Roadmap](docs/ROADMAP.md)
 
 ## Chain Reaction und 3D-Labor · 0.18.1 · Build 53 · Vorabversion
 

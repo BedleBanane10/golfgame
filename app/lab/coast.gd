@@ -123,7 +123,35 @@ func surface() -> SurfaceTool:
 func rect(tool:SurfaceTool,x0:float,x1:float,z0:float,z1:float,y:float):
 	quad(tool,Vector3(x0,y,z0),Vector3(x1,y,z0),Vector3(x1,y,z1),Vector3(x0,y,z1))
 
+var patches := Node3D.new()
+
+func build_patches():
+	add_child(patches)
+	patches.hide()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 59
+	for id in Course.PATCHES:
+		var area:Rect2 = Course.PATCHES[id]
+		var sand:bool = id=="sand"
+		var paint := surface()
+		var cols := 64 if sand else 16
+		var rows := 40 if sand else 3
+		var cell := area.size/Vector2(cols,rows)
+		for j in rows:
+			for i in cols:
+				var a := area.position+cell*Vector2(i,j)
+				var tone := SAND.lightened(0.18) if sand else Color("8399ac")
+				paint.set_color(tone.darkened(rng.randf_range(0,0.13)))
+				var gap := 0.0 if sand else 0.016
+				rect(paint,a.x,a.x+cell.x-gap,a.y,a.y+cell.y-gap,0.006)
+		var tiles := mesh(paint.commit(),Vector3.ZERO,Color.WHITE)
+		tiles.reparent(patches)
+		receiver(tiles)
+		tiles.material_override.vertex_color_use_as_albedo = true
+		tiles.material_override.vertex_color_is_srgb = true
+
 func build(sim):
+	build_patches()
 	var ground := surface()
 	var rough := surface()
 	var inset := surface()

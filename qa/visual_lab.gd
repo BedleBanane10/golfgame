@@ -26,6 +26,9 @@ func capture():
 	root.add_child(lab)
 	for i in 18: await process_frame
 	await frame(lab,path,"01-kuestenbahn",false)
+	lab.switch_course()
+	await frame(lab,path,"59-materials",false)
+	lab.switch_course()
 	lab.sim.p = Vector3(2.75,1.5,-2.3)
 	await frame(lab,path,"02-auf-dem-holzsteg",false)
 	lab.sim.p = Vector3(2.75,0,-2.3)
