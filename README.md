@@ -8,7 +8,7 @@
 
 Die Simulation läuft mit 120 Hz. Außenbanden, Rampenseiten und Pfeiler nutzen dieselbe Abprallregel. Der Radius zählt jetzt auch an der Rampe. Zum Vergleich mit Build 55 siehe [Architektur und Referenzschläge](docs/ARCHITECTURE.md). Geräteabnahme und Frametimes auf iPhone und iPad stehen aus.
 
-Build 56 hat lokal 29 Godot-Suiten, 22 Python-Tests und alle drei FPS-Replays für Labor und 2D-Schläge bestanden. Die LiveContainer-IPA verwendet die geprüfte unsignierte ARM64-Laufzeit aus Build 42.
+[Build 56](https://github.com/BedleBanane10/golfgame/actions/workflows/chain.yml?query=branch%3Aphysics%2Flab56) hat lokal 29 Godot-Suiten, 22 Python-Tests und alle drei FPS-Replays für Labor und 2D-Schläge bestanden. Die LiveContainer-IPA verwendet die geprüfte unsignierte ARM64-Laufzeit aus Build 42.
 
 Nach dem Headless-Import prüft `godot --headless --script tests/lab_physics.gd` 18 Schlagverläufe, Vorschau, Ecken und 1.000 Zufallsschläge. Für den Szenentest `godot --headless --fixed-fps 60 --script qa/lab.gd -- 60` beide FPS-Werte auch auf 30 und 120 setzen.
 
