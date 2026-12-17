@@ -84,6 +84,18 @@ func _initialize():
 	edge.moving = true
 	edge.step()
 	check(edge.contacts.size()==1 and edge.contacts[0].object_id=="deck_edge" and edge.v.z==0,"deck entry")
+	for z in [-1.35,-2.5,-3.7]:
+		var approach = C.new()
+		approach.p = Vector3(9,0,z)
+		var shot := Vector3(-0.98,0,0.03)
+		var preview = approach.prediction(shot)
+		approach.command("hit",shot)
+		for i in 100:
+			approach.step()
+			preview.step()
+		check(approach.surface=="bridge" and approach.p.x<3 and approach.v.x<0,approach.events)
+		check(approach.events.slice(0,3).map(func(e): return e[1])==["hit","slope","bridge"],approach.events)
+		check(approach.p==preview.p and approach.events==preview.events,"bridge preview")
 	polish()
 	bench()
 	quit(int(failed))

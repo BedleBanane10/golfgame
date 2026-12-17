@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.21.1 · Visual Lab · Build 58
+
+Die rechte Auffahrt schließt bündig an das Brückendeck an. Der Ball bleibt beim Übergang auf dem Boden und stößt nicht mehr gegen die Deckkante.
+
 ## 0.21.0 · Visual Lab · Build 57
 
 - Lochkontakt nach Eintrittstempo und Versatz, sichtbarer Randlauf und 24 Ticks Einsinken.

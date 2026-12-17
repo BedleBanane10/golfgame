@@ -1,8 +1,6 @@
-57
-**Hafengrün 0.21.0 · Build 57 · Visual Lab**
+58
+**Hafengrün 0.21.1 · Build 58 · Visual Lab**
 
-Sandbox → Visual Lab. Langsame Putts sinken sichtbar ein. Bei einem Randtreffer entscheiden Eintrittstempo und Versatz über Einlochen oder Ablenkung. Harte Landungen auf Grün können einmal kurz nachspringen. Die Senke bleibt beim Rollen durchgehend befahrbar.
+Die rechte Auffahrt ist wieder befahrbar. Von rechts mit genügend Kraft die Schräge hochspielen. Der Ball rollt ohne Stopp auf das Deck. Drei Anfahrtslinien sind als Regressionstest für Schlag und Vorschau abgedeckt.
 
-Zum Ausprobieren einen geraden Schlag mit 88 %, einen leicht versetzten Putt und einen Sprung auf Grün spielen.
-
-120 Hz, gemeinsame Vorschau und Spielsimulation. 2D-Runs und Spielstände bleiben unverändert. Unsignierte ARM64-IPA für LiveContainer, Windows-ZIP und Xogot-Projekt. Geräteabnahme und Frametimes auf iPhone und iPad stehen aus.
+Unsignierte LiveContainer-IPA, Windows-ZIP und Xogot-Projekt. Geräteabnahme steht aus.

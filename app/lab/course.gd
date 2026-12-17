@@ -98,7 +98,8 @@ func support(old:Vector3, floor_sample:Vector3):
 	var point := Vector2(p.x,p.z)
 	for id in TRACK:
 		if not TRACK[id][0].has_point(point): continue
-		if surface==id or (surface=="bridge" and id=="slope"): return id
+		if surface==id: return id
+		if surface in ["bridge","slope"] and id in ["bridge","slope"]: return id
 		var gap:float = old.y-height(id,old.x)
 		if gap>=-0.001 and p.y<=height(id,p.x)+0.001:
 			return id

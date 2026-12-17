@@ -68,6 +68,8 @@ func find_hit(s,d:Vector3,left:float):
 	# Side entry into the finite deck slab. A flight above the lip remains free.
 	if not deck.has_point(a) and maxf(p.y,end.y)>ceiling and minf(p.y,end.y)<s.TRACK.bridge[1]:
 		for axis in [0,1]:
+			# The right slope meets the deck flush. Its supported ball overlaps the slab before crossing.
+			if axis==0 and s.surface=="slope" and step.x<0: continue
 			if step[axis]==0: continue
 			var edge:float = deck.position[axis]-s.R if step[axis]>0 else deck.end[axis]+s.R
 			var t:float = (edge-a[axis])/step[axis]
