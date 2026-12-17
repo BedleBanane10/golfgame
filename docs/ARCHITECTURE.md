@@ -1,5 +1,27 @@
 # Architektur
 
+## Visual Lab · 0.20.0 · lab3d-2
+
+`app/lab/course.gd` hält Ballfußpunkt p, Geschwindigkeit v, Lage, Energie und Kommandos. X/Z bilden die Bahn, Y zeigt nach oben. Ein step entspricht 1/120 s. Reihenfolge pro Tick
+
+1. `motion.gd` integriert Flug oder Hang und Rollwiderstand. Gras und Holz behalten 2,8 Einheiten/s². Die Materialtabelle trennt Rollwiderstand, normalen Rückprall, tangentialen Erhalt und Abprallball. Rotation und Spin können später hier aus v und Kontaktimpuls abgeleitet werden.
+2. `contacts.gd` sucht den frühesten Treffer entlang der Bewegung mit dem 2D-Kern `sweep.gd` für Pfeiler und Felskanten. Außenflächen verwenden Ebenen. Bei Gleichstand entscheidet die feste Reihenfolge. Bis zu acht Treffer teilen sich die Tickzeit, danach verfällt die Restzeit. Kontaktpunkte enthalten Weltnormale, Material, Objekt, Sekunden seit Simulationsbeginn und Oberflächengeschwindigkeit. Die Antwort arbeitet relativ zur Oberfläche. Für bewegte Objekte fehlt noch die zeitabhängige Geometrie. Normale Rückgabe 0,78 bzw. 1 mit Abprallball, Tangente 1. Holz stoppt die Normalbewegung.
+3. Rücksetzung, support und land nutzen das triangulierte Höhenfeld aus `basin.gd`. Die Endprobe wird für Auflage und Neigung wiederverwendet. Landungen bleiben wie in Build 55 tickgenau und ohne Bodensprung. Danach folgen Sammelobjekte, capture (Segmentabstand unter 0,32 bei höchstens 4 Einheiten/s) und Ruhe. Die Höhenprüfung ist keine kontinuierliche Kugelprüfung aller Dreieckskanten. Querbalken bleiben Dekoration.
+4. prediction kopiert den schlagrelevanten Zustand und nutzt dieselben Kommandos und Schritte. Die drei kurzen Richtungsmarker in `lab.gd` zeigen wie bisher nur die Eingaberichtung. `coast.gd` liest die Bahn für Schatten und Transparenz. Weder Kamera noch Renderzeit gehen in step ein.
+
+### Vergleich mit Build 55
+
+Die Fälle aus `tests/lab_physics.gd` wurden zuerst auf `0f55971` unter Godot 4.7.2 aufgezeichnet. `qa/build55.json` enthält je Fall Ereignisse mit Tick sowie [Tick, p, v] bei Ereignissen und alle 60 Ticks ab Tick 1. Sekunden = Tick / 120. Gleiche Ereignisse und Ticks, höchstens 0,00002 Einheiten bzw. Einheiten/s wegen Float-Rundung und 0,000001 Kontaktabstand. Keine automatische Aktualisierung. Für zwei Fälle gelten explizit die Daten aus `qa/build56_changes.json`.
+
+| Schlag | Build 55 | Build 56 |
+|---|---|---|
+| 88 % gerade | Loch Tick 313 | gleich |
+| Brücke | Ruhe Tick 529 bei (8,065813 / 0 / −3,025865) | (8,065812 / 0 / −3,025864), gleicher Tick |
+| Abprallball an Rampe | Kontakt Tick 19, Ruhe Tick 150 bei Z 1,063317 | Radius greift Tick 14, volle Reflexion bis Tick 187 bei Z 2,518721 |
+| Abprallball am Pfeiler | 2 Treffer, Ruhe Tick 132 bei X −0,643132 | Restweg und volle Reflexion, 3 Treffer, Tick 187 bei X −0,818723 |
+
+Seed 55056, 1.000 Schläge ab Tee, alternierende Ballart, maximal 1.500 Ticks. Lokale Headless-Stichprobe inklusive Zustandsprüfung und Initialisierung pro Schlag. Build 55 benötigte 231.507 Ticks mit 10,51 µs/Tick, Build 56 benötigte 231.657 mit 12,47 µs/Tick. Statische Godot-Speicherdifferenz jeweils 0 Byte. Laufzeiten schwanken mit Rechnerlast. Im Szenentest bei 30/60/120 FPS lag p95 für step bei 0,037/0,051/0,044 ms. Keine Geräte- oder GPU-Messung.
+
 ## Priorität: isolierter 3D-Versuch (P0, noch keine Migration)
 Das aktuelle Modell ist echte, deterministisch getaktete **ebene** Physik, nicht 3D: `Run` instanziiert `HoleSimulation`, Schläge und Snapshots verwenden Vector2; `hole_simulation.gd` und `sweep.gd` behandeln Kapseln/Kreise und flache Ziele. `fairway.gd` projiziert mit Transform2D, `pull_aim.gd` erbt davon, `trajectory_preview.gd` rechnet mit den 2D-Kollisionen. `chain.gd` und `chain_abilities.gd` greifen direkt auf Ballposition, Geschwindigkeit, Oberflächen und Loch zu; der derzeitige Sprung verwendet Ticks, nicht tatsächliche Höhe. `chain_replay.gd` rekonstruiert Run und prüft Checkpoints. Das direkte Austauschen von Vector2 gegen Vector3 würde Physik, Vorschau, UI und historische Replays gleichzeitig gefährden.
 

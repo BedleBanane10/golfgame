@@ -1,16 +1,18 @@
 # Hafengrün
 
-## 2.5D Visual Lab · 0.19.1 · Build 55 · Vorabversion
+## 2.5D Visual Lab · 0.20.0 · Build 56 · Vorabversion
 
-**[GitHub-Testrelease](https://github.com/BedleBanane10/golfgame/releases/tag/v0.19.1-visual.55)** · [LiveContainer-IPA](https://github.com/BedleBanane10/golfgame/releases/download/v0.19.1-visual.55/Hafengruen-0.19.1-Build-55-LiveContainer.ipa) · [Windows-ZIP](https://github.com/BedleBanane10/golfgame/releases/download/v0.19.1-visual.55/Hafengruen-0.19.1-Build-55-Windows.zip) · [Xogot-ZIP](https://github.com/BedleBanane10/golfgame/releases/download/v0.19.1-visual.55/Hafengruen-0.19.1-Build-55-Xogot.zip) · [SHA-256](https://github.com/BedleBanane10/golfgame/releases/download/v0.19.1-visual.55/SHA256SUMS.txt)
+**[GitHub-Testrelease](https://github.com/BedleBanane10/golfgame/releases/tag/v0.20.0-visual.56)** · [LiveContainer-IPA](https://github.com/BedleBanane10/golfgame/releases/download/v0.20.0-visual.56/Hafengruen-0.20.0-Build-56-LiveContainer.ipa) · [Windows-ZIP](https://github.com/BedleBanane10/golfgame/releases/download/v0.20.0-visual.56/Hafengruen-0.20.0-Build-56-Windows.zip) · [Xogot-ZIP](https://github.com/BedleBanane10/golfgame/releases/download/v0.20.0-visual.56/Hafengruen-0.20.0-Build-56-Xogot.zip) · [SHA-256](https://github.com/BedleBanane10/golfgame/releases/download/v0.20.0-visual.56/SHA256SUMS.txt)
 
-**Sandbox → Visual Lab** zeigt den Ballschatten auf der Bahn, auch in der Senke und beim Sprung. [Unter dem Steg](docs/releases/visual-lab/55-unter-dem-steg.png) bleiben Ball und Zielhilfe durch die auf 30 % ausgeblendeten Planken sichtbar. Nach dem Loslassen bleibt die Richtung bis zum Abschlag, erneutem Zielen oder einem Tipp auf den Ball erhalten. Kurze Züge zeigen drei Richtungspunkte. Physik, Kamera und 2D-Spielstände bleiben unverändert.
+**Sandbox → Visual Lab** zeigt den Ballschatten auf der Bahn, auch in der Senke und beim Sprung. [Unter dem Steg](docs/releases/visual-lab/55-unter-dem-steg.png) bleiben Ball und Zielhilfe durch die auf 30 % ausgeblendeten Planken sichtbar. Nach dem Loslassen bleibt die Richtung bis zum Abschlag, erneutem Zielen oder einem Tipp auf den Ball erhalten. Kurze Züge zeigen drei Richtungspunkte. Kamera und 2D-Spielstände bleiben unverändert.
 
-Die Prüfung umfasst kurze und lange Züge, Bildschirmränder, Mehrfinger-Eingaben, erneutes Zielen und den Abschlag per Touch. Gerenderte Ansichten wurden mit Godot 4.7.2 und Mesa llvmpipe geprüft. Geräteabnahme und Frametimes auf iPhone und iPad stehen aus.
+Die Simulation läuft mit 120 Hz. Außenbanden, Rampenseiten und Pfeiler nutzen dieselbe Abprallregel. Der Radius zählt jetzt auch an der Rampe. Zum Vergleich mit Build 55 siehe [Architektur und Referenzschläge](docs/ARCHITECTURE.md). Geräteabnahme und Frametimes auf iPhone und iPad stehen aus.
 
-[Build 55](https://github.com/BedleBanane10/golfgame/actions/runs/49747475625) hat 28 Godot-Suiten, 22 Python-Tests sowie Labor- und Schlag-Replays bei 30, 60 und 120 FPS bestanden. Alle 20 README-Downloadlinks wurden mit den Release-Dateien abgeglichen und die Pakete per SHA-256 geprüft.
+Build 56 hat lokal 29 Godot-Suiten, 22 Python-Tests und alle drei FPS-Replays für Labor und 2D-Schläge bestanden. Die LiveContainer-IPA verwendet die geprüfte unsignierte ARM64-Laufzeit aus Build 42.
 
-Die folgenden Abschnitte dokumentieren frühere Vorabversionen und ihre damaligen Menüwege. Für aktuelle Tests ist Build 55 maßgeblich; Foundation und die stabile Hafenrunde bleiben separate Referenzen. Die 3D-Migration ist nicht entschieden. [Roadmap](docs/ROADMAP.md)
+Nach dem Headless-Import prüft `godot --headless --script tests/lab_physics.gd` 18 Schlagverläufe, Vorschau, Ecken und 1.000 Zufallsschläge. Für den Szenentest `godot --headless --fixed-fps 60 --script qa/lab.gd -- 60` beide FPS-Werte auch auf 30 und 120 setzen.
+
+Die folgenden Abschnitte dokumentieren frühere Vorabversionen und ihre damaligen Menüwege. Für aktuelle Tests ist Build 56 maßgeblich; Foundation und die stabile Hafenrunde bleiben separate Referenzen. Die 3D-Migration ist nicht entschieden. [Roadmap](docs/ROADMAP.md)
 
 ## Chain Reaction und 3D-Labor · 0.18.1 · Build 53 · Vorabversion
 
@@ -78,7 +80,7 @@ godot --headless --script tests/foundation.gd
 python3 -m unittest discover -s tools/tests
 ```
 
-Jeder spielbare Build erhält eine unsignierte LiveContainer-IPA. Für reine Spieländerungen mit installierter iOS-Exportvorlage erzeugt `python3 ci/livecontainer.py --build 55` das nächste Paket in `dist/`. Die Nummer muss mit `project.godot` übereinstimmen. Das Werkzeug prüft die Basis-IPA aus Build 42 per SHA-256. Offline ist `--base PFAD` möglich. Bei Änderungen an Engine, Plugins, App-Symbolen oder iOS-Einstellungen den vollständigen Xcode-Build verwenden.
+Jeder spielbare Build erhält eine unsignierte LiveContainer-IPA. Für reine Spieländerungen mit installierter iOS-Exportvorlage erzeugt `python3 ci/livecontainer.py --build 56` das nächste Paket in `dist/`. Die Nummer muss mit `project.godot` übereinstimmen. Das Werkzeug prüft die Basis-IPA aus Build 42 per SHA-256. Offline ist `--base PFAD` möglich. Bei Änderungen an Engine, Plugins, App-Symbolen oder iOS-Einstellungen den vollständigen Xcode-Build verwenden.
 
 | Frage | Dokument |
 |---|---|

@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.20.0 · Visual Lab · Build 56
+
+- Gemeinsame Kontaktzeit und Restbewegung für Banden, Rampenseiten, Pfeiler und Stegunterseite. Abprallball wirkt jetzt auch an Fels und Pfeilern.
+- Getrennte Bewegungs- und Materialregeln, 18 Referenzschläge aus Build 55 und deterministischer Belastungstest. Keine Änderung am 2D-Run oder Speicherformat.
+
 ## 0.19.0 · 2.5D Visual Lab · Build 54
 
 - Stilisierte Küstenbahn mit fester Kamera, Holzsteg, Sprungschanze, Wasser und befahrbarer Senke.

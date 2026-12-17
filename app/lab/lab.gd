@@ -205,11 +205,7 @@ func _input(e):
 		hit.disabled = shot.is_zero_approx()
 
 func preview():
-	var ghost = Course.new()
-	ghost.p = sim.p
-	ghost.surface = sim.surface
-	ghost.bank = sim.bank
-	ghost.command("hit",shot)
+	var ghost = sim.prediction(shot)
 	var short_pull := shot.length()<0.42
 	var index := 0
 	for dot in dots:
