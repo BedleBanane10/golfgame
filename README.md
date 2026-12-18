@@ -10,7 +10,7 @@
 
 Tempo und Versatz am ersten Lochkontakt bestimmen, ob der Ball fällt, am Rand entlangläuft oder weiterrollt. Das Einsinken dauert 0,2 Sekunden. Auf Grün kann eine harte Landung einmal nachspringen. An der Senkenkante bleibt ein rollender Ball auf dem Boden.
 
-[Messwerte und Spieltests zu Build 59](docs/releases/visual-lab/59.md) · [Release-Prüfungen](https://github.com/BedleBanane10/golfgame/actions/workflows/chain.yml?query=branch%3Aexperiment%2Fmaterials-59). Vorschau und Schlag verwenden dieselbe Simulation mit 120 Hz. Geräteabnahme und Frametimes auf iPhone und iPad stehen aus.
+[Messwerte und Spieltests zu Build 59](docs/releases/visual-lab/59.md) · [Release-Prüfungen](https://github.com/BedleBanane10/golfgame/actions/workflows/chain.yml?query=branch%3Aexperiment%2Fmaterials-59). Vorschau und Schlag verwenden dieselbe Simulation mit 120 Hz. Für die [Geräteabnahme](docs/ROADMAP.md) auf iPhone und iPad beide Materialwege und die rechte Brückenauffahrt prüfen und Frametimes erfassen.
 
 Nach dem Headless-Import prüft `godot --headless --script tests/lab_physics.gd` 18 Schlagverläufe, Vorschau, Ecken und 1.000 Zufallsschläge. Für den Szenentest `godot --headless --fixed-fps 60 --script qa/lab.gd -- 60` beide FPS-Werte auch auf 30 und 120 setzen.
 
