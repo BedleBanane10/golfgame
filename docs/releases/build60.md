@@ -20,3 +20,5 @@ Der Pilot speichert in `user://dock_pilot.v1`. Der normale Run und das Spielerpr
 `tests/dock_pilot.gd` prüft beide Linien, Sieg und Niederlage, den ersten Einkauf, Wiederaufnahme im Shop und an der 2D-Schleuse, getrennte Speicher, die Energiekosten aller sechs Startfähigkeiten und die Zielhilfe gegen den tatsächlichen Schlag. Vier simulierte Viewports prüfen Touch-Zielen und separates Bestätigen sowie die Grenzen von Startmenü und HUD bei 640×360, 780×360, 640×480 und 1024×768. Native Ausführung und Frametimes auf iPhone, iPad und Windows sind offen.
 
 Godot 4.7.2 wurde für Import, Start und alle 31 Godot-Suiten verwendet. 22 Python-Tests und die Inhaltsprüfung bestanden. Das gerenderte HUD wurde zusätzlich mit dem Desktop-Renderer bei 780×360 und 640×480 geprüft. Das Xogot-Projekt startet nach dem Import und meldet Build 60. Die Windows-Datei wurde als x86-64-PE geprüft. Die LiveContainer-IPA enthält die projekterprobte unsignierte ARM64-Laufzeit und den auf Build 60 geprüften Godot-Pack.
+
+Visual-Lab-Szenentests und 2D-Referenzschläge bestanden bei 30, 60 und 120 FPS. Die zusätzliche Touch-Sequenz der 2D-Referenzbahn bestand bei 60 FPS.
