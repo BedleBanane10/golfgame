@@ -3,16 +3,19 @@ extends RefCounted
 const Run = preload("res://app/run.gd")
 const CONTENT = 3
 const CHAIN = "user://chain_reaction.v1"
+const PILOT = "user://dock_pilot.v1"
 const FORMAT = 8
 var blocked := false
 var completed
 var path: String
 var experimental := false
+var pilot := false
 var warning := ""
 var verified_digest := ""
 
 func _init(file := "user://harbor.v3"):
-	experimental = file==CHAIN
+	pilot = file==PILOT
+	experimental = file==CHAIN or pilot
 	path = ProjectSettings.globalize_path(file)
 
 func read(file: String):
@@ -44,7 +47,7 @@ func read(file: String):
 	for cmd in data[2]:
 		if not cmd is Array or not run.replay(cmd):
 			return null
-	if run.history.is_empty() or not data[3] is Array or run.snapshot()!=data[3]:
+	if run.dock_pilot!=pilot or run.history.is_empty() or not data[3] is Array or run.snapshot()!=data[3]:
 		return null
 	if file==path: verified_digest = FileAccess.get_sha256(path)
 	return run
@@ -75,7 +78,7 @@ func archive_older_chain_saves() -> bool:
 	return not blocked
 
 func save(run) -> bool:
-	if experimental != (run.chain!=null) or (run.chain and run.chain.sandbox): return false
+	if run.dock_pilot!=pilot or experimental != (run.chain!=null) or (run.chain and run.chain.sandbox): return false
 	if run.s.phase == "ROLLING" or run.history.is_empty():
 		return false
 	if FileAccess.file_exists(path) and verified_digest!=FileAccess.get_sha256(path): read(path)

@@ -45,11 +45,17 @@ func layout_board() -> void:
 const COURSE_PROJECTION := Transform2D(Vector2.RIGHT, Vector2(-0.21, 0.72), Vector2.ZERO)
 
 func unproject_direction(offset: Vector2) -> Vector2:
-	return (COURSE_PROJECTION.affine_inverse() * offset).normalized()
+	var basis := COURSE_PROJECTION
+	if hole is Sim and hole.ground:
+		var grade: Vector2 = hole.ground.gradient(hole.ball)
+		basis.x.y -= grade.x
+		basis.y.y -= grade.y
+	return (basis.affine_inverse() * offset).normalized()
 
 func project(point: Vector2) -> Vector2:
 	# Slight sideways shear and foreshortening preserve a clear playing surface.
-	return origin + (COURSE_PROJECTION * point) * view_scale
+	var ground_height: float = hole.ground.height(point) if hole is Sim and hole.ground else 0.0
+	return origin + (COURSE_PROJECTION * point - Vector2.DOWN * ground_height) * view_scale
 
 func quad(left: float, top: float, right: float, bottom: float, offset := Vector2.ZERO) -> PackedVector2Array:
 	return PackedVector2Array([project(Vector2(left, top)) + offset, project(Vector2(right, top)) + offset,
@@ -80,6 +86,7 @@ func _draw() -> void:
 	draw_colored_polygon(quad(0, 0, Hole.SIZE.x, Hole.SIZE.y), TURF)
 	for stripe in range(0, 8, 2):
 		draw_colored_polygon(quad(stripe * 18.5, 0, (stripe + 1) * 18.5, Hole.SIZE.y), Color("#78bd86"))
+	if hole is Sim and hole.ground: draw_dock_ground(hole.ground)
 	if hole.practice_slope:
 		var r := Hole.RAMP
 		draw_colored_polygon(quad(r.position.x, r.position.y, r.end.x, r.end.y), Color("#a8cb80"))
@@ -153,7 +160,12 @@ func _draw() -> void:
 		var radius = maxf(4,1.25*view_scale)
 		var guide = project(hole.ball+direction*prediction.guide)
 		var tint = SUN.lerp(Color("#ff784b"),prediction.effect)
-		draw_line(center,guide,tint,1.6+prediction.effect*1.6,true)
+		if prediction.has("path"):
+			var path := PackedVector2Array()
+			for point in prediction.path: path.append(project(point))
+			if path.size()>1: draw_polyline(path,tint,2.0+prediction.effect,true)
+		else:
+			draw_line(center,guide,tint,1.6+prediction.effect*1.6,true)
 		var ticks = 1+int(prediction.effect>=0.25)+int(prediction.effect>=0.65)
 		var side = center.direction_to(guide).orthogonal()*3
 		if center.distance_to(guide)>24:
@@ -178,7 +190,7 @@ func _draw() -> void:
 				tip=project(point)
 		elif prediction.kind in ["cup","rim"]:
 			if marker.a>0: draw_arc(tip,radius,0,PI,16,marker,2,true)
-		elif prediction.kind in ["dynamic","slope"]:
+		elif prediction.kind in ["dynamic","slope"] and not prediction.has("path"):
 			for i in range(-2,3):
 				draw_line(tip+Vector2(i*3-2,4),tip+Vector2(i*3+2,-4),SUN,1.5)
 	draw_circle(center + Vector2(1.1, 1.3) * view_scale, (Hole.RADIUS + 0.1) * view_scale, Color("#4a7953"), true, -1, true)
@@ -314,3 +326,36 @@ func draw_chain(c):
 			var at = pos+Vector2(-12,-age*0.55-(24 if gold else 6))
 			draw_string_outline(get_theme_default_font(),at,label,0,-1,16,4,Color("#123440"))
 			draw_string(get_theme_default_font(),at,label,0,-1,16,Color.GOLD if gold else Color.CYAN)
+
+func draw_dock_ground(ground):
+	for row in range(ground.Y.size()-1):
+		for column in range(ground.X.size()-1):
+			var left: float = ground.X[column]
+			var right: float = ground.X[column+1]
+			var top: float = ground.Y[row]
+			var bottom: float = ground.Y[row+1]
+			var material: String = ground.material(Vector2((left+right)/2,(top+bottom)/2))
+			var color := Color("#92bc78")
+			match material:
+				"wood": color = Color("#d6a16d")
+				"stone": color = Color("#89a5b4")
+				"grass":
+					if row==1: color = Color("#73a57a")
+			var shape := PackedVector2Array()
+			for i in range(9):
+				shape.append(project(Vector2(lerpf(left,right,i/8.0),top)))
+			for i in range(8,-1,-1):
+				shape.append(project(Vector2(lerpf(left,right,i/8.0),bottom)))
+			draw_colored_polygon(shape,color)
+			if material=="wood":
+				for x in range(int(left)+3,int(right),4):
+					draw_line(project(Vector2(x,top)),project(Vector2(x,bottom)),Color("#92674b"),1,true)
+			if material=="stone":
+				for x in range(int(left)+8,int(right),8):
+					draw_line(project(Vector2(x,top)),project(Vector2(x,bottom)),Color("#577787"),1,true)
+	# Contours show the falling edge of the raised wooden route.
+	for y in [20,25,30]:
+		var contour := PackedVector2Array()
+		for x in range(24,129,4):
+			contour.append(project(Vector2(x,y)))
+		draw_polyline(contour,Color("#537d61"),1,true)

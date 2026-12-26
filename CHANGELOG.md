@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.23.0 · 2.5D-Testlauf · Build 60
+
+- Eigener Chain-Reaction-Testlauf mit Flipperdock als einziger 2.5D-Bahn. Die erhöhte Holzroute führt über die Münzkette, die Steinroute über das Präzisionsfeld.
+- Zielhilfe nutzt die ersten Schritte der 120-Hz-Simulation. Fund, Shop und die folgenden 2D-Bahnen verwenden die bestehenden Run-Regeln.
+- Eigener Testspielstand mit Wiederaufnahme an ruhenden Übergängen. [Spieltest und Prüfprotokoll](docs/releases/build60.md)
+
 ## 0.22.0 · Visual Lab · Build 59
 
 - Neue Materialbahn mit Sand zum Bremsen und schnellem Steinweg. Die Küstenbahn bleibt wählbar.

@@ -1,5 +1,6 @@
 extends RefCounted
 const Events = preload("res://app/chain_events.gd")
+const DOCK_HINT = "2.5D · Oben Holz und Münzen · Unten Stein und Präzisionsfeld"
 const ICONS = {"brake":"Ⅱ","boost":"»","core":"◆","jump":"↑","magnet":"⊕","steer":"↗"}
 
 static func chain_play(ui):
@@ -35,7 +36,7 @@ static func chain_play(ui):
 	ui.board.hole = ui.run.hole
 	ui.board.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	ui.column.add_child(ui.board)
-	ui.cr_notice = ui.line(c.course.hint,14)
+	ui.cr_notice = ui.line(DOCK_HINT if ui.run.hole.ground else c.course.hint,14)
 	if c.log_events and c.log_events.any(func(e): return e[Events.KIND]=="water"): ui.cr_notice.text = ui.Catalog.text("hud.water")
 	if c.log_events.any(func(e): return e[Events.KIND]=="landing"): ui.cr_notice.text = ui.Catalog.text("hud.landing")
 	if ui.bag_aim!=null:
@@ -92,5 +93,5 @@ static func chain_hud(ui):
 		if b.text=="" or ui.run.s.rules==5: b.text = "%s %s %s"%[ICONS[a.get("handler",id)],a.name,"–" if used else str(int(a.cost))]
 	if ui.run.s.rules==5 and c.window: ui.cr_notice.text = "Ziel erreicht! Jetzt Schub  ·  %.1f s"%(c.window/120.0)
 	elif c.core: ui.cr_notice.text = "◆ %s aktiv  ·  %.1f s"%[c.cfg.skills.core.name,c.core/120.0]
-	elif ui.cr_notice.text.begins_with("◆ ") or ui.cr_notice.text.begins_with("Ziel erreicht!"): ui.cr_notice.text = c.course.hint
+	elif ui.cr_notice.text.begins_with("◆ ") or ui.cr_notice.text.begins_with("Ziel erreicht!"): ui.cr_notice.text = DOCK_HINT if ui.run.hole.ground else c.course.hint
 	if ui.stats: ui.stats.measure("hud",start)

@@ -38,6 +38,7 @@ static func segment(start:Vector2, delta:Vector2, surfaces, cups, drag:float, li
 
 static func predict(hole,dir:Vector2,power:float):
 	var sim = hole if hole is Sim else null
+	if sim and sim.ground: return dock_preview(sim,dir,power)
 	var distance = Hole.free_roll_distance(power)
 	var extension = 1.0
 	if sim and sim.chain and sim.chain.s.rules!=5:
@@ -102,3 +103,53 @@ static func predict(hole,dir:Vector2,power:float):
 		if origin.distance_to(hit.point)>=budget: break
 		budget-=leg.length()
 	return result
+
+# Run the short guide on an independent copy. Contact and pickup handlers may
+# change the copy without spending a live stroke or collecting an item twice.
+static func dock_preview(hole, dir: Vector2, power: float) -> Dictionary:
+	var sample = Sim.new()
+	var chain = hole.chain.get_script().new()
+	var state = hole.chain.s.get_script().new()
+	var live = hole.chain
+	state.rules = live.s.rules
+	state.gear = live.s.gear
+	state.items = live.s.items.duplicate()
+	state.paid = live.s.paid.duplicate()
+	state.course = live.s.course
+	state.coins = live.s.coins
+	state.shots = live.s.shots
+	state.strokes = hole.strokes_left
+	chain.s = state
+	chain.cfg = live.cfg
+	chain.skills = live.skills.duplicate()
+	chain.levels = live.levels.duplicate()
+	chain.off = live.off.duplicate()
+	chain.configure(sample, live.route.course_index(live.cfg))
+	chain.gone = live.gone.duplicate()
+	chain.used_rescues = live.used_rescues
+	chain.remainder = live.remainder
+	sample.ground = hole.ground
+	sample.ball = hole.ball
+	sample.rejected_cup = hole.rejected_cup
+	var path := PackedVector2Array([sample.ball])
+	var kind := "dynamic"
+	var budget: float = 24.0 * live.value("guide") / 100.0
+	if sample.shoot(dir,power):
+		chain.begin(sample)
+		var previous: Vector2 = sample.ball
+		var travelled := 0.0
+		for i in 120:
+			sample.step(1.0/120.0)
+			var leg: float = previous.distance_to(sample.ball)
+			travelled += leg
+			if (i % 3 == 0 and travelled < budget) or sample.state != Hole.State.ROLL:
+				path.append(sample.ball)
+			if sample.state != Hole.State.ROLL:
+				kind = "cup" if sample.state == Hole.State.HOLED else "stop"
+				break
+			if travelled >= budget:
+				path.append(previous.lerp(sample.ball,1.0 - (travelled-budget)/leg))
+				break
+			previous = sample.ball
+	return {"point":path[-1],"path":path,"kind":kind,"alpha":1.0,"effect":power*power,
+		"guide":0.0,"reflection":null,"banks":[]}

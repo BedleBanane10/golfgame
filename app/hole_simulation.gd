@@ -3,6 +3,7 @@ const Sweep = preload("res://app/sweep.gd")
 const Boss = preload("res://app/boss_encounter.gd")
 const Courses = preload("res://content/courses.json")
 var chain
+var ground
 var rails := []
 var cups := {}
 var course := ""
@@ -64,7 +65,13 @@ func step(dt: float) -> void:
 	var resistance: float = trial.step_drag(self,speed) if trial else drag
 	var next := maxf(0,speed-resistance*dt)
 	var delta := velocity.normalized()*((speed+next)*0.5*minf(dt,speed/resistance))
-	velocity = velocity.normalized()*next
+	if ground:
+		var roll: Vector4 = ground.roll(self,dt)
+		delta = Vector2(roll.x,roll.y)
+		speed = roll.z
+		resistance = roll.w
+	else:
+		velocity = velocity.normalized()*next
 	var remaining := dt
 	for iteration in 6:
 		var t := 1.000001

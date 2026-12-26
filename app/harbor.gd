@@ -147,6 +147,7 @@ func menu():
 	bar()
 	if metrics_enabled: button("Sandbox",chain_menu)
 	button("Einstellungen",settings.bind(false))
+	if metrics_enabled: button("2.5D-Testlauf",pilot_menu)
 
 func practice(legacy):
 	screen = "practice"
@@ -223,9 +224,10 @@ func begin(id):
 func save():
 	if run and run.chain:
 		if run.chain.sandbox: return
-		if not cr_repo.save(run):
+		var target = pilot_repo if run.dock_pilot else cr_repo
+		if not target.save(run):
 			pulse("Run konnte nicht gespeichert werden")
-		elif run.s.phase in ["VICTORY","DEFEAT"] and run.s.rules==7:
+		elif not run.dock_pilot and run.s.phase in ["VICTORY","DEFEAT"] and run.s.rules==7:
 			if not profile.complete(run): pulse(profile.warning)
 		return
 	if not repo.save(run):
@@ -1035,6 +1037,32 @@ var cr_seen := 0
 var cr_meter := []
 
 var cr_repo = Saves.new(Saves.CHAIN)
+var pilot_repo = Saves.new(Saves.PILOT)
+
+func pilot_menu():
+	clear()
+	screen = "chain"
+	line("2.5D-Testlauf · Flipperdock",23)
+	line("Ein Test-Run mit eigenem Spielstand. Nach dem Flipperdock geht es in 2D weiter.",14)
+	var saved = pilot_repo.resume()
+	if pilot_repo.warning: line(pilot_repo.warning,14)
+	bar()
+	button(Catalog.text("ui.back"),menu)
+	if saved: button("Testlauf fortsetzen",resume_cr.bind(saved))
+	if not pilot_repo.blocked and not saved:
+		var balls = Catalog.get_data().balls
+		var ids = balls.keys()
+		for i in ids.size():
+			if i%3==0: bar()
+			var id = ids[i]
+			button(balls[id].name,start_pilot.bind(id))
+
+func start_pilot(id):
+	run = Run.new()
+	if run.start_foundation(id,randi(),"",true):
+		save()
+		chain_play()
+
 
 const ChainMenu = preload("res://app/ui/chain_menu.gd")
 
@@ -1138,14 +1166,15 @@ func diagnose():
 	if not metrics_enabled or not stats or run.s.rules!=7: return
 	var report = preload("res://app/chain_replay.gd").export_report(run,stats.report(build,run.chain.seed_id),build)
 	var data = JSON.stringify(report)
-	var file = FileAccess.open("user://diagnose.json",FileAccess.WRITE)
+	var path = "user://dock-pilot-diagnose.json" if run.dock_pilot else "user://diagnose.json"
+	var file = FileAccess.open(path,FileAccess.WRITE)
 	if file:
 		file.store_string(data)
 		file.close()
 	clear()
 	line("Test · Diagnose",20)
 	line(report.metrics,13)
-	line("user://diagnose.json" if file else "Speichern fehlgeschlagen",14)
+	line(path if file else "Speichern fehlgeschlagen",14)
 	bar()
 	button("JSON kopieren",copy_report.bind(data))
 	button("Zurück",chain_play if run.s.phase in ["VICTORY","DEFEAT"] else bag)

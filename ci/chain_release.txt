@@ -1,8 +1,8 @@
-59
-**Hafengrün 0.22.0 · Build 59 · Visual Lab**
+60
+**Hafengrün 0.23.0 · Build 60 · 2.5D-Testlauf**
 
-Sandbox → Visual Lab → Böden. Geradeaus mit 75 % im Sand stoppen oder mit 53 % schräg nach rechts auf die blaugrauen Platten spielen. Mit „Küste“ zurück zur Referenz. Beide Wege sind ohne Fähigkeiten in zwei Schlägen spielbar.
+Im Hauptmenü **2.5D-Testlauf → Standardball** wählen. Oben führt der erhöhte Holzweg zur Münzkette, unten der Steinweg zum Präzisionsfeld. Ziehen, loslassen und den Abschlag separat bestätigen. Nach dem Einlochen folgen Fund, Shop und die 2D-Schleuse.
 
-Rollweite relativ zum Grün auf Holz 115,1 %, Stein 130,2 %, Sand 29,5 %. Die rechte Brückenauffahrt aus Build 58 bleibt befahrbar.
+Der Testlauf hat einen eigenen Speicherstand. Wiederaufnahme startet beim letzten ruhenden Übergang. **Neuer Run** und **Sandbox → Visual Lab** bleiben erreichbar. Gerätemessungen auf iPhone und iPad stehen aus.
 
-Unsignierte LiveContainer-IPA, Windows-ZIP und Xogot-Projekt. Geräteabnahme offen.
+[Spieltest und Prüfprotokoll](https://github.com/BedleBanane10/golfgame/blob/v0.23.0-cr.60/docs/releases/build60.md)

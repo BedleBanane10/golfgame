@@ -14,13 +14,16 @@ const MATERIALS = {
 	"rail":{"drag":0.0,"bounce":0.78,"tangent":1.0,"bank":true}
 }
 
+static func grade_impulse(gradient: Vector3, gravity: float, dt: float) -> Vector3:
+	return gradient * (gravity / (1.0 + gradient.length_squared()) * dt)
+
 static func integrate(s,gradient:Vector3):
 	if s.surface=="air":
 		s.v.y -= s.G*s.DT
 		return
 	var h := Vector3(s.v.x,0,s.v.z)
 	if s.surface=="basin":
-		h -= gradient*(s.G/(1+gradient.length_squared())*s.DT)
+		h -= grade_impulse(gradient,s.G,s.DT)
 	else:
 		h.x -= s.G*gradient.x/(1+gradient.x*gradient.x)*s.DT
 	var material = FLOORS[s.floor_id(s.surface)]

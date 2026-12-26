@@ -14,6 +14,8 @@ var chain
 const Catalog = preload("res://app/content_catalog.gd")
 const Route = preload("res://app/run_plan.gd")
 var run_id := ""
+var dock_pilot := false
+const DockGround = preload("res://app/lab/dock_ground.gd")
 var tracing = ProjectSettings.get_setting("application/config/test_metrics",false) or "--script" in OS.get_cmdline_args()
 var checks := []
 
@@ -27,10 +29,11 @@ static func digest(state):
 	sha.update(var_to_bytes(state))
 	return sha.finish().hex_encode()
 
-func start_foundation(ball_id:String,seed_id:int,identity:="") -> bool:
+func start_foundation(ball_id:String,seed_id:int,identity:="", pilot:=false) -> bool:
 	var cfg = Catalog.get_data()
 	if not history.is_empty() or ball_id not in cfg.balls: return false
 	if identity and (identity.length()!=32 or not identity.is_valid_hex_number()): return false
+	dock_pilot = pilot
 	var route = Route.new()
 	s.rules = 7
 	run_id = Crypto.new().generate_random_bytes(16).hex_encode() if identity=="" else identity
@@ -82,10 +85,11 @@ func start_chain(ball_id:String, skills:Array, index:=0, sandbox:=true, seed_id:
 	s.coins = 0
 	s.course = index+1 if sandbox else (1 if route else index)
 	c.configure(hole,index)
+	if dock_pilot and route and route.current=="dock": hole.ground = DockGround
 	history.append(["chain",ball_id,skills.duplicate(),index])
 	if s.rules==6: history[0].append(seed_id)
 	if route:
-		history[0] = ["foundation",ball_id,seed_id,run_id]
+		history[0] = ["dock_pilot" if dock_pilot else "foundation",ball_id,seed_id,run_id]
 		checkpoint()
 	return true
 
@@ -366,7 +370,7 @@ func legacy_choice(id:String) -> bool:
 func replay(cmd: Array) -> bool:
 	if s.rules==7:
 		if history.is_empty():
-			return cmd.size()==4 and cmd[0]=="foundation" and cmd[1] is String and cmd[2] is int and cmd[3] is String and cmd[3].length()==32 and cmd[3].is_valid_hex_number() and start_foundation(cmd[1],cmd[2],cmd[3])
+			return cmd.size()==4 and cmd[0] in ["foundation","dock_pilot"] and cmd[1] is String and cmd[2] is int and cmd[3] is String and cmd[3].length()==32 and cmd[3].is_valid_hex_number() and start_foundation(cmd[1],cmd[2],cmd[3],cmd[0]=="dock_pilot")
 		if cmd.size()==4 and cmd[0]=="choose" and cmd[1]==chain.route.current and cmd[2] is String and cmd[3] is String:
 			return chain_choice(cmd[2],cmd[3])
 		if cmd.size()==3 and cmd[0]=="bag" and cmd[1] is String and cmd[2] is String:

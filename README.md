@@ -1,5 +1,13 @@
 # Hafengrün
 
+## 2.5D-Testlauf · 0.23.0 · Build 60 · Vorabversion
+
+[GitHub-Testrelease](https://github.com/BedleBanane10/golfgame/releases/tag/v0.23.0-cr.60) · [LiveContainer-IPA](https://github.com/BedleBanane10/golfgame/releases/download/v0.23.0-cr.60/Hafengruen-0.23.0-Build-60-LiveContainer.ipa) · [Windows-ZIP](https://github.com/BedleBanane10/golfgame/releases/download/v0.23.0-cr.60/Hafengruen-0.23.0-Build-60-Windows.zip) · [Xogot-ZIP](https://github.com/BedleBanane10/golfgame/releases/download/v0.23.0-cr.60/Hafengruen-0.23.0-Build-60-Xogot.zip) · [SHA-256](https://github.com/BedleBanane10/golfgame/releases/download/v0.23.0-cr.60/SHA256SUMS.txt)
+
+Im Hauptmenü **2.5D-Testlauf → Standardball** wählen. Ziehen, loslassen und den Schlag separat bestätigen. Im Flipperdock führt die erhöhte Holzroute an der Münzkette entlang. Die untere Steinroute führt zum Präzisionsfeld. Nach dem Einlochen kommen Fund, Shop und die 2D-Schleuse. **Neuer Run** startet weiterhin die normale 2D-Runde. **Sandbox → Visual Lab** öffnet die Referenzbahnen.
+
+Der Testlauf speichert an ruhenden Übergängen in einer eigenen Datei. Beim Beenden während eines Schlags startet die Wiederaufnahme am letzten gespeicherten Übergang. [Spieltest mit Schlagwerten und Prüfprotokoll](docs/releases/build60.md)
+
 ## 2.5D Visual Lab · 0.22.0 · Build 59 · Vorabversion
 
 **[GitHub-Testrelease](https://github.com/BedleBanane10/golfgame/releases/tag/v0.22.0-visual.59)** · [LiveContainer-IPA](https://github.com/BedleBanane10/golfgame/releases/download/v0.22.0-visual.59/Hafengruen-0.22.0-Build-59-LiveContainer.ipa) · [Windows-ZIP](https://github.com/BedleBanane10/golfgame/releases/download/v0.22.0-visual.59/Hafengruen-0.22.0-Build-59-Windows.zip) · [Xogot-ZIP](https://github.com/BedleBanane10/golfgame/releases/download/v0.22.0-visual.59/Hafengruen-0.22.0-Build-59-Xogot.zip) · [SHA-256](https://github.com/BedleBanane10/golfgame/releases/download/v0.22.0-visual.59/SHA256SUMS.txt)
@@ -14,7 +22,7 @@ Tempo und Versatz am ersten Lochkontakt bestimmen, ob der Ball fällt, am Rand e
 
 Nach dem Headless-Import prüft `godot --headless --script tests/lab_physics.gd` 18 Schlagverläufe, Vorschau, Ecken und 1.000 Zufallsschläge. Für den Szenentest `godot --headless --fixed-fps 60 --script qa/lab.gd -- 60` beide FPS-Werte auch auf 30 und 120 setzen.
 
-Die folgenden Abschnitte dokumentieren frühere Vorabversionen und ihre damaligen Menüwege. Für aktuelle Tests ist Build 59 maßgeblich; Foundation und die stabile Hafenrunde bleiben separate Referenzen. Die 3D-Migration ist nicht entschieden. [Roadmap](docs/ROADMAP.md)
+Die folgenden Abschnitte dokumentieren frühere Vorabversionen und ihre damaligen Menüwege. Build 59 ist die Visual-Lab-Referenz. Die stabile Hafenrunde bleibt als Vergleich verfügbar. [Roadmap](docs/ROADMAP.md)
 
 ## Chain Reaction und 3D-Labor · 0.18.1 · Build 53 · Vorabversion
 
