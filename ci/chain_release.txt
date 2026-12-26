@@ -3,6 +3,6 @@
 
 Im Hauptmenü **2.5D-Testlauf → Standardball** wählen. Oben führt der erhöhte Holzweg zur Münzkette, unten der Steinweg zum Präzisionsfeld. Ziehen, loslassen und den Abschlag separat bestätigen. Nach dem Einlochen folgen Fund, Shop und die 2D-Schleuse.
 
-Der Testlauf hat einen eigenen Speicherstand. Wiederaufnahme startet beim letzten ruhenden Übergang. **Neuer Run** und **Sandbox → Visual Lab** bleiben erreichbar. Gerätemessungen auf iPhone und iPad stehen aus.
+Der Testlauf hat einen eigenen Speicherstand. Wiederaufnahme startet beim letzten ruhenden Übergang. **Neuer Run** und **Sandbox → Visual Lab** bleiben erreichbar. Automatisierte Touch- und Layouttests bestanden. Gerätemessungen auf iPhone und iPad stehen aus.
 
 [Spieltest und Prüfprotokoll](https://github.com/BedleBanane10/golfgame/blob/v0.23.0-cr.60/docs/releases/build60.md)

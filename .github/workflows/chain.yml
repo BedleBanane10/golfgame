@@ -1,7 +1,7 @@
 name: Hafengrün test release
 on:
   push:
-    branches: [experiment/materials-59, fix/lab-right-approach, experiment/visual-lab, experiment/chain-reaction-menu, experiment/3d-golf, experiment/chain-reaction, development/foundation-update]
+    branches: [feat/build60-dock-pilot, experiment/materials-59, fix/lab-right-approach, experiment/visual-lab, experiment/chain-reaction-menu, experiment/3d-golf, experiment/chain-reaction, development/foundation-update]
     paths: [ci/chain_release.txt]
 permissions:
   contents: read
