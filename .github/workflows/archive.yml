@@ -2,6 +2,14 @@ name: Archive verified native build
 on:
   workflow_dispatch:
     inputs:
+      windows:
+        description: Include requested Windows export
+        type: boolean
+        default: false
+      xogot:
+        description: Include requested Xogot project
+        type: boolean
+        default: false
       run:
         description: Successful native run ID
         required: true
@@ -33,22 +41,31 @@ jobs:
           grep -Fx 'config/test_metrics=false' project.godot
           gh api "$api/artifacts" > assets.json
           mkdir release
-          for name in windows-x64 ios-device-unsigned mobile-project; do
+          names=(ios-device-unsigned)
+          if [[ "${{ inputs.windows }}" == true ]]; then names+=(windows-x64); fi
+          if [[ "${{ inputs.xogot }}" == true ]]; then names+=(mobile-project); fi
+          for name in "${names[@]}"; do
             id=$(jq -r --arg n "$name" '.artifacts[]|select(.name==$n)|.id' assets.json)
             digest=$(jq -r --arg n "$name" '.artifacts[]|select(.name==$n)|.digest' assets.json)
             gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$name.zip"
             echo "${digest#sha256:}  $name.zip" | sha256sum -c -
             unzip -tq "$name.zip"
           done
-          unzip -p mobile-project.zip '*.zip' > project.zip
-          unzip -p project.zip HarborLinks/project.godot > settings
-          cmp settings project.godot
-          grep -Fx "config/build_number=\"$build\"" settings
-          version=$(sed -n 's/^config\/version="\([0-9.]*\)"$/\1/p' settings)
+          if [[ "${{ inputs.xogot }}" == true ]]; then
+            unzip -p mobile-project.zip '*.zip' > project.zip
+            unzip -p project.zip HarborLinks/project.godot > settings
+            cmp settings project.godot
+          fi
+          grep -Fx "config/build_number=\"$build\"" project.godot
+          version=$(sed -n 's/^config\/version="\([0-9.]*\)"$/\1/p' project.godot)
           [[ "$version" =~ ^0\.[0-9]+\.[0-9]+$ ]]
           base="release/Hafengruen-$version-Build-$build"
-          mv project.zip "$base-Xogot.zip"
-          mv windows-x64.zip "$base-Windows.zip"
+          if [[ "${{ inputs.xogot }}" == true ]]; then
+            mv project.zip "$base-Xogot.zip"
+          fi
+          if [[ "${{ inputs.windows }}" == true ]]; then
+            mv windows-x64.zip "$base-Windows.zip"
+          fi
           unzip -p ios-device-unsigned.zip '*.ipa' > "$base-LiveContainer.ipa"
           unzip -tq "$base-LiveContainer.ipa"
           (cd release && sha256sum * > SHA256SUMS.txt)

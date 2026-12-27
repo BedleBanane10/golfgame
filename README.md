@@ -90,7 +90,9 @@ godot --headless --script tests/foundation.gd
 python3 -m unittest discover -s tools/tests
 ```
 
-Jeder spielbare Build erhält eine unsignierte LiveContainer-IPA. Für reine Spieländerungen mit installierter iOS-Exportvorlage erzeugt `python3 ci/livecontainer.py --build 56` das nächste Paket in `dist/`. Die Nummer muss mit `project.godot` übereinstimmen. Das Werkzeug prüft die Basis-IPA aus Build 42 per SHA-256. Offline ist `--base PFAD` möglich. Bei Änderungen an Engine, Plugins, App-Symbolen oder iOS-Einstellungen den vollständigen Xcode-Build verwenden.
+Jeder spielbare Build erhält eine unsignierte LiveContainer-IPA und SHA256SUMS.txt. Weitere Plattformen nur auf ausdrückliche Anfrage. Für Vorabversionen in `.github/workflows/chain.yml` nur die angeforderte Variable `WINDOWS_BUILD` oder `XOGOT_BUILD` auf die konkrete Buildnummer als Zeichenkette setzen. Bei manuellen nativen Builds und der Archivierung dieselben gewünschten Optionen auswählen. Bestehende Downloads bleiben erhalten.
+
+Die Buildnummer steht in `project.godot`. Für reine Spieländerungen mit installierter iOS-Exportvorlage erzeugt `python3 ci/livecontainer.py --build 60` das nächste Paket in `dist/`. Die Nummer muss mit `project.godot` übereinstimmen. Das Werkzeug prüft die Basis-IPA aus Build 42 per SHA-256. Offline ist `--base PFAD` möglich. Bei Änderungen an Engine, Plugins, App-Symbolen oder iOS-Einstellungen den vollständigen Xcode-Build verwenden.
 
 | Frage | Dokument |
 |---|---|

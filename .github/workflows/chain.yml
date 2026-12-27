@@ -6,6 +6,10 @@ on:
 permissions:
   contents: read
 concurrency: chain-reaction-release
+env:
+  # Only set to the exact build number explicitly requested.
+  XOGOT_BUILD: ""
+  WINDOWS_BUILD: ""
 jobs:
   build:
     if: github.repository == 'BedleBanane10/golfgame' && github.event.repository.private == false
@@ -47,16 +51,20 @@ jobs:
           version=$(python3 ci/godot.py version)
           prefix=Hafengruen-$version-Build-$build
           mkdir -p release
-          python3 tools/package_mobile.py "release/$prefix-Xogot.zip"
-          unzip -q "release/$prefix-Xogot.zip" -d "$RUNNER_TEMP/mobile"
-          if [[ "$GOLF_TEST" == 1 ]]; then
-            grep -Fx 'config/test_metrics=true' "$RUNNER_TEMP/mobile/HarborLinks/project.godot"
+          if [[ "$XOGOT_BUILD" == "$build" ]]; then
+            python3 tools/package_mobile.py "release/$prefix-Xogot.zip"
+            unzip -q "release/$prefix-Xogot.zip" -d "$RUNNER_TEMP/mobile"
+            if [[ "$GOLF_TEST" == 1 ]]; then
+              grep -Fx 'config/test_metrics=true' "$RUNNER_TEMP/mobile/HarborLinks/project.godot"
+            fi
+            run_checked --path "$RUNNER_TEMP/mobile/HarborLinks" --import
+            run_checked --path "$RUNNER_TEMP/mobile/HarborLinks" --quit-after 5
+            grep -Fq "Build $build" "$RUNNER_TEMP/godot.log"
           fi
-          run_checked --path "$RUNNER_TEMP/mobile/HarborLinks" --import
-          run_checked --path "$RUNNER_TEMP/mobile/HarborLinks" --quit-after 5
-          grep -Fq "Build $build" "$RUNNER_TEMP/godot.log"
-          GOLF_BUILD="$build" python3 ci/godot.py export windows dist/windows
-          zip -j "release/$prefix-Windows.zip" dist/windows/Golf.exe
+          if [[ "$WINDOWS_BUILD" == "$build" ]]; then
+            GOLF_BUILD="$build" python3 ci/godot.py export windows dist/windows
+            zip -j "release/$prefix-Windows.zip" dist/windows/Golf.exe
+          fi
           python3 ci/livecontainer.py --build "$build"
           cp "dist/$prefix-LiveContainer.ipa" release/
           (cd release && sha256sum "$prefix"-* > SHA256SUMS.txt)
@@ -97,7 +105,9 @@ jobs:
             title="Hafengrün · Chain Reaction und 3D-Labor · $version · Build $build"
           fi
           prefix=Hafengruen-$version-Build-$build
-          files=("$prefix-LiveContainer.ipa" "$prefix-Windows.zip" "$prefix-Xogot.zip")
+          files=("$prefix-LiveContainer.ipa")
+          if [[ "$WINDOWS_BUILD" == "$build" ]]; then files+=("$prefix-Windows.zip"); fi
+          if [[ "$XOGOT_BUILD" == "$build" ]]; then files+=("$prefix-Xogot.zip"); fi
           sha256sum "${files[@]}" | cmp - SHA256SUMS.txt
           prior=$(gh api "repos/$GH_REPO/releases/latest" --jq .tag_name)
           gh release create "$tag" "${files[@]}" SHA256SUMS.txt --target "$GITHUB_SHA" --prerelease --latest=false --title "$title" --notes-file notes.md
