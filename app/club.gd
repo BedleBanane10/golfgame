@@ -8,10 +8,12 @@ const UPGRADES = {
 	"workshop":{"id":"workshop","price":3,"unlock":"boost","name":"Werkstatt","benefit":"Standardball mit Schub","requires":[]}
 }
 var extended := true
+var upgrades_enabled := false
 signal changed(event: String, id: String)
 
-func _init(file:="user://club-profile.v1",expanded:=true):
+func _init(file:="user://club-profile.v1",expanded:=true,approved:=false):
 	extended = expanded
+	upgrades_enabled = expanded or approved
 	var target = ProjectSettings.globalize_path(file)
 	var backup = target+".bak"
 	var probe = ConfigFile.new()
@@ -50,7 +52,7 @@ func owned(id):
 	return config.get_value("upgrades",id,false)
 
 func buy(id:="equipment_shed"):
-	if not writable or not UPGRADES.has(id) or owned(id) or (not extended and id!=SHED.id): return false
+	if not writable or not UPGRADES.has(id) or owned(id) or (not upgrades_enabled and id!=SHED.id): return false
 	var item = UPGRADES[id]
 	for required in item.requires:
 		if not owned(required): return false
@@ -66,7 +68,7 @@ func buy(id:="equipment_shed"):
 	return false
 
 func set_boost(active):
-	if not extended or not owned("workshop"): return false
+	if not upgrades_enabled or not owned("workshop"): return false
 	var old = config.get_value("club","boost",false)
 	config.set_value("club","boost",active)
 	if store(): return true
@@ -75,7 +77,7 @@ func set_boost(active):
 
 func reward(run):
 	if run.playback or run.s.abandoned or run.chain.sandbox or not RULES.has(run.s.phase): return 0
-	var bonus = int(extended and owned("notice_board") and run.fulfilled())
+	var bonus = int(upgrades_enabled and owned("notice_board") and run.fulfilled())
 	if run.s.phase=="DEFEAT" and run.s.course<=1 and run.hole.state!=run.hole.State.HOLED: return bonus
 	return RULES[run.s.phase]+bonus
 
@@ -89,7 +91,7 @@ func complete(run,_receipt=true):
 	var before = balance()
 	var amount = reward(run)
 	config.set_value("club","tokens",before+amount)
-	if super.complete(run,{"amount":amount,"job":run.job,"bonus":int(extended and owned("notice_board") and run.fulfilled())}):
+	if super.complete(run,{"amount":amount,"job":run.job,"bonus":int(upgrades_enabled and owned("notice_board") and run.fulfilled())}):
 		changed.emit("result",run.run_id)
 		return true
 	config.set_value("club","tokens",before)

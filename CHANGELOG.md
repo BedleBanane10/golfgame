@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.26.0 · Build 65 · Test · Erkundung
+
+Build 64 persönlich abgenommen. Clubausbau, Aufträge und Werkstatt im normalen Profil. Gezeitenbucht als einziger sichtbarer Testmodus mit eigener Ausdauer, Flugvorschau, Fund, zwei Ausgängen und getrenntem Replay-Spielstand. [Prüfbericht](docs/BUILD65.md)
+
+
 ## 0.25.0 · Build 64 · Test · Clubausbau
 
 Build 63 persönlich abgenommen und Latest. Normaler Club mit eigenem Schuppen. Im bestehenden Testclub kommen Schwarzes Brett und Werkstatt hinzu. Optionales Startkommando dock64 speichert Auftrag und Schubwahl. Abschluss und Bonus teilen einen Beleg pro Run.

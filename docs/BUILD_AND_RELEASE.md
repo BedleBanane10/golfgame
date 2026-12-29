@@ -1,5 +1,7 @@
 # Build und Freigabe
 
+Aktuell gilt [Build 65](BUILD65.md). Frühere Abnahmeberichte unten sind historisch.
+
 Die Metadaten in `project.godot` bestimmen Version, Build, abgenommene Basis, Thema und Testpunkte. Vor dem nächsten Build Remote-Tags und Releases auf die nächste freie fortlaufende Nummer prüfen. README und `ci/chain_release.txt` anpassen. In `chain.yml` den Releasebranch eintragen. Push mit geänderten Release Notes startet die Tests und veröffentlicht ausschließlich die unsignierte ARM64-IPA und SHA256SUMS.txt als Prerelease. CI lädt beides erneut und prüft Hash und Latest.
 
 Lokal mit Godot 4.7.2 aus dem Projektverzeichnis prüfen.
@@ -14,7 +16,7 @@ for fps in 30 60 120; do
   for suite in qa/lab.gd qa/shots/replay.gd; do godot --headless --fixed-fps "$fps" --script "$suite" -- "$fps"; done
 done
 godot --headless --fixed-fps 60 --script qa/shots/touch.gd
-python3 ci/livecontainer.py --build 64
+python3 ci/livecontainer.py --build 65
 ```
 
 Native checks bietet Windows, Xogot und Xcode/Simulator einzeln per manueller Auswahl. Der manuelle Archivlauf benötigt alle drei und veröffentlicht kein Release.

@@ -45,7 +45,7 @@ var hud_dirty=false
 var saved_aim := Vector2(-12.3,60.6)
 
 const Catalog = preload("res://app/content_catalog.gd")
-var profile = preload("res://app/club.gd").new("user://profile.v1",false)
+var profile = preload("res://app/club.gd").new("user://profile.v1",false,true)
 
 func _ready():
 	TranslationServer.set_locale(str(profile.config.get_value("ui","language","de")))
@@ -211,8 +211,11 @@ func choose_resume(saved,legacy):
 	menu_button("Zurück",menu)
 
 func test_menu():
-	set_test(true)
-	club_home()
+	clear()
+	screen = "bay"
+	var bay = preload("res://app/bay_view.gd").new()
+	bay.closed.connect(menu)
+	column.add_child(bay)
 
 func club_home():
 	pending_job = ""
@@ -226,8 +229,8 @@ func club_home():
 	line("Clubhaus   /   Clubkasse · %d Marken"%profile.balance(),21)
 	var view = preload("res://app/club_view.gd").new()
 	view.restored = profile.repaired()
-	view.board = testing and profile.owned("notice_board")
-	view.workshop = testing and profile.owned("workshop")
+	view.board = profile.owned("notice_board")
+	view.workshop = profile.owned("workshop")
 	view.reduced = fx.reduced
 	column.add_child(view)
 	if testing: line(ProjectSettings.get_setting("application/config/test_points"),14)
@@ -240,7 +243,7 @@ func club_home():
 		button("Erneut prüfen",retry_club)
 		return
 	button("Ausrüstung",club_equipment)
-	if testing or not profile.repaired(): button("Ausbau",upgrade)
+	button("Ausbau",upgrade)
 	if saved:
 		if saved.job: line(saved.job_text(),14)
 		bar()
@@ -253,7 +256,7 @@ func retry_club():
 		test_profile = null
 		set_test(false)
 		return test_menu()
-	profile = preload("res://app/club.gd").new("user://profile.v1",false)
+	profile = preload("res://app/club.gd").new("user://profile.v1",false,true)
 	fx.profile = profile
 	hints.profile = profile
 	hints.config = profile.config
@@ -272,7 +275,6 @@ func upgrade():
 	clear()
 	line("Ausbau · %d Clubmarken"%profile.balance(),21)
 	for item in profile.UPGRADES.values():
-		if not testing and item!=profile.SHED: continue
 		bar()
 		var status = "gebaut" if profile.owned(item.id) else "%d Marken"%item.price
 		var b = button(item.name+" · "+item.benefit+" · "+status,confirm_upgrade.bind(item))
@@ -778,6 +780,7 @@ func _notification(what):
 		save()
 
 func _input(event):
+	if screen=="bay": return
 	if transient:
 		get_viewport().set_input_as_handled()
 		return
@@ -1215,7 +1218,7 @@ func select_job(id):
 	pilot_menu()
 
 func use_boost():
-	return testing and profile.owned("workshop") and profile.config.get_value("club","boost",false)==true
+	return profile.owned("workshop") and profile.config.get_value("club","boost",false)==true
 
 func toggle_boost():
 	if profile.set_boost(not use_boost()): pilot_menu()
@@ -1229,10 +1232,10 @@ func pilot_menu():
 	if store.resume() or store.blocked: return club_home()
 	bar()
 	button("Zurück",club_home)
-	if testing and profile.owned("notice_board"):
+	if profile.owned("notice_board"):
 		button(Run.JOBS[pending_job].label if pending_job else "Auftrag wählen",choose_job)
 	var data = Catalog.get_data()
-	if testing and profile.owned("workshop"):
+	if profile.owned("workshop"):
 		var skill = "boost" if use_boost() else data.balls.plain.start
 		menu_button("Standardball · "+data.skills[skill].name+" wechseln",toggle_boost)
 	bar()
@@ -1244,7 +1247,7 @@ func pilot_menu():
 func start_pilot(id):
 	var store = club_repo if testing else normal_repo
 	if not profile.available(id) or store.resume() or store.blocked: return
-	var task = pending_job if testing and profile.owned("notice_board") else ""
+	var task = pending_job if profile.owned("notice_board") else ""
 	run = Run.new()
 	if run.start_foundation(id,randi(),"",true,true,task,id=="plain" and use_boost()):
 		save()

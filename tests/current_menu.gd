@@ -55,6 +55,12 @@ func test() -> void:
 	assert(labels()==["Spielen","Fortsetzen","Testmodus","Einstellungen"])
 	assert(FileAccess.get_sha256(path)==old and FileAccess.get_sha256(path+".bak")==backup)
 	await press("Testmodus")
+	assert(ui.screen=="bay")
+	ui.column.get_child(0).closed.emit()
+	await process_frame
+	ui.set_test(true)
+	ui.club_home()
+	await process_frame
 	assert(ui.testing and ui.profile.path!=ui.normal_profile.path)
 	for size in [Vector2i(640,360),Vector2i(780,360),Vector2i(640,480)]:
 		root.size = size
@@ -76,7 +82,9 @@ func test() -> void:
 	assert(ui.column.get_child(0).text.begins_with("TEST"))
 	assert(ui.run.dock_pilot and ui.run.hole.ground and FileAccess.file_exists(ui.club_repo.path))
 	await press("Zurück")
-	await press("Testmodus")
+	ui.set_test(true)
+	ui.club_home()
+	await process_frame
 	check_bounds()
 	await press("Fortsetzen")
 	assert(ui.run.chain.contacts and ui.run.dock_pilot and ui.run.s.shots==0)
@@ -101,7 +109,9 @@ func test() -> void:
 	assert(ui.run.snapshot()==snapshot)
 	root.size = Vector2i(640,360)
 	ui.menu()
-	await press("Testmodus")
+	ui.set_test(true)
+	ui.club_home()
+	await process_frame
 	await press("Abbruch")
 	await press("Abbruch bestätigen")
 	await press("Zum Clubhaus")
@@ -118,6 +128,7 @@ func test() -> void:
 	ui.menu()
 	var digest = FileAccess.get_sha256(ui.club_repo.path)
 	await press("Spielen")
+	assert(ui.profile.upgrades_enabled)
 	assert(not ui.profile.repaired())
 	await press("Run starten")
 	await press("Standardball")
@@ -135,7 +146,9 @@ func test() -> void:
 	assert(ui.run.snapshot()==snapshot)
 	root.size = Vector2i(640,360)
 	ui.menu()
-	await press("Testmodus")
+	ui.set_test(true)
+	ui.club_home()
+	await process_frame
 	await press("Abbruch")
 	await press("Abbruch bestätigen")
 	await press("Zum Clubhaus")

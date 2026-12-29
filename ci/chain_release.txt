@@ -1,8 +1,9 @@
-Build 63 ist persönlich abgenommen und bleibt Latest. Spielen öffnet das Clubhaus mit eigener Kasse. Der Testmodus verwendet den bisherigen Club-Teststand weiter.
+Build 64 ist persönlich abgenommen und bleibt Latest. Spielen bietet jetzt Clubausbau, Aufträge und Werkstatt im normalen Profil. Alte Teststände bleiben getrennt.
 
-1. Im Testmodus unter Ausbau Schuppen (2), Schwarzes Brett (2) und Werkstatt (3) in beliebiger Reihenfolge kaufen. Nach Neustart Gebäude und Kasse prüfen.
-2. Run starten → Auftrag wählen. Bahn 1 in höchstens 3 Schlägen lochen, 5 Münzen sammeln oder gewinnen. Ohne Auftrag spielen ist jederzeit möglich.
-3. Beim Standardball auf Schub wechseln, starten und nach einem Schlag neu öffnen. Auftrag und Fähigkeit beim Fortsetzen prüfen.
-4. Regulärer Sieg +3, Niederlage nach gelochter Bahn +1, sonst 0. Erfüllter Auftrag zusätzlich +1. Abbruch immer 0. Kasse nach Neustart und getrennten normalen Fortschritt vergleichen.
+Testmodus · Gezeitenbucht
+1. Ziehen, loslassen und Abschlag bestätigen. Putter, Wedge und Driver kosten 1, 2 und 3 von 10 Ausdauer.
+2. Den Nordweg zur Boje mit dem vollen Wedge über den Steg vergleichen. Unterwegs Bremse und Schub testen.
+3. Die Muschel am Gefälle mitnehmen. Leuchtturm und Nebenloch vergleichen.
+4. Nach Ballruhe erneut öffnen und den letzten Schlag bis zum Stillstand prüfen.
 
-Unsignierte ARM64-IPA für LiveContainer. Vorläufige Grafik und Kosten. Persönliche Abnahme und Bildzeitmessung auf iPhone und iPad offen.
+Eine Zone, Platzhalter, kein Weiterziehen, keine Gegner, keine Clubauszahlung. Unsignierte ARM64-IPA für LiveContainer. Native Geräteabnahme und Frametimes offen.
