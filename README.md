@@ -9,4 +9,6 @@
 
 **Testmodus → Ausbau** bietet zusätzlich Schwarzes Brett und Werkstatt. Unter **Run starten** optional einen Auftrag wählen und beim Standardball die Startfähigkeit wechseln. Der Teststand aus Build 63 bleibt getrennt erhalten. Platzhaltergrafik und vorläufige Preise. Persönliche Geräteabnahme und Bildzeitmessung offen.
 
+[CI und Veröffentlichung](https://github.com/BedleBanane10/golfgame/actions/runs/52431305822) bestanden. Beide IPA-Downloads und Prüfsummen geprüft. [Testprotokoll](docs/BUILD_AND_RELEASE.md#lokale-prüfung)
+
 [Clubtest und offene Geräteabnahme](docs/BUILD_AND_RELEASE.md) · [Roadmap](docs/ROADMAP.md) · [Änderungen](CHANGELOG.md) · [Archiv bis Build 60](docs/archive/README-B60.md)

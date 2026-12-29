@@ -68,3 +68,9 @@ Container 8 und Regel 7 bleiben erhalten. Nur Starts mit Auftrag oder alternativ
 ### Lokale Prüfung
 
 Godot 4.7.2, Import, Start, 33 Godot-Skripte, 23 Python-Tests und zwei Inhaltsdefinitionen bestanden. Physiklabor und Schlag-Replays bei 30, 60 und 120 FPS erfolgreich, Touchfolgen bestanden. Menütests bei 640×360, 780×360 und 640×480. Club- und Menütest nach Erweiterung der Abschlussbelege erneut bestanden. Neustart über erneutes Laden simuliert. Keine Messung der Bildzeiten auf iOS.
+
+### Downloadprüfung
+
+[Release-Lauf 52431305822](https://github.com/BedleBanane10/golfgame/actions/runs/52431305822) für 1c7dfb3 erfolgreich. Die vier direkten README-Downloads für Build 63 und 64 wurden erneut abgerufen. Beide SHA256SUMS.txt stimmen mit den jeweiligen IPAs überein. Build 64 enthält ausschließlich Hafengruen-B64.ipa und SHA256SUMS.txt als Release-Assets. Die heruntergeladene IPA bestand die Archiv-, Versions- und ARM64-Geräteprüfung. Build 63 bleibt Latest.
+
+SHA-256 für Hafengruen-B64.ipa `eb02ed50609012e237d05431dc0f247097300c21dcc318ac705b17a11eb3daf8`
