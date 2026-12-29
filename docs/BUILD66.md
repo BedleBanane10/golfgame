@@ -1,6 +1,6 @@
 # Hafengrün · Build 66 · Freigegeben · Controllersteuerung
 
-Builds 65 und 66 sind persönlich abgenommen. Build 66 ist freigegeben und Latest.
+Builds 65 und 66 sind persönlich abgenommen. Build 66 ist freigegeben und wurde als Latest von Build 67 abgelöst.
 
 1. Linken Stick zum Zielen bewegen und loslassen. Mit Steuerkreuz links/rechts um je 1° korrigieren.
 2. RT/R2 erhöht die Kraft, LT/L2 senkt sie. Leicht drücken für Präzision, voll für rund 1,4 Sekunden von 1 bis 100 %. Oben/unten korrigiert um je einen Prozentpunkt, gehalten mit Wiederholung.

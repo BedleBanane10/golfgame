@@ -1,6 +1,6 @@
-# Hafengrün · Build 67 · Test · Kampf und Bergung
+# Hafengrün · Build 67 · Freigegeben · Kampf und Bergung
 
-Build 66 bleibt freigegeben und Latest. Spielen → Expedition führt in die kampffreie Bucht. Nur der Testmodus enthält die Schrottkrabbe. Unsignierte IPA ARM64 für LiveContainer.
+Build 67 ist persönlich abgenommen und Latest. Besonders positiv bewertet wurde der Kampf. Spielen → Expedition führt in die kampffreie Bucht. Nur der Testmodus enthält die Schrottkrabbe. Unsignierte IPA ARM64 für LiveContainer.
 
 1. Umgehen. Driver mit 55 % zur türkisen Kugel, dann mit 60 % zur Boje. Alternativ Wedge mit 100 % über den Steg Richtung Muschel spielen.
 2. Treffen. Putter mit 100 % von links ins goldene Segment spielen. Auf Rückstoß und Schaden achten. Die Punktlinie ist eine Prognose beim sofortigen Abschlag. Die Krabbe bewegt sich beim Zielen weiter. Pause friert sie ein.
@@ -11,7 +11,7 @@ Persönliche Geräteabnahme steht aus. Bitte Lesbarkeit, Steuerung und Spielgef�
 
 ## Abnahme und Regeln
 
-Hypothese – die goldene Seite macht Positionierung wertvoll, während die kampffreie Route gleich gut spielbar bleibt. Gegen die Clubexpedition vergleichen. Bestanden, wenn Trefferstärke und Vorwarnung lesbar sind, beide Löcher ohne Kampf erreichbar bleiben und der letzte Schlag trotz Ausdauerverlust vollständig läuft. Weitere Gegner und Builds warten auf persönliche Abnahme.
+Hypothese – die goldene Seite macht Positionierung wertvoll, während die kampffreie Route gleich gut spielbar bleibt. Gegen die Clubexpedition vergleichen. Bestanden, wenn Trefferstärke und Vorwarnung lesbar sind, beide Löcher ohne Kampf erreichbar bleiben und der letzte Schlag trotz Ausdauerverlust vollständig läuft. Ab Build 68 übernimmt die normale Expedition diese Kampfregeln.
 
 5 HP, Grundschaden 1, ab 24 Einheiten/s senkrechtem Aufprall +1, goldenes Segment links +1, maximal 3. Streifschläge zählen weniger. Erst nach Trennung um mehr als 0,08 Einheiten wird ein neuer Treffer möglich. Körperradius 3 plus Ballradius 1, über Höhe 2,4 freier Flug. Stoß nach 42 Ticks in Reichweite 9, Impuls 14, eine Ausdauer, danach 240 Ticks Sperre. Bei Ruhe kein Angriff. Temporäre Grafik und lokaler Messingfund ohne Geldwert.
 

@@ -16,22 +16,35 @@ func _draw():
 	draw_rect(Rect2(Vector2.ZERO,size),Color("135469"))
 	draw_colored_polygon(quad(0,0,100,44,Vector2(0,6)),Color("b18a61"))
 	draw_colored_polygon(quad(0,0,100,44),Color("468663"))
-	draw_colored_polygon(quad(1,1,99,14),Color("609c71"))
-	draw_colored_polygon(quad(51,17,70,44),Color("35705c"))
-	caption(Vector2(60,23),"Gefälle ↓")
-	caption(Vector2(19,9),"Nordweg")
-	for i in range(15,45,2):
-		var pos = project(Vector2(44,i))
+	var area = bay.ZONES[bay.zone]
+	var a = area.slope.position
+	var b = area.slope.end
+	draw_colored_polygon(quad(a.x,a.y,b.x,b.y),Color("35705c"))
+	caption(area.slope.get_center(),"Gefälle ↓" if area.gravity>0 else "Gefälle ↑")
+	for i in range(int(area.wall.a.y),int(area.wall.b.y)+1,2):
+		var pos = project(Vector2(area.wall.a.x,i))
 		draw_circle(pos,view_scale*2,Color("663f36"))
-		draw_circle(pos+Vector2.UP*2.6*view_scale,view_scale*1.85,Color("ce9863"))
-	caption(Vector2(44,14),"Steg")
-	if not bay.found:
-		draw_circle(project(bay.shell),view_scale*2,Color("ffd984"))
-		caption(bay.shell,"Muschel")
-	if not bay.chain.gone.has("orb.v1"):
-		draw_circle(project(Vector2(35,9)),view_scale*1.7,Color.CYAN)
-	for id in bay.EXITS:
-		var pos = project(bay.EXITS[id])
+		draw_circle(pos+Vector2.UP*area.wall.height*view_scale,view_scale*1.85,Color("ce9863"))
+	if bay.zone=="bay":
+		caption(Vector2(19,9),"Nordweg")
+		caption(Vector2(44,16),"Steg")
+		if not bay.found:
+			draw_circle(project(bay.shell),view_scale*2,Color("ffd984"))
+			caption(bay.shell,"Muschel")
+		if not bay.chain.gone.has("orb.v1") or (bay.multi and not bay.cache_taken):
+			draw_circle(project(bay.CACHE),view_scale*1.7,Color.CYAN)
+			if bay.multi: caption(bay.CACHE,"Upgrade")
+	else:
+		caption(Vector2(23,40),"Südweg")
+		caption(Vector2(48,27),"Hochsteg")
+		for id in area.loot:
+			if id not in bay.finds:
+				draw_circle(project(area.loot[id]),view_scale*2,Color.GOLD)
+				caption(area.loot[id],bay.FINDS[id])
+	if bay.level("mag"):
+		draw_arc(project(bay.ball),bay.radius()*view_scale,0,TAU,48,Color.CYAN,2)
+	for id in area.exits:
+		var pos = project(area.exits[id])
 		if id=="main.v1":
 			draw_rect(Rect2(pos+Vector2(-26,-34),Vector2(13,34)),Color.FLORAL_WHITE)
 			for y in [-32,-15]: draw_rect(Rect2(pos+Vector2(-26,y),Vector2(13,7)),Color.CORAL)
@@ -39,7 +52,7 @@ func _draw():
 		draw_circle(pos,view_scale*3.5,Color("194537"))
 		draw_line(pos,pos+Vector2.UP*22,Color.WHITE,2)
 		draw_rect(Rect2(pos+Vector2(0,-23),Vector2(13,8)),Color.CORAL if id=="main.v1" else Color.GOLD)
-		caption(bay.EXITS[id]+Vector2(0,8),"Leuchtturm" if id=="main.v1" else "Boje")
+		caption(area.exits[id]+Vector2(0,8),"Leuchtturm" if id=="main.v1" else "Boje")
 	if bay.crab: draw_crab(bay)
 	for pt in trail:
 		draw_circle(project(pt[0])+Vector2.UP*pt[1]*view_scale,2,Color.GOLD if pt[1]>0 else Color.WHITE)
@@ -51,9 +64,9 @@ func draw_crab(bay):
 	var p = project(c.pos)
 	var r = c.SPEC.radius*view_scale
 	if not c.hp:
-		if c.SPEC.loot not in bay.finds:
+		if bay.drop_id() not in bay.finds:
 			draw_circle(p,r*0.55,Color.GOLD)
-			caption(c.pos,"Messing")
+			caption(c.pos,bay.FINDS[bay.drop_id()])
 		caption(c.pos+Vector2.DOWN*6,"Besiegt")
 		return
 	var color = Color.CORAL

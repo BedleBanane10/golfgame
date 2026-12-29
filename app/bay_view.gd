@@ -1,6 +1,8 @@
 extends VBoxContainer
 signal closed
 const Bay = preload("res://app/bay.gd")
+var multi := false
+var cursor := 0
 var combat := false
 var save_path = "user://gezeitenbucht.v1"
 const Pad = preload("res://app/bay_pad.gd")
@@ -32,7 +34,7 @@ func _ready():
 	Input.joy_connection_changed.connect(connection)
 	add_child(board)
 	add_child(row)
-	for id in Bay.CLUBS.keys()+["hit","brake","boost","pause","back","new","abort","first","second"]:
+	for id in Bay.CLUBS.keys()+["hit","brake","boost","pause","back","new","abort","first","second","prev","next"]:
 		var b = Button.new()
 		b.focus_mode = FOCUS_NONE
 		b.add_theme_font_size_override("font_size",13)
@@ -42,16 +44,23 @@ func _ready():
 		row.add_child(b)
 		controls[id] = b
 	board.aim_changed.connect(aim)
+	# Continue an unfinished club round under its original rules.
+	if save_path=="user://club_bay.v2" and not FileAccess.file_exists(save_path) and FileAccess.file_exists("user://club_bay.v1"):
+		var legacy = FileAccess.open("user://club_bay.v1",FileAccess.READ)
+		var old = Bay.replay(legacy.get_var()) if legacy else null
+		if old and not old.crab and not old.result:
+			save_path = "user://club_bay.v1"
+			combat = false
 	if FileAccess.file_exists(save_path):
 		var file = FileAccess.open(save_path,FileAccess.READ)
 		if file:
 			bay = Bay.replay(file.get_var())
-			if bay and (bay.crab!=null)!=combat: bay = null
+			if bay and ((bay.crab!=null)!=combat or bay.multi!=multi): bay = null
 		if not bay:
 			warning = "Unbekannter Spielstand bleibt geschützt"
 			paused = true
 	else:
-		bay = Bay.new(randi(),combat)
+		bay = Bay.new(randi(),combat,multi)
 		if not bay.checkpoint(save_path): warning = "Speicherfehler"
 	board.hole = bay
 	refresh()
@@ -74,6 +83,18 @@ func action(id):
 			warning = "Speicherfehler"
 			refresh()
 		return
+	var choices = options()
+	if choices:
+		if id in ["prev","next"]:
+			cursor = posmod(cursor+(1 if id=="next" else -1),choices.size())
+		elif id=="hit":
+			var choice = choices[cursor]
+			if needs_choice(): bay.rescue(choice)
+			else: bay.decide(choice)
+			cursor = 0
+			warning = "" if bay.checkpoint(save_path) else "Speicherfehler"
+		refresh()
+		return
 	if needs_choice():
 		var index = ["first","second"].find(id)
 		if index>=0 and index<bay.finds.size() and bay.rescue(bay.finds[index]):
@@ -87,7 +108,10 @@ func action(id):
 			warning = "" if bay.checkpoint(save_path) else "Speicherfehler"
 		board.finish_pull(true)
 	elif id=="new" and bay.result:
-		bay = Bay.new(randi(),combat)
+		if save_path=="user://club_bay.v1":
+			save_path = "user://club_bay.v2"
+			combat = true
+		bay = Bay.new(randi(),combat,multi)
 		board.hole = bay
 		warning = "" if bay.checkpoint(save_path) else "Speicherfehler"
 	elif paused or bay.result: return
@@ -155,7 +179,7 @@ func _input(event):
 		return
 	if board.pointer!=board.NONE and id!="pause": return
 	using_pad = true
-	if needs_choice() and id in ["slot1","slot2"]:
+	if not multi and needs_choice() and id in ["slot1","slot2"]:
 		action("first" if id=="slot1" else "second")
 		return
 	if paused and combat and id=="slot2":
@@ -204,8 +228,42 @@ func needs_choice():
 
 func names(items):
 	var labels = []
-	for id in items: labels.append(Bay.FINDS[id])
+	for id in items:
+		var label = Bay.FINDS[id]
+		if multi: label += " (%d)"%Bay.VALUES.get(id,1)
+		labels.append(label)
 	return ", ".join(labels) if labels else "–"
+
+func options():
+	if not multi or not bay: return []
+	if needs_choice(): return bay.finds
+	if bay.result=="route": return ["home","continue"]
+	if bay.result in ["upgrade","cache"]: return Bay.ITEMS.keys()+["skip"]
+	return []
+
+func equipment():
+	var parts = []
+	for key in bay.bag: parts.append("%d× %s"%[bay.level(key),Bay.ITEMS[key]])
+	return "Golfbag · "+(" · ".join(parts) if parts else "leer")
+
+func decision(status):
+	var choices = options()
+	var id = choices[cursor]
+	var label = ""
+	if needs_choice():
+		hud.text = "Erschöpft · Einen Fund retten · "+names(bay.finds)
+		label = Bay.FINDS[id]+" retten"
+	elif bay.result=="route":
+		hud.text = status+"\nHeimkehr sichert alles + Bonus. Schrottküste mit Goldkern (Wert 4) und Upgrade · Ausdauer → %d (+5, max. 10). Bei Erschöpfung nur ein Fund."%mini(10,bay.stamina+5)
+		label = "Heimkehr + Bonus" if id=="home" else "Weiterziehen"
+	else:
+		hud.text = "Upgrade bis Expeditionsende · stapelbar · "+equipment()
+		label = Bay.ITEMS.get(id,"Überspringen")
+	hud.text += "  "+warning
+	show_action("prev","LB ‹")
+	show_action("hit","A %d/%d · %s"%[cursor+1,choices.size(),label])
+	show_action("next","› RB")
+	show_action("back","B Menü")
 
 func refresh():
 	for b in controls.values(): b.hide()
@@ -220,15 +278,24 @@ func refresh():
 		if bay: show_action("pause","Weiter")
 		if bay and combat:
 			hud.text = "Pause · Gold links treffen · B Menü (letzter Ruhepunkt) "+warning
+			if multi: hud.text += "\n"+equipment()
 			show_action("abort","Y Abbruch · Funde weg")
 		show_action("back","Zum Menü")
 		return
 	var status = "Ausdauer %d   Energie %d   Muschel %d/1"%[bay.stamina,bay.chain.energy,int(bay.found)]
 	if combat:
 		status = "Ausdauer %d · Energie %d · Ungesichert %s"%[bay.stamina,bay.chain.energy,names(bay.finds)]
+		if multi and options():
+			decision(status)
+			return
 		if bay.result:
 			var title = {"empty":"Erschöpft","main.v1":"Hauptloch","side.v1":"Nebenloch"}[bay.result]
-			hud.text = "%s · Besiegt %d · Gefunden %s · %s %s "%[title,int(bay.crab.hp==0),names(bay.finds),"Gerettet" if bay.result=="empty" else "Gesichert",names(bay.secured)]+warning
+			var kills = bay.defeated+int(bay.crab.hp==0)
+			hud.text = "%s · Besiegt %d/%d · Gefunden %s · %s %s "%[title,kills,bay.visited.size(),names(bay.finds),"Gerettet" if bay.result=="empty" else "Gesichert",names(bay.secured)]+warning
+			if multi:
+				var lost = bay.finds.filter(func(key): return key not in bay.secured)
+				var route = " → ".join(bay.visited.map(func(key): return Bay.ZONES[key].name))
+				hud.text = route+" · "+hud.text+" · Verloren "+names(lost)+"\n"+equipment()
 			show_action("back","Zum Menü")
 			if needs_choice():
 				for i in bay.finds.size():
@@ -242,7 +309,7 @@ func refresh():
 		if using_pad: hud.text += "  A/× Neu · B/○ Menü"
 		show_action("new","Neue Bucht")
 		return
-	hud.text = ("TEST · Prognose   " if combat else "Gezeitenbucht   ")+status+" "+warning
+	hud.text = ("TEST · "+Bay.ZONES[bay.zone].name+" · "+equipment()+"\n" if multi else "Gezeitenbucht   ")+status+" "+warning
 	if bay.state==Bay.State.AIM:
 		if using_pad: hud.text += "  Stick Ziel · LT/RT Kraft · ✚ Fein · LB/RB Club · A/× Schlag"
 		var selected = Bay.CLUBS.keys()[club]

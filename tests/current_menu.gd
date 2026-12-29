@@ -64,7 +64,7 @@ func test() -> void:
 	await press("Spielen")
 	await press("Expedition")
 	expedition = ui.column.get_child(0)
-	assert(not expedition.bay.crab and expedition.save_path!=combat_path)
+	assert(expedition.bay.crab and not expedition.multi and expedition.save_path!=combat_path)
 	expedition.closed.emit()
 	await process_frame
 	await press("Zurück")

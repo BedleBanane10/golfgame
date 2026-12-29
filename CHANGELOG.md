@@ -1,8 +1,12 @@
 # Änderungen
 
-## 0.27.0 · Build 67 · Test · Kampf und Bergung
+## 0.28.0 · Build 68 · Test · Expeditionen
 
-Builds 65 und 66 persönlich abgenommen. Build 66 ist Latest. Clubexpedition mit bay.v1, getrenntes bay.v2 mit patrouillierender Schrottkrabbe, Aufprallschaden, Messing und Rettungswahl. [Prüfungen](docs/BUILD67.md)
+Build 67 ist Latest. Die normale Expedition übernimmt Kampf und Bergung. Nur im Test führt bay.v3 zur Schrottküste mit zwei Upgradegelegenheiten, Risikoentscheidung und zonenübergreifender Rettung. [Testablauf](docs/BUILD68.md)
+
+## 0.27.0 · Build 67 · Freigegeben · Kampf und Bergung
+
+Builds 65 und 66 persönlich abgenommen. Build 67 wurde anschließend persönlich abgenommen. Clubexpedition mit bay.v1, getrenntes bay.v2 mit patrouillierender Schrottkrabbe, Aufprallschaden, Messing und Rettungswahl. [Prüfungen](docs/BUILD67.md)
 
 ## 0.26.1 · Build 66 · Test · Controllersteuerung
 

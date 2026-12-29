@@ -4,7 +4,7 @@ const Sweep = preload("res://app/sweep.gd")
 const RULE = "bay.v1"
 const COMBAT = "bay.v2"
 const Crab = preload("res://app/crab.gd")
-const FINDS = {"shell.v1":"Muschel","brass.v1":"Messing"}
+const FINDS = {"shell.v1":"Muschel","brass.v1":"Messing","copper":"Kupfer","amber":"Bernstein","gear":"Zahnrad","gold":"Goldkern","bonus":"Hauptlochbonus","coast_bonus":"Küstenbonus"}
 var crab
 var events := []
 var secured := []
@@ -14,7 +14,7 @@ func record(kind,id,value=0):
 	events.append([crab.clock if crab else 0,kind,id,value])
 
 func collect(id,at):
-	if id not in finds and ball.distance_to(at)<=4:
+	if id not in finds and ball.distance_to(at)<=radius():
 		finds.append(id)
 		record("pickup",id)
 
@@ -47,8 +47,9 @@ var z := 0.0
 var vz := 0.0
 var impacts := 0
 
-func _init(key:=65,combat:=false):
-	if combat: crab = Crab.new()
+func _init(key:=65,combat:=false, expedition:=false):
+	multi = expedition
+	if combat or multi: crab = Crab.new()
 	seed_id = key
 	shell = Vector2(61,32+key%6)
 	ball = Vector2(10,27)
@@ -57,6 +58,72 @@ func _init(key:=65,combat:=false):
 	chain.equip()
 	chain.energy = chain.value("start")
 	chain.pickups = [["orb.v1","orb",35,9]]
+
+const MULTI = "bay.v3"
+const VALUES = {"amber":2,"gear":2,"gold":4,"copper":2,"bonus":2,"coast_bonus":4}
+const ITEMS = {"cap":"Stoßkappe +1 Schaden/Treffer","cell":"Energiezelle +1 Energie/Schlag","mag":"Bergungsmagnet +3 Fundradius"}
+const CACHE = Vector2(35,9)
+const ZONES = {
+	"bay":{"name":"Gezeitenbucht","next":"coast","wall":WALL,"exits":EXITS,"slope":Rect2(51,17,19,27),"gravity":9,"loot":{}},
+	"coast":{"name":"Schrottküste","next":"","wall":{"a":Vector2(48,0),"b":Vector2(48,26),"height":3.4},
+		"exits":{"main.v1":Vector2(88,12),"side.v1":Vector2(71,38)},"slope":Rect2(54,0,22,28),"gravity":-9,
+		"loot":{"amber":Vector2(41,36),"gear":Vector2(65,31),"gold":Vector2(74,12)}}
+}
+var multi := false
+var zone := "bay"
+var visited := ["bay"]
+var bag := {}
+var cache_taken := false
+var cache_pending := false
+var defeated := 0
+
+func level(id):
+	return bag.get(id,0)
+
+func radius():
+	return 4+3*level("mag")
+
+func drop_id():
+	return "brass.v1" if zone=="bay" else "copper"
+
+func secure(exit):
+	result = exit
+	if multi and exit=="main.v1":
+		var bonus = "bonus" if zone=="bay" else "coast_bonus"
+		finds.append(bonus)
+		record("bonus",bonus)
+	secured = finds.duplicate()
+	for item in secured: record("secure",item)
+
+func decide(id):
+	if not multi: return false
+	if result=="route":
+		if id=="home": secure("main.v1")
+		elif id=="continue": result = "upgrade"
+		else: return false
+	elif result in ["cache","upgrade"] and (id in ITEMS or id=="skip"):
+		if id!="skip":
+			bag[id] = level(id)+1
+			if id=="cell":
+				chain.stats.start.value += 1
+				chain.stats.capacity.value += 1
+		if result=="upgrade":
+			defeated += int(crab.hp==0)
+			zone = ZONES[zone].next
+			visited.append(zone)
+			stamina = mini(10,stamina+5)
+			crab = Crab.new()
+			ball = Vector2(10,34)
+			chain.pickups.clear()
+		else:
+			cache_taken = true
+			cache_pending = false
+		result = ""
+		state = State.AIM
+		chain.energy = chain.value("start")
+	else: return false
+	history.append(["choose",id])
+	return true
 
 func launch(id,dir:Vector2,p:float):
 	if state!=State.AIM or result or not CLUBS.has(id) or not dir.is_finite() or not dir.is_normalized() or not is_finite(p) or p<0.01 or p>1: return false
@@ -81,6 +148,8 @@ func ability(id):
 	return true
 
 func tick():
+	var area = ZONES[zone]
+	var wall = area.wall
 	var old_ball = ball
 	var old_pos = Vector2.ZERO
 	if crab and crab.hp and not result:
@@ -95,11 +164,11 @@ func tick():
 		vz = vz-20*DT if z>0 else 0.0
 		if z==0: velocity *= 0.62
 	else:
-		if ball.x>51 and ball.x<70 and ball.y>17: velocity.y += 9*DT
+		if ball.x>area.slope.position.x and ball.x<area.slope.end.x and (ball.y>17 if zone=="bay" else ball.y<28): velocity.y += area.gravity*DT
 		velocity = velocity.move_toward(Vector2.ZERO,23*DT)
 	var d = velocity*DT
-	var hit = Sweep.capsule(ball,d,WALL.a,WALL.b,2.0)
-	if hit.x<=1 and z<=WALL.height:
+	var hit = Sweep.capsule(ball,d,wall.a,wall.b,2.0)
+	if hit.x<=1 and z<=wall.height:
 		ball += d*hit.x
 		velocity = velocity.bounce(Vector2(hit.y,hit.z))*0.55
 		impacts += 1
@@ -113,23 +182,31 @@ func tick():
 			velocity[axis] *= -0.48
 	if z==0:
 		chain.collect(ball,chain.value("radius"))
-		collect(FIND_ID,shell)
-		if crab and not crab.hp: collect(crab.SPEC.loot,crab.pos)
-		for id in EXITS:
-			if ball.distance_to(EXITS[id])<=3.5 and velocity.length()<=CAPTURE_SPEED:
-				result = id
-				secured = finds.duplicate()
-				for item in secured: record("secure",item)
-				ball = EXITS[id]
+		if zone=="bay":
+			collect(FIND_ID,shell)
+			if multi and not cache_taken and ball.distance_to(CACHE)<=4: cache_pending = true
+		for key in area.loot: collect(key,area.loot[key])
+		if crab and not crab.hp: collect(drop_id(),crab.pos)
+		for id in area.exits:
+			if ball.distance_to(area.exits[id])<=3.5 and velocity.length()<=CAPTURE_SPEED:
+				if multi and id=="main.v1" and area.next: result = "route"
+				else: secure(id)
+				ball = area.exits[id]
 				velocity = Vector2.ZERO
 		if velocity.is_zero_approx():
 			if not result and stamina==0: result = "empty"
+			if not result and cache_pending: result = "cache"
 			if crab: crab.warning = 0
 			state = State.HOLED if result else State.AIM
 			chain.s.phase = "REST"
 
 func predict(id,dir,p):
-	var sim = get_script().new(seed_id)
+	var sim = get_script().new(seed_id,false,multi)
+	sim.zone = zone
+	sim.bag = bag.duplicate()
+	sim.chain.stats = chain.stats.duplicate(true)
+	sim.chain.pickups = chain.pickups.duplicate(true)
+	sim.chain.gone = chain.gone.duplicate()
 	if crab: sim.crab = crab.copy()
 	sim.ball = ball
 	sim.stamina = stamina
@@ -140,22 +217,22 @@ func predict(id,dir,p):
 			if sim.chain.ticks%8==0 or sim.state!=State.ROLL: points.append([sim.ball,sim.z])
 	return points
 
-# Only commands are durable. Rebuild at most ten completed shots.
+# Only commands are durable. Rebuild at most fifteen completed shots.
 func checkpoint(path):
 	if state==State.ROLL: return false
 	var f = FileAccess.open(path+".tmp",FileAccess.WRITE)
 	if not f: return false
 	var commands = history.duplicate()
 	if waiting: commands.append(["wait",waiting])
-	f.store_var([COMBAT if crab else RULE,seed_id,commands])
+	f.store_var([MULTI if multi else COMBAT if crab else RULE,seed_id,commands])
 	f.flush()
 	var ok = f.get_error()==OK
 	f.close()
 	return ok and DirAccess.rename_absolute(ProjectSettings.globalize_path(path+".tmp"),ProjectSettings.globalize_path(path))==OK
 
 static func replay(data):
-	if not data is Array or data.size()!=3 or data[0] not in [RULE,COMBAT] or not data[1] is int or not data[2] is Array or data[2].size()>200: return null
-	var sim = load("res://app/bay.gd").new(data[1],data[0]==COMBAT)
+	if not data is Array or data.size()!=3 or data[0] not in [RULE,COMBAT,MULTI] or not data[1] is int or not data[2] is Array or data[2].size()>200: return null
+	var sim = load("res://app/bay.gd").new(data[1],data[0]==COMBAT,data[0]==MULTI)
 	for cmd in data[2]:
 		if not cmd is Array: return null
 		if cmd.size()==3 and cmd[0] is String and cmd[1] is Vector2 and cmd[2] is float:
@@ -178,6 +255,9 @@ static func replay(data):
 					sim.waiting += skip
 					remaining -= skip
 				elif sim.waiting>12000 and remaining>12000: return null
+		elif cmd.size()==2 and cmd[0]=="choose" and cmd[1] is String:
+			while sim.state==State.ROLL: sim.tick()
+			if not sim.decide(cmd[1]): return null
 		elif sim.crab and cmd.size()==2 and cmd[0]=="rescue":
 			while sim.state==State.ROLL: sim.tick()
 			if not sim.rescue(cmd[1]): return null

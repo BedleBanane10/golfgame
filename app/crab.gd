@@ -50,6 +50,7 @@ func collide(b,old_ball,old_pos):
 		if impact>0: b.velocity += n*impact*1.62
 		if not touching and impact>0:
 			damage = mini(HIT.cap,HIT.base+int(impact>=HIT.strong)+HIT.bonus*int(n.dot(HIT.weak)>=HIT.cone))
+			damage += b.level("cap")
 			hp = maxi(0,hp-damage)
 			recoil = -n*(0.08+damage*0.03)
 			flash = 32
@@ -57,7 +58,7 @@ func collide(b,old_ball,old_pos):
 			b.record(HIT.id,SPEC.id,damage)
 			if hp==0:
 				b.record("defeat",SPEC.id)
-				b.record("drop",SPEC.loot)
+				b.record("drop",b.drop_id())
 		touching = true
 	elif delta.length()>SPEC.reach:
 		warning = 0
