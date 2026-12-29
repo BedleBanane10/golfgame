@@ -1,4 +1,4 @@
-Build 64 ist persönlich abgenommen und bleibt Latest. Spielen bietet jetzt Clubausbau, Aufträge und Werkstatt im normalen Profil. Alte Teststände bleiben getrennt.
+Build 64 (v0.25.0-build.64) ist persönlich abgenommen und bleibt Latest. Spielen bietet jetzt Clubausbau, Aufträge und Werkstatt im normalen Profil. Alte Teststände bleiben getrennt.
 
 Testmodus · Gezeitenbucht
 1. Ziehen, loslassen und Abschlag bestätigen. Putter, Wedge und Driver kosten 1, 2 und 3 von 10 Ausdauer.
