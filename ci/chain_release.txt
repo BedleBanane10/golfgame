@@ -1,4 +1,4 @@
-Build 69 bleibt Latest. Spielen enthält Wanderflut. Testmodus mit eigenem Spielstand. Unsignierte ARM64-IPA für LiveContainer.
+Build 70 · 0.30.0 · Grafik. Build 69 bleibt Latest. Spielen enthält Wanderflut. Testmodus mit eigenem Spielstand. Unsignierte ARM64-IPA für LiveContainer.
 
 1. Küstenkante, Steg und beide Ausgänge prüfen.
 2. Krabbe von links treffen und Warnung beobachten.

@@ -3,11 +3,11 @@ config_version=5
 [application]
 config/name="Harbor Links"
 config/icon="res://app/icon.svg"
-config/version="0.29.0"
-config/build_number="69"
-config/gameplay_base="v0.28.0-build.68"
-config/test_topic="Wanderflut"
-config/test_points="Zugänge · Fundorte · Weiterziehen · Bergung"
+config/version="0.30.0"
+config/build_number="70"
+config/gameplay_base="v0.29.0-build.69"
+config/test_topic="Grafik"
+config/test_points="Küste · Krabbe · Flugbahn · Klang"
 config/test_metrics=false
 config/use_custom_user_dir=true
 config/custom_user_dir_name="GolfRoguelite"

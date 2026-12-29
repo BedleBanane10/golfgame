@@ -11,7 +11,7 @@
 
 [Tests und Modulvertrag](docs/BUILD69.md) · [Controller und Touch](docs/BUILD66.md) · [Roadmap](docs/ROADMAP.md) · [Changelog](CHANGELOG.md)
 
-Die öffentliche Testversion wird über den geprüften GitHub-Actions-Ablauf für Build 70 verpackt.
+Die öffentliche Testversion 0.30.0 wird über den geprüften GitHub-Actions-Ablauf für Build 70 verpackt.
 
 ## Art Direction · Build 69–70
 
