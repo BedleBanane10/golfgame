@@ -12,3 +12,11 @@
 [Tests und Modulvertrag](docs/BUILD69.md) · [Controller und Touch](docs/BUILD66.md) · [Roadmap](docs/ROADMAP.md) · [Changelog](CHANGELOG.md)
 
 Die öffentliche Testversion wird über den geprüften GitHub-Actions-Ablauf für Build 69 verpackt.
+
+## Art Direction · Build 69–70
+
+- [Art Bible v1.0](docs/art-direction/Hafengruen_Art_Bible_B69-70.md) – Stil, HUD, modulare Gezeitenbucht, Schrottkrabbe, VFX, Sound und Abnahmekriterien.
+- [Art-Direction-Paket (ZIP)](docs/art-direction/Hafengruen_Art_Paket_B69-70.zip) – 5 Konzeptbilder, 16 UI-Icons, 12 VFX-Texturen, 4 Soundproben (WAV/MP3), Assetliste und technische Übergabe.
+- Stand der Vorlagen: 29.12.2026. Build 68 ist inzwischen freigegeben, Build 69 ist Test; die historischen Angaben im Paket bleiben unverändert. Keine integrierten 3D-Meshes oder fertigen Gegneranimationen; Godot-/Geräte- und Sound-Hörabnahme stehen aus.
+
+Das Paket ist Produktionsmaterial, kein spielbarer Build. Es wird nicht in den veröffentlichten Spielstand übernommen.
