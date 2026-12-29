@@ -1,4 +1,4 @@
-Build 66 bleibt freigegeben und Latest. Spielen → Expedition führt in die kampffreie Bucht. Nur der Testmodus enthält die Schrottkrabbe. Unsignierte IPA ARM64 für LiveContainer.
+Build 66 bleibt freigegeben und Latest. Spielen → Expedition führt in die kampffreie Bucht. Nur der Testmodus enthält die Schrottkrabbe. Die unsignierte ARM64-IPA ist für LiveContainer vorgesehen.
 
 1. Umgehen. Driver mit 55 % zur türkisen Kugel, dann mit 60 % zur Boje. Alternativ Wedge mit 100 % über den Steg Richtung Muschel spielen.
 2. Treffen. Putter mit 100 % von links ins goldene Segment spielen. Auf Rückstoß und Schaden achten. Die Punktlinie ist eine Prognose beim sofortigen Abschlag. Die Krabbe bewegt sich beim Zielen weiter. Pause friert sie ein.
