@@ -2,7 +2,6 @@ extends MarginContainer
 
 const Run = preload("res://app/run.gd")
 const Saves = preload("res://app/save_repository.gd")
-const Legacy = preload("res://app/hole_checkpoint.gd")
 const Board = preload("res://app/pull_aim.gd")
 const Marker = preload("res://app/marker.gd")
 var repo := Saves.new()

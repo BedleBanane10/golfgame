@@ -7,7 +7,7 @@
 
 **Spielen** öffnet das persönlich abgenommene Clubhaus aus Build 63. Sieg +3 Clubmarken, Niederlage nach gelochter Bahn +1. Für 2 Marken den Schuppen reparieren und den Sprungball wählen. Bestehende Runs bleiben fortsetzbar.
 
-**Testmodus → Ausbau** bietet zusätzlich Schwarzes Brett und Werkstatt. Unter **Run starten** optional einen Auftrag wählen und beim Standardball die Startfähigkeit wechseln. Der Teststand aus Build 63 bleibt getrennt erhalten. Platzhaltergrafik und vorläufige Preise. Persönliche Geräteabnahme und Bildzeitmessung offen.
+**Testmodus → Ausbau** bietet zusätzlich Schwarzes Brett und Werkstatt. Unter **Run starten** optional einen Auftrag wählen und beim Standardball die Startfähigkeit wechseln. Der Testclub aus Build 63 behält Käufe und Abschlussbelege. Kasse und Spielstand bleiben vom normalen Club getrennt. Platzhaltergrafik und vorläufige Preise. Persönliche Geräteabnahme und Bildzeitmessung offen.
 
 [CI und Veröffentlichung](https://github.com/BedleBanane10/golfgame/actions/runs/52431305822) bestanden. Beide IPA-Downloads und Prüfsummen geprüft. [Testprotokoll](docs/BUILD_AND_RELEASE.md#lokale-prüfung)
 

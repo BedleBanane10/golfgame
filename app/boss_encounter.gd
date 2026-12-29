@@ -1,5 +1,4 @@
 extends RefCounted
-const Sweep = preload("res://app/sweep.gd")
 const R := 2.6
 var armored := true
 var active := false
