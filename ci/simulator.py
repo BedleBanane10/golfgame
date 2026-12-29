@@ -33,7 +33,7 @@ def main():
     command('xcrun', 'simctl', 'launch', udid, bundle)
     # The iOS release player may route prints away from stdout. Verify the HUD itself.
     receipt = marker.with_name('menu-update.txt')
-    expected = current.replace(' · ', ' · Build ') + ' · Marke ' + OLD_MARKER
+    expected = current.replace(' · ', ' · Build ')
     with tempfile.TemporaryDirectory() as tmp:
         reader = Path(tmp) / 'read-hud'
         command('xcrun', 'swiftc', 'ci/read_hud.swift', '-o', reader)
@@ -42,7 +42,7 @@ def main():
             result = command(reader, output / 'simulator.png', capture_output=True, text=True)
             log = result.stdout.strip()
             menu = receipt.read_text() if receipt.exists() else ''
-            if (any(label in log.casefold() for label in ('neuer run', 'neue hafenrunde')) and 'Hafengrün' in menu
+            if (any(label in log.casefold() for label in ('spielen', 'testmodus')) and 'Hafengrün' in menu
                     and expected in menu):
                 log += '\n' + menu
                 break

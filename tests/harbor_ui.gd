@@ -18,7 +18,7 @@ func test():
 	ui.repo = ui.Saves.new("user://ui-test-"+str(Time.get_ticks_usec()))
 	root.add_child(ui)
 	await process_frame
-	assert(root.gui_get_focus_owner().text=="Neuer Run")
+	assert(root.gui_get_focus_owner().text=="Spielen")
 	ui.request_new()
 	assert(ui.screen=="setup")
 	await pad(JOY_BUTTON_A)

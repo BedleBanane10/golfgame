@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.23.1 · Build 61 · Test · Menüsystem
+
+Spielen öffnet das persönlich abgenommene Flipperdock aus Build 60. Getrennte Profile und Runs, Fortsetzung älterer 2D-Runden und versteckte Entwickleroptionen. Standarddownload auf IPA und Prüfsumme begrenzt.
+
 ## 0.23.0 · 2.5D-Testlauf · Build 60
 
 - Eigener Chain-Reaction-Testlauf mit Flipperdock als einziger 2.5D-Bahn. Die erhöhte Holzroute führt über die Münzkette, die Steinroute über das Präzisionsfeld.

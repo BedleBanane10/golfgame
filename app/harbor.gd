@@ -94,6 +94,8 @@ func clear():
 	for child in column.get_children():
 		column.remove_child(child)
 		child.queue_free()
+	if testing:
+		line("TEST · "+build,14).add_theme_color_override("font_color",CORAL)
 
 func line(text: String, font := 16):
 	var label := Label.new()
@@ -127,7 +129,53 @@ func invoke(callback):
 	await get_tree().process_frame
 	pending = false
 
+var testing := false
+var developer := false
+var taps := 0
+var normal_repo = Saves.new(Saves.NORMAL)
+var normal_profile
+var test_profile
+const CORAL = Color("#ff927c")
+
+func set_test(active):
+	if active == testing: return
+	if active:
+		normal_profile = profile
+		if not test_profile:
+			test_profile = preload("res://app/player_profile.gd").new("user://test-profile.v1","user://test-settings.cfg","user://test-hints.cfg")
+	testing = active
+	profile = test_profile if active else normal_profile
+	fx.profile = profile
+	hints.profile = profile
+	hints.config = profile.config
+
+func menu_button(title,callback):
+	bar()
+	var b = button(title,callback)
+	b.custom_minimum_size.x = 244
+	b.add_theme_color_override("font_color",Color("#fff0cf"))
+	return b
+
+func unlock(event):
+	if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
+		taps += 1
+		if taps == 7: developer_menu()
+
+func developer_menu():
+	developer = true
+	metrics_enabled = true
+	if not stats: stats = preload("res://app/run_metrics.gd").new()
+	clear()
+	line("Entwickleroptionen",22)
+	menu_button("Sandbox",chain_menu)
+	menu_button("Neuer Run",chain_home)
+	menu_button("Testprotokoll",metrics.bind(false))
+	menu_button("Zurück",menu)
+
 func menu():
+	set_test(false)
+	developer = false
+	taps = 0
 	comparison_start = false
 	screen = "menu"
 	clear()
@@ -136,18 +184,44 @@ func menu():
 	art.reduced = fx.reduced
 	column.add_child(art)
 	line("Hafengrün",32)
-	line(build+(" · Test" if metrics_enabled else "")+(" · Marke "+Marker.read() if Marker.read() else ""),13)
-	var saved = resume_chain()
-	if cr_repo.warning:
-		line(cr_repo.warning)
-	line(Catalog.text("menu.title"),21)
-	bar()
-	if saved: button(Catalog.text("menu.resume"),resume_cr.bind(saved))
-	if not cr_repo.blocked: button(Catalog.text("menu.new"),chain_home)
-	bar()
-	if metrics_enabled: button("Sandbox",chain_menu)
-	button("Einstellungen",settings.bind(false))
-	if metrics_enabled: button("2.5D-Testlauf",pilot_menu)
+	var version = line(build,13)
+	version.mouse_filter = Control.MOUSE_FILTER_STOP
+	version.gui_input.connect(unlock)
+	var saved = normal_repo.resume()
+	if normal_repo.completed: profile.complete(normal_repo.completed)
+	var legacy = resume_chain()
+	if not normal_repo.blocked: menu_button("Spielen",pilot_menu)
+	if saved or legacy: menu_button("Fortsetzen",choose_resume.bind(saved,legacy))
+	var test = menu_button("Testmodus",test_menu)
+	var box = test.get_theme_stylebox("normal").duplicate()
+	box.bg_color = CORAL
+	test.add_theme_stylebox_override("normal",box)
+	test.add_theme_color_override("font_color",Color("#10343b"))
+	menu_button("Einstellungen",settings.bind(false))
+	for store in [normal_repo,cr_repo]:
+		if store.warning: line(store.warning,13)
+
+func choose_resume(saved,legacy):
+	if not saved or not legacy:
+		resume_cr(saved if saved else legacy)
+		return
+	clear()
+	menu_button("Flipperdock",resume_cr.bind(saved))
+	menu_button("2D-Runde",resume_cr.bind(legacy))
+	menu_button("Zurück",menu)
+
+func test_menu():
+	set_test(true)
+	clear()
+	screen = "chain"
+	line(ProjectSettings.get_setting("application/config/test_topic"),23)
+	line(ProjectSettings.get_setting("application/config/test_points"),15)
+	var saved = pilot_repo.resume()
+	if pilot_repo.completed: profile.complete(pilot_repo.completed)
+	if pilot_repo.warning: line(pilot_repo.warning,14)
+	if saved: menu_button("Testlauf fortsetzen",resume_cr.bind(saved))
+	if not pilot_repo.blocked: menu_button("Test neu starten",pilot_menu)
+	menu_button("Zurück",menu)
 
 func practice(legacy):
 	screen = "practice"
@@ -224,10 +298,10 @@ func begin(id):
 func save():
 	if run and run.chain:
 		if run.chain.sandbox: return
-		var target = pilot_repo if run.dock_pilot else cr_repo
+		var target = (pilot_repo if testing else normal_repo) if run.dock_pilot else cr_repo
 		if not target.save(run):
 			pulse("Run konnte nicht gespeichert werden")
-		elif not run.dock_pilot and run.s.phase in ["VICTORY","DEFEAT"] and run.s.rules==7:
+		elif run.s.phase in ["VICTORY","DEFEAT"] and run.s.rules==7:
 			if not profile.complete(run): pulse(profile.warning)
 		return
 	if not repo.save(run):
@@ -585,7 +659,7 @@ func settings(paused):
 	button("Hilfe",help_page.bind(paused))
 	button("Tipps zurücksetzen",reset_hints)
 	bar()
-	if stats: button("Testprotokoll",metrics.bind(paused))
+	if developer and stats: button("Testprotokoll",metrics.bind(paused))
 	button("Zurück",pause_game if paused else menu)
 
 func cycle_volume(paused):
@@ -1002,7 +1076,7 @@ func lessons():
 func resume_chain():
 	var saved = cr_repo.resume()
 	if cr_repo.completed and cr_repo.completed.s.rules==7: profile.complete(cr_repo.completed)
-	return saved if saved and saved.s.rules==7 else null
+	return saved
 
 func profile_view():
 	clear()
@@ -1042,20 +1116,17 @@ var pilot_repo = Saves.new(Saves.PILOT)
 func pilot_menu():
 	clear()
 	screen = "chain"
-	line("2.5D-Testlauf · Flipperdock",23)
-	line("Ein Test-Run mit eigenem Spielstand. Nach dem Flipperdock geht es in 2D weiter.",14)
-	var saved = pilot_repo.resume()
-	if pilot_repo.warning: line(pilot_repo.warning,14)
+	line("Flipperdock",23)
+	var store = pilot_repo if testing else normal_repo
+	if store.resume(): line("Die Ballwahl ersetzt die laufende Flipperdock-Runde.",14)
 	bar()
-	button(Catalog.text("ui.back"),menu)
-	if saved: button("Testlauf fortsetzen",resume_cr.bind(saved))
-	if not pilot_repo.blocked and not saved:
-		var balls = Catalog.get_data().balls
-		var ids = balls.keys()
-		for i in ids.size():
-			if i%3==0: bar()
-			var id = ids[i]
-			button(balls[id].name,start_pilot.bind(id))
+	button("Zurück",test_menu if testing else menu)
+	if store.blocked: return
+	var balls = Catalog.get_data().balls
+	for i in balls.size():
+		if i%3==0: bar()
+		var id = balls.keys()[i]
+		button(balls[id].name,start_pilot.bind(id))
 
 func start_pilot(id):
 	run = Run.new()

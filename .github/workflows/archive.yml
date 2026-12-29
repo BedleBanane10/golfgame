@@ -6,7 +6,7 @@ on:
         description: Successful native run ID
         required: true
 permissions:
-  contents: write
+  contents: read
   actions: read
 jobs:
   archive:
@@ -52,8 +52,5 @@ jobs:
           unzip -p ios-device-unsigned.zip '*.ipa' > "$base-LiveContainer.ipa"
           unzip -tq "$base-LiveContainer.ipa"
           (cd release && sha256sum * > SHA256SUMS.txt)
-          tag="v$version-build.$build"
-          gh release create "$tag" release/* --target "$sha" --latest --title "Hafengrün $version · Build $build" --notes "Foundation · Chain Reaction, drei aktive Plätze und lokales Profil. Unsignierte LiveContainer-IPA. Commit $sha · https://github.com/$GITHUB_REPOSITORY/actions/runs/$RUN"
-          gh release download "$tag" --dir check
-          (cd check && sha256sum -c SHA256SUMS.txt)
-          test "$tag" = "$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with: {name: optional-native-archive, path: release/, retention-days: 7, if-no-files-found: error}

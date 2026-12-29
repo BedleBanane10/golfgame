@@ -1,7 +1,7 @@
 name: Hafengrün test release
 on:
   push:
-    branches: [feat/build60-dock-pilot, experiment/materials-59, fix/lab-right-approach, experiment/visual-lab, experiment/chain-reaction-menu, experiment/3d-golf, experiment/chain-reaction, development/foundation-update]
+    branches: [feat/build61-menu]
     paths: [ci/chain_release.txt]
 permissions:
   contents: read
@@ -11,9 +11,6 @@ jobs:
     if: github.repository == 'BedleBanane10/golfgame' && github.event.repository.private == false
     runs-on: ubuntu-24.04
     timeout-minutes: 25
-    env:
-      CHAIN_EXPORT: '1'
-      GOLF_TEST: ${{ github.ref_name != 'experiment/chain-reaction' && '1' || '0' }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with: {persist-credentials: false}
@@ -41,27 +38,15 @@ jobs:
           done
           run_checked --fixed-fps 60 --script qa/shots/touch.gd
           grep -Fxq 'TOUCH_SEQUENCES passed' "$RUNNER_TEMP/godot.log"
-          build=$(head -1 ci/chain_release.txt)
-          [[ "$build" =~ ^[1-9][0-9]*$ ]]
-          grep -Fx "config/build_number=\"$build\"" project.godot
+          build=$(python3 -c 'from ci.godot import project_build; print(project_build())')
           version=$(python3 ci/godot.py version)
-          prefix=Hafengruen-$version-Build-$build
           mkdir -p release
-          python3 tools/package_mobile.py "release/$prefix-Xogot.zip"
-          unzip -q "release/$prefix-Xogot.zip" -d "$RUNNER_TEMP/mobile"
-          if [[ "$GOLF_TEST" == 1 ]]; then
-            grep -Fx 'config/test_metrics=true' "$RUNNER_TEMP/mobile/HarborLinks/project.godot"
-          fi
-          run_checked --path "$RUNNER_TEMP/mobile/HarborLinks" --import
-          run_checked --path "$RUNNER_TEMP/mobile/HarborLinks" --quit-after 5
-          grep -Fq "Build $build" "$RUNNER_TEMP/godot.log"
-          GOLF_BUILD="$build" python3 ci/godot.py export windows dist/windows
-          zip -j "release/$prefix-Windows.zip" dist/windows/Golf.exe
           python3 ci/livecontainer.py --build "$build"
-          cp "dist/$prefix-LiveContainer.ipa" release/
-          (cd release && sha256sum "$prefix"-* > SHA256SUMS.txt)
-          tail -n +2 ci/chain_release.txt > release/notes.md
+          cp "dist/Hafengruen-B$build.ipa" release/
+          (cd release && sha256sum *.ipa > SHA256SUMS.txt)
+          cp ci/chain_release.txt release/notes.md
           echo "$version $build" > release/version.txt
+          sed -n 's/^config.test_topic="\(.*\)"$/\1/p' project.godot > release/topic.txt
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with: {name: chain-packages, path: release/, retention-days: 1, if-no-files-found: error}
   publish:
@@ -81,23 +66,9 @@ jobs:
           gh run download "$GITHUB_RUN_ID" -n chain-packages
           read -r version build < version.txt
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$build" =~ ^[1-9][0-9]*$ ]]
-          tag=v$version-cr.$build
-          title="Hafengrün · Chain Reaction · Experiment $version · Build $build"
-          if [[ "$GITHUB_REF_NAME" == development/foundation-update ]]; then
-            tag=v$version-test.$build
-            title="Hafengrün · Foundation · Testversion $version · Build $build"
-          elif [[ "$GITHUB_REF_NAME" == experiment/3d-golf ]]; then
-            tag=v$version-3d.$build
-            title="Hafengrün · 3D-Labor · $version · Build $build"
-          elif [[ "$GITHUB_REF_NAME" == experiment/materials-59 || "$GITHUB_REF_NAME" == experiment/visual-lab || "$GITHUB_REF_NAME" == fix/lab-right-approach ]]; then
-            tag=v$version-visual.$build
-            title="Hafengrün · 2.5D Visual Lab · $version · Build $build"
-          elif [[ "$GITHUB_REF_NAME" == experiment/chain-reaction-menu ]]; then
-            tag=v$version-test.$build
-            title="Hafengrün · Chain Reaction und 3D-Labor · $version · Build $build"
-          fi
-          prefix=Hafengruen-$version-Build-$build
-          files=("$prefix-LiveContainer.ipa" "$prefix-Windows.zip" "$prefix-Xogot.zip")
+          tag=v$version-build.$build
+          title="Hafengrün · Build $build · Test · $(cat topic.txt)"
+          files=("Hafengruen-B$build.ipa")
           sha256sum "${files[@]}" | cmp - SHA256SUMS.txt
           prior=$(gh api "repos/$GH_REPO/releases/latest" --jq .tag_name)
           gh release create "$tag" "${files[@]}" SHA256SUMS.txt --target "$GITHUB_SHA" --prerelease --latest=false --title "$title" --notes-file notes.md

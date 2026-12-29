@@ -29,7 +29,7 @@ static func bag(ui,index:=0):
 	else: ui.line(ui.Catalog.text("bag.empty"))
 	ui.bar()
 	ui.button(ui.Catalog.text("ui.stats"),ui.stat_page)
-	if ui.metrics_enabled and ui.run.s.rules==7: ui.button("Diagnose",ui.diagnose)
+	if ui.developer and ui.metrics_enabled and ui.run.s.rules==7: ui.button("Diagnose",ui.diagnose)
 	ui.button(ui.Catalog.text("ui.back"),ui.chain_play)
 
 static func bag_confirm(ui,op,id,index):

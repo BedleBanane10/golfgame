@@ -16,7 +16,7 @@ static func chain_play(ui):
 		ui.bar()
 		if c.sandbox: ui.button(ui.Catalog.text("hud.again"),ui.chain_start.bind(ui.run.s.gear,c.skills))
 		ui.button(ui.Catalog.text("ui.menu"),ui.chain_menu if c.sandbox else ui.menu)
-		if ui.metrics_enabled and ui.run.s.rules==7: ui.button("Diagnose",ui.diagnose)
+		if ui.developer and ui.metrics_enabled and ui.run.s.rules==7: ui.button("Diagnose",ui.diagnose)
 		return
 	if ui.run.s.phase in ["CR_SHOP","CR_REWARD"]:
 		ui.screen = "chain"

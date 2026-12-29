@@ -7,6 +7,7 @@ func test():
 		ui.cr_repo = ui.Saves.new("user://cr-input-%s"%Time.get_ticks_usec())
 		ui.cr_repo.experimental = true
 		root.add_child(ui)
+		ui.developer_menu()
 		await click("Sandbox")
 		await click("Alle Fähigkeiten")
 		if mode=="pad": pad(JOY_BUTTON_A)
@@ -28,6 +29,7 @@ func test():
 		else:
 			await click("Zurück")
 			await click("Zurück")
+		ui.developer_menu()
 		await click("Neuer Run")
 		await click("Abprallball")
 		await stroke(Vector2(135,22))

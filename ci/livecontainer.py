@@ -58,7 +58,7 @@ def main():
         raise ValueError("Runtime change requires a fresh Xcode build")
     output = ROOT / "dist"
     output.mkdir(exist_ok=True)
-    ipa = output / f"Hafengruen-{version}-Build-{args.build}-LiveContainer.ipa"
+    ipa = output / f"Hafengruen-B{args.build}.ipa"
     with tempfile.TemporaryDirectory(dir=output) as folder:
         temp = Path(folder)
         if not args.base.exists() and args.base == output / "runtime" / BASE:
