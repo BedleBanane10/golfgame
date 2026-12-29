@@ -1,7 +1,7 @@
 name: Hafengrün test release
 on:
   push:
-    branches: [build68]
+    branches: [build69]
     paths: [ci/chain_release.txt]
 permissions:
   contents: read

@@ -10,3 +10,5 @@
 **Testmodus · Wanderflut** verschiebt Zugänge, Gefälle, Krabben und Fundorte pro Expedition. Kein Countdown. Seed im HUD, vier Prüfpunkte in der Pause. Separate Spielstände, keine Clubauszahlung.
 
 [Tests und Modulvertrag](docs/BUILD69.md) · [Controller und Touch](docs/BUILD66.md) · [Roadmap](docs/ROADMAP.md) · [Changelog](CHANGELOG.md)
+
+Die öffentliche Testversion wird über den geprüften GitHub-Actions-Ablauf für Build 69 verpackt.
