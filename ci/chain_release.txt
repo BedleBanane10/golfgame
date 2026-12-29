@@ -4,4 +4,4 @@
 2. Testmodus → Test neu starten. Auf die TEST-Kennzeichnung achten.
 3. Zwischen beiden Spielständen wechseln und die App neu öffnen.
 
-Bestehende 2D-Runden behalten ihre Regeln. Frühere 2.5D-Testläufe bleiben im Testmodus. Unsignierte ARM64-IPA für LiveContainer. Die persönliche Abnahme auf iPhone und iPad steht aus.
+Bestehende 2D-Runden behalten ihre Regeln. Frühere 2.5D-Testläufe bleiben im Testmodus. Unsignierte ARM64-Geräte-IPA für LiveContainer. Die persönliche Abnahme auf iPhone und iPad steht aus.

@@ -39,7 +39,12 @@ func test() -> void:
 	assert(ui.column.get_child(0).text=="Hilfe · Chain Reaction")
 	await press("Zurück")
 	await press("Zurück")
-	ui.developer_menu()
+	var tap = InputEventMouseButton.new()
+	tap.button_index = MOUSE_BUTTON_LEFT
+	tap.pressed = true
+	var version = ui.column.get_child(2)
+	for i in 7: version.gui_input.emit(tap)
+	assert(ui.developer)
 	await press("Sandbox")
 	await press("Visual Lab")
 	var lab := root.get_node("Pier")

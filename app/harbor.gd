@@ -183,6 +183,7 @@ func menu():
 	var art = preload("res://app/harbor_art.gd").new()
 	art.reduced = fx.reduced
 	column.add_child(art)
+	art.custom_minimum_size.y = 24
 	line("Hafengrün",32)
 	var version = line(build,13)
 	version.mouse_filter = Control.MOUSE_FILTER_STOP
