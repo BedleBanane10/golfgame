@@ -11,6 +11,15 @@ static func chain_play(ui):
 	ui.cr_controls.clear()
 	if ui.run.s.phase in ["VICTORY","DEFEAT"]:
 		ui.screen = "chain"
+		if ui.testing and not c.sandbox:
+			ui.line("Abbruch" if ui.run.s.abandoned else ("Sieg" if ui.run.s.phase=="VICTORY" else "Niederlage"),25)
+			if ui.settled:
+				ui.line("+%d Clubmarken · Clubkasse %d"%[ui.profile.reward(ui.run),ui.profile.balance()])
+				ui.menu_button("Zum Clubhaus",ui.test_menu)
+			else:
+				ui.line("Abschluss noch nicht bestätigt.")
+				ui.menu_button("Speichern wiederholen",ui.retry_result)
+			return
 		ui.line((ui.Catalog.text("hud.holed") if c.sandbox else ui.Catalog.text("hud.win")) if ui.run.s.phase=="VICTORY" else ui.Catalog.text("hud.loss"),25)
 		ui.line("%d Schläge · %d Münzen"%[ui.run.s.shots,ui.run.s.coins])
 		ui.bar()

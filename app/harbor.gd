@@ -142,7 +142,7 @@ func set_test(active):
 	if active:
 		normal_profile = profile
 		if not test_profile:
-			test_profile = preload("res://app/player_profile.gd").new("user://test-profile.v1","user://test-settings.cfg","user://test-hints.cfg")
+			test_profile = preload("res://app/club.gd").new()
 	testing = active
 	profile = test_profile if active else normal_profile
 	fx.profile = profile
@@ -213,16 +213,78 @@ func choose_resume(saved,legacy):
 
 func test_menu():
 	set_test(true)
+	run = null
 	clear()
 	screen = "chain"
-	line(ProjectSettings.get_setting("application/config/test_topic"),23)
-	line(ProjectSettings.get_setting("application/config/test_points"),15)
-	var saved = pilot_repo.resume()
-	if pilot_repo.completed: profile.complete(pilot_repo.completed)
-	if pilot_repo.warning: line(pilot_repo.warning,14)
-	if saved: menu_button("Testlauf fortsetzen",resume_cr.bind(saved))
-	if not pilot_repo.blocked: menu_button("Test neu starten",pilot_menu)
-	menu_button("Zurück",menu)
+	var saved = club_repo.resume()
+	var ready = profile.writable and not club_repo.blocked
+	if club_repo.completed and not profile.complete(club_repo.completed): ready = false
+	line("Clubhaus   /   Clubkasse · %d Marken"%profile.balance(),21)
+	var view = preload("res://app/club_view.gd").new()
+	view.restored = profile.repaired()
+	view.reduced = fx.reduced
+	column.add_child(view)
+	line(ProjectSettings.get_setting("application/config/test_points"),14)
+	line("Schuppen repariert · Sprungball bereit" if profile.repaired() else "Schuppen vernagelt · Sprungball gesperrt",16)
+	for store in [club_repo,profile]:
+		if store.warning: line(store.warning,13)
+	bar()
+	button("Zurück",menu)
+	if not ready:
+		button("Erneut prüfen",retry_club)
+		return
+	button("Ausrüstung",club_equipment)
+	if not profile.repaired(): button("Ausbau",upgrade)
+	if saved:
+		button("Fortsetzen",resume_cr.bind(saved))
+		button("Abbruch",confirm_end.bind(saved))
+	else: button("Run starten",pilot_menu)
+
+func retry_club():
+	test_profile = null
+	set_test(false)
+	test_menu()
+
+func club_equipment():
+	clear()
+	line("Ausrüstung · Startbälle",22)
+	var data = Catalog.get_data()
+	for id in data.balls:
+		var ball = data.balls[id]
+		line(("Sprungball (Schwimmball)" if id==profile.SHED.unlock else ball.name)+" · "+data.skills[ball.start].name+(" · Schuppen nötig" if not profile.available(id) else ""),15)
+	menu_button("Clubhaus",test_menu)
+
+func upgrade():
+	clear()
+	var shed = profile.SHED
+	line("Ausrüstungsschuppen reparieren?",22)
+	line("Schaltet den Sprungball für Clubstarts frei.")
+	line("Sieg +%d · Niederlage nach einer Bahn +%d"%[profile.RULES.VICTORY,profile.RULES.DEFEAT])
+	line("Kosten · %d Marken     Clubkasse · %d"%[shed.price,profile.balance()])
+	var missing = shed.price-profile.balance()
+	if missing>0: line("Fehlende Marken · %d"%missing)
+	bar()
+	button("Zurück",test_menu)
+	if missing<=0: button("Kauf bestätigen",repair)
+
+func repair():
+	profile.buy()
+	test_menu()
+
+func confirm_end(saved):
+	clear()
+	line("Run abbrechen? Dafür gibt es keine Clubmarken.")
+	bar()
+	button("Zurück",test_menu)
+	button("Abbruch bestätigen",end_club.bind(saved))
+
+func end_club(saved):
+	run = saved
+	if run.abandon(): retry_result()
+
+func retry_result():
+	save()
+	chain_play()
 
 func practice(legacy):
 	screen = "practice"
@@ -296,14 +358,18 @@ func begin(id):
 		save()
 		play()
 
+var settled := false
+
 func save():
+	settled = false
 	if run and run.chain:
 		if run.chain.sandbox: return
-		var target = (pilot_repo if testing else normal_repo) if run.dock_pilot else cr_repo
+		var target = (club_repo if testing else normal_repo) if run.dock_pilot else cr_repo
 		if not target.save(run):
 			pulse("Run konnte nicht gespeichert werden")
 		elif run.s.phase in ["VICTORY","DEFEAT"] and run.s.rules==7:
-			if not profile.complete(run): pulse(profile.warning)
+			settled = profile.complete(run)
+			if not settled: pulse(profile.warning)
 		return
 	if not repo.save(run):
 		repo.warning = "Speichern fehlgeschlagen"
@@ -344,7 +410,7 @@ func play():
 		button(job_text(job),choose.bind(job))
 		bar()
 		button("Karte",show_map)
-		button("Ausrüstung",equipment)
+		button("Ausrüstung",club_equipment)
 		button("Pause",pause_game)
 		return
 	if aim_course!=s.course:
@@ -639,7 +705,7 @@ func pause_game():
 	bar()
 	button("Fortsetzen",play)
 	button("Karte",show_map)
-	button("Ausrüstung",equipment)
+	button("Ausrüstung",club_equipment)
 	button("Einstellungen",settings.bind(true))
 	button("Menü",menu)
 	bar()
@@ -815,7 +881,7 @@ func offers():
 	if shop: button("Verlassen",choose.bind("leave"))
 	elif s.rules>=2: button("Fund ablehnen",choose.bind("decline"))
 	button("Karte",show_map)
-	button("Ausrüstung",equipment)
+	button("Ausrüstung",club_equipment)
 	button("Pause",pause_game)
 	if first: first.grab_focus()
 
@@ -1112,14 +1178,16 @@ var cr_seen := 0
 var cr_meter := []
 
 var cr_repo = Saves.new(Saves.CHAIN)
-var pilot_repo = Saves.new(Saves.PILOT)
+var club_repo = Saves.new(Saves.CLUB)
 
 func pilot_menu():
 	clear()
 	screen = "chain"
 	line("Flipperdock",23)
-	var store = pilot_repo if testing else normal_repo
-	if store.resume(): line("Die Ballwahl ersetzt die laufende Flipperdock-Runde.",14)
+	var store = club_repo if testing else normal_repo
+	if store.resume():
+		if testing: return test_menu()
+		line("Die Ballwahl ersetzt die laufende Flipperdock-Runde.",14)
 	bar()
 	button("Zurück",test_menu if testing else menu)
 	if store.blocked: return
@@ -1127,11 +1195,13 @@ func pilot_menu():
 	for i in balls.size():
 		if i%3==0: bar()
 		var id = balls.keys()[i]
-		button(balls[id].name,start_pilot.bind(id))
+		if testing and not profile.available(id): continue
+		button("Sprungball" if testing and id==profile.SHED.unlock else balls[id].name,start_pilot.bind(id))
 
 func start_pilot(id):
+	if testing and (not profile.available(id) or club_repo.resume() or club_repo.blocked): return
 	run = Run.new()
-	if run.start_foundation(id,randi(),"",true,testing):
+	if run.start_foundation(id,randi(),"",true,true):
 		save()
 		chain_play()
 

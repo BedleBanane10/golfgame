@@ -25,9 +25,9 @@ func test() -> void:
 	ui = Harbor.instantiate()
 	var path := ProjectSettings.globalize_path("user://menu-test-"+str(Time.get_ticks_usec()))
 	ui.cr_repo.path = path
-	ui.pilot_repo.path = path+".pilot"
+	ui.club_repo.path = path+".pilot"
 	ui.normal_repo.path = path+".normal"
-	ui.test_profile = ui.profile.get_script().new(path+".profile")
+	ui.test_profile = preload("res://app/club.gd").new(path+".profile")
 	assert(DirAccess.copy_absolute("res://tests/fixtures/chain50.bin",path)==OK)
 	assert(DirAccess.copy_absolute("res://tests/fixtures/chain49.bin",path+".bak")==OK)
 	var old := FileAccess.get_sha256(path)
@@ -56,13 +56,29 @@ func test() -> void:
 	assert(FileAccess.get_sha256(path)==old and FileAccess.get_sha256(path+".bak")==backup)
 	await press("Testmodus")
 	assert(ui.testing and ui.profile.path!=ui.normal_profile.path)
-	await press("Test neu starten")
+	for size in [Vector2i(640,360),Vector2i(780,360),Vector2i(640,480)]:
+		root.size = size
+		await process_frame
+		await process_frame
+		check_bounds()
+		await press("Ausrüstung")
+		check_bounds()
+		await press("Clubhaus")
+		await press("Ausbau")
+		check_bounds()
+		assert(not labels().has("Kauf bestätigen"))
+		await press("Zurück")
+	root.size = Vector2i(640,360)
+	await press("Run starten")
+	check_bounds()
+	assert(not labels().has("Sprungball"))
 	await press("Standardball")
 	assert(ui.column.get_child(0).text.begins_with("TEST"))
-	assert(ui.run.dock_pilot and ui.run.hole.ground and FileAccess.file_exists(ui.pilot_repo.path))
+	assert(ui.run.dock_pilot and ui.run.hole.ground and FileAccess.file_exists(ui.club_repo.path))
 	await press("Zurück")
 	await press("Testmodus")
-	await press("Testlauf fortsetzen")
+	check_bounds()
+	await press("Fortsetzen")
 	assert(ui.run.chain.contacts and ui.run.dock_pilot and ui.run.s.shots==0)
 	await press("Zurück")
 	assert(FileAccess.get_sha256(path)==old and FileAccess.get_sha256(path+".bak")==backup)
@@ -84,11 +100,24 @@ func test() -> void:
 	await press("Fortsetzen")
 	assert(ui.run.snapshot()==snapshot)
 	ui.menu()
-	var digest = FileAccess.get_sha256(ui.pilot_repo.path)
+	await press("Testmodus")
+	await press("Abbruch")
+	await press("Abbruch bestätigen")
+	await press("Zum Clubhaus")
+	assert(ui.profile.balance()==0 and labels().has("Run starten"))
+	ui.profile.config.set_value("club","tokens",2)
+	await press("Ausbau")
+	await press("Kauf bestätigen")
+	check_bounds()
+	await press("Run starten")
+	await press("Sprungball")
+	assert(ui.run.history[0][1]=="float" and "jump" in ui.run.chain.skills)
+	ui.menu()
+	var digest = FileAccess.get_sha256(ui.club_repo.path)
 	await press("Spielen")
 	await press("Standardball")
-	assert(not ui.testing and not ui.run.chain.contacts and ui.run.dock_pilot and ui.normal_repo.resume())
-	assert(FileAccess.get_sha256(ui.pilot_repo.path)==digest)
+	assert(not ui.testing and ui.run.chain.contacts and ui.run.dock_pilot and ui.normal_repo.resume())
+	assert(FileAccess.get_sha256(ui.club_repo.path)==digest)
 	ui.menu()
 	for size in [Vector2i(640,360),Vector2i(780,360),Vector2i(640,480)]:
 		root.size = size
@@ -101,3 +130,7 @@ func test() -> void:
 	assert(ui.run.snapshot()==snapshot)
 	print("CURRENT_MENU_OK")
 	quit()
+
+func check_bounds():
+	for b in buttons():
+		assert(b.size.y>=44 and root.get_visible_rect().encloses(b.get_global_rect()))

@@ -1,8 +1,8 @@
 # Von der Prüf-App bis zur Veröffentlichung
 
-## Build 61 · Persönliche Abnahme ausstehend
+## Build 63 · Clubhaus zur persönlichen Abnahme
 
-Build 60 ist persönlich abgenommen. Bis zur Abnahme von Menü, Moduswechsel und getrenntem Fortschritt auf iPhone und iPad keine weiteren Features. Physik und Bahnen bleiben auf Build 60.
+Menü (61) und Hindernisphysik (62) sind abgenommen. Latest ist Build 62. [Clubtest und Prüfprotokoll](BUILD_AND_RELEASE.md) für den ersten permanenten Ausbau. Weitere Ausbauten, Charaktere, Story und Bahnen warten auf persönliche Abnahme von Build 63.
 
 ## Aktuelle Roadmap · Designübergabe 16.12.2026
 Gültige Prioritäten ab Build 51. [Designrichtung und Zuständigkeiten](DESIGN_DIRECTION.md). Ältere Produktionsmengen und Phasen weiter unten dienen nur als historische Arbeitsannahmen. Keine Serienproduktion finaler Kursassets vor der 3D-Entscheidung.

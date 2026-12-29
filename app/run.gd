@@ -375,6 +375,7 @@ func replay(cmd: Array) -> bool:
 	if s.rules==7:
 		if history.is_empty():
 			return cmd.size()==4 and cmd[0] in ["foundation","dock_pilot","dock62"] and cmd[1] is String and cmd[2] is int and cmd[3] is String and cmd[3].length()==32 and cmd[3].is_valid_hex_number() and start_foundation(cmd[1],cmd[2],cmd[3],cmd[0]!="foundation",cmd[0]=="dock62")
+		if cmd==["choice","abandon"]: return abandon()
 		if cmd.size()==4 and cmd[0]=="choose" and cmd[1]==chain.route.current and cmd[2] is String and cmd[3] is String:
 			return chain_choice(cmd[2],cmd[3])
 		if cmd.size()==3 and cmd[0]=="bag" and cmd[1] is String and cmd[2] is String:

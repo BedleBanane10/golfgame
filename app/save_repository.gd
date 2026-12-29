@@ -3,6 +3,7 @@ extends RefCounted
 const Run = preload("res://app/run.gd")
 const CONTENT = 3
 const CHAIN = "user://chain_reaction.v1"
+const CLUB = "user://club-run.v1"
 const PILOT = "user://dock_pilot.v1"
 const NORMAL = "user://dock_normal.v1"
 const FORMAT = 8
@@ -15,7 +16,7 @@ var warning := ""
 var verified_digest := ""
 
 func _init(file := "user://harbor.v3"):
-	pilot = file in [PILOT,NORMAL]
+	pilot = file in [PILOT,NORMAL,CLUB]
 	experimental = file==CHAIN or pilot
 	path = ProjectSettings.globalize_path(file)
 

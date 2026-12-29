@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.24.0 · Build 63 · Test · Clubhaus
+
+Menü 61 und Hindernisphysik 62 persönlich abgenommen. Build 62 ist Latest. Neue normale Runs starten mit dock62, alte Replaybefehle bleiben unverändert. Separater Club mit Kasse, Abschlussbelegen, bestätigtem Schuppenkauf und Sprungball. Alte Testdateien bleiben archiviert. Keine neuen Bahnen, Items oder Simulationsänderungen.
+
 ## 0.23.2 · Build 62 · Test · Hindernisphysik
 
 Neue Testrunden verwenden projizierte Kollisionskonturen, korrigieren Restüberlappungen und markieren den ersten Kontakt innerhalb der bisherigen Reichweite. Die Vorschau simuliert auch 2D-Folgebahnen mit 120 Hz. Keine Änderung an der freigegebenen Basis.
