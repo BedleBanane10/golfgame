@@ -139,6 +139,9 @@ def export(target, output):
             destination = output / "Golf.ipa"  # Godot uses this stem for Golf.xcodeproj in project-only mode.
         (stage / "export_presets.cfg").write_text("\n".join(settings) + "\n", encoding="utf-8")
         run(godot, "--headless", "--path", stage, "--import")
+        if target == "ios" and os.environ.get("GOLF_PACK_ONLY") == "1":
+            run(godot, "--headless", "--path", stage, "--export-pack", name, output / "Golf.pck")
+            return
         run(godot, "--headless", "--path", stage, "--export-release", name, destination)
         expected = destination if target == "windows" else output / "Golf.xcodeproj/project.pbxproj"
         if not expected.is_file() or not expected.stat().st_size:

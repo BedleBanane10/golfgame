@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.29.0 · Build 69 · Test · Wanderflut
+
+Build 68 ist persönlich abgenommen und Latest. Regulär gelten beide Zonen mit Items und Bergung. Der Test kombiniert Stege, Zugänge, Gefälle und Fundorte je Seed. [Vertrag und Tests](docs/BUILD69.md)
+
 ## 0.28.0 · Build 68 · Test · Expeditionen
 
 Build 67 ist Latest. Die normale Expedition übernimmt Kampf und Bergung. Nur im Test führt bay.v3 zur Schrottküste mit zwei Upgradegelegenheiten, Risikoentscheidung und zonenübergreifender Rettung. [Testablauf](docs/BUILD68.md)

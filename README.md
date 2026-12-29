@@ -2,11 +2,11 @@
 
 | Stand | LiveContainer · ARM64 · unsigniert | Prüfsummen |
 |---|---|---|
-| [Freigegeben · Build 67](https://github.com/BedleBanane10/golfgame/releases/tag/v0.27.0-build.67) · Kampf und Bergung | [IPA 0.27.0](https://github.com/BedleBanane10/golfgame/releases/download/v0.27.0-build.67/Hafengruen-B67.ipa) | [SHA256](https://github.com/BedleBanane10/golfgame/releases/download/v0.27.0-build.67/SHA256SUMS.txt) |
-| [Test · Build 68](https://github.com/BedleBanane10/golfgame/releases/tag/v0.28.0-build.68) · Expeditionen | [IPA 0.28.0](https://github.com/BedleBanane10/golfgame/releases/download/v0.28.0-build.68/Hafengruen-B68.ipa) | [SHA256](https://github.com/BedleBanane10/golfgame/releases/download/v0.28.0-build.68/SHA256SUMS.txt) |
+| [Freigegeben · Build 68](https://github.com/BedleBanane10/golfgame/releases/tag/v0.28.0-build.68) · Expeditionen | [IPA 0.28.0](https://github.com/BedleBanane10/golfgame/releases/download/v0.28.0-build.68/Hafengruen-B68.ipa) | [SHA256](https://github.com/BedleBanane10/golfgame/releases/download/v0.28.0-build.68/SHA256SUMS.txt) |
+| [Test · Build 69](https://github.com/BedleBanane10/golfgame/releases/tag/v0.29.0-build.69) · Wanderflut | [IPA 0.29.0](https://github.com/BedleBanane10/golfgame/releases/download/v0.29.0-build.69/Hafengruen-B69.ipa) | [SHA256](https://github.com/BedleBanane10/golfgame/releases/download/v0.29.0-build.69/SHA256SUMS.txt) |
 
-**Spielen → Expedition** startet Kampf und Bergung aus dem persönlich abgenommenen Build 67. Hafenrunde und Clubkasse bleiben separat.
+**Spielen → Expedition** nutzt den persönlich abgenommenen Build 68 mit Gezeitenbucht und Schrottküste. Am Leuchtturm mit Bonus heimkehren oder mit Upgrade weiterziehen. Die Boje sichert Funde ohne Bonus. Bei Erschöpfung einen Fund retten.
 
-**Testmodus** führt über die Gezeitenbucht zur Schrottküste. Upgrade am türkisen Orb, Heimkehr mit Bonus oder Weiterziehen am Leuchtturm. Die Boje sichert alle Funde ohne Bonus. Keine Clubauszahlung.
+**Testmodus · Wanderflut** verschiebt Zugänge, Gefälle, Krabben und Fundorte pro Expedition. Kein Countdown. Seed im HUD, vier Prüfpunkte in der Pause. Separate Spielstände, keine Clubauszahlung.
 
-[Vier Prüfungen und Nachweise](docs/BUILD68.md) · [Controller und Touch](docs/BUILD66.md) · [Roadmap](docs/ROADMAP.md) · [Changelog](CHANGELOG.md)
+[Tests und Modulvertrag](docs/BUILD69.md) · [Controller und Touch](docs/BUILD66.md) · [Roadmap](docs/ROADMAP.md) · [Changelog](CHANGELOG.md)

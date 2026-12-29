@@ -47,12 +47,27 @@ var z := 0.0
 var vz := 0.0
 var impacts := 0
 
-func _init(key:=65,combat:=false, expedition:=false):
-	multi = expedition
+const Tide = preload("res://app/tide.gd")
+var tide := false
+var zones = ZONES
+
+func place_enemy():
+	crab.instance_id = zones[zone].enemy
+	crab.patrol_offset = zones[zone].offset
+	crab.pos += crab.patrol_offset
+	ball = zones[zone].spawn
+
+func _init(key:=65,combat:=false, expedition:=false, variable:=false):
+	tide = variable
+	multi = expedition or tide
 	if combat or multi: crab = Crab.new()
 	seed_id = key
 	shell = Vector2(61,32+key%6)
 	ball = Vector2(10,27)
+	if tide:
+		zones = Tide.world(key,ZONES)
+		shell = zones.bay.shell
+		place_enemy()
 	chain.s = {"phase":"AIM","shots":0,"gear":"plain","items":[]}
 	chain.skills = ["brake","boost"]
 	chain.equip()
@@ -109,11 +124,12 @@ func decide(id):
 				chain.stats.capacity.value += 1
 		if result=="upgrade":
 			defeated += int(crab.hp==0)
-			zone = ZONES[zone].next
+			zone = zones[zone].next
 			visited.append(zone)
 			stamina = mini(10,stamina+5)
 			crab = Crab.new()
 			ball = Vector2(10,34)
+			if tide: place_enemy()
 			chain.pickups.clear()
 		else:
 			cache_taken = true
@@ -148,7 +164,7 @@ func ability(id):
 	return true
 
 func tick():
-	var area = ZONES[zone]
+	var area = zones[zone]
 	var wall = area.wall
 	var old_ball = ball
 	var old_pos = Vector2.ZERO
@@ -201,7 +217,7 @@ func tick():
 			chain.s.phase = "REST"
 
 func predict(id,dir,p):
-	var sim = get_script().new(seed_id,false,multi)
+	var sim = get_script().new(seed_id,false,multi,tide)
 	sim.zone = zone
 	sim.bag = bag.duplicate()
 	sim.chain.stats = chain.stats.duplicate(true)
@@ -224,15 +240,18 @@ func checkpoint(path):
 	if not f: return false
 	var commands = history.duplicate()
 	if waiting: commands.append(["wait",waiting])
-	f.store_var([MULTI if multi else COMBAT if crab else RULE,seed_id,commands])
+	var data = [MULTI if multi else COMBAT if crab else RULE,seed_id,commands]
+	if tide: data = [Tide.VERSION,seed_id,commands,zones]
+	f.store_var(data)
 	f.flush()
 	var ok = f.get_error()==OK
 	f.close()
 	return ok and DirAccess.rename_absolute(ProjectSettings.globalize_path(path+".tmp"),ProjectSettings.globalize_path(path))==OK
 
 static func replay(data):
-	if not data is Array or data.size()!=3 or data[0] not in [RULE,COMBAT,MULTI] or not data[1] is int or not data[2] is Array or data[2].size()>200: return null
-	var sim = load("res://app/bay.gd").new(data[1],data[0]==COMBAT,data[0]==MULTI)
+	if not data is Array or data.is_empty() or data.size()!=(4 if data[0]==Tide.VERSION else 3) or data[0] not in [RULE,COMBAT,MULTI,Tide.VERSION] or not data[1] is int or not data[2] is Array or data[2].size()>200: return null
+	var sim = load("res://app/bay.gd").new(data[1],data[0]==COMBAT,data[0]==MULTI,data[0]==Tide.VERSION)
+	if sim.tide and sim.zones!=data[3]: return null
 	for cmd in data[2]:
 		if not cmd is Array: return null
 		if cmd.size()==3 and cmd[0] is String and cmd[1] is Vector2 and cmd[2] is float:

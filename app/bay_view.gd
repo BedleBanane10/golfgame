@@ -2,6 +2,7 @@ extends VBoxContainer
 signal closed
 const Bay = preload("res://app/bay.gd")
 var multi := false
+var tide := false
 var cursor := 0
 var combat := false
 var save_path = "user://gezeitenbucht.v1"
@@ -45,6 +46,17 @@ func _ready():
 		controls[id] = b
 	board.aim_changed.connect(aim)
 	# Continue an unfinished club round under its original rules.
+	if save_path=="user://club_bay.v3" and not FileAccess.file_exists(save_path):
+		for version in ["v2","v1"]:
+			var path = "user://club_bay."+version
+			if not FileAccess.file_exists(path): continue
+			var source = FileAccess.open(path,FileAccess.READ)
+			var run = Bay.replay(source.get_var()) if source else null
+			if run and not run.multi and not run.result:
+				save_path = path
+				multi = false
+				combat = run.crab!=null
+			break
 	if save_path=="user://club_bay.v2" and not FileAccess.file_exists(save_path) and FileAccess.file_exists("user://club_bay.v1"):
 		var legacy = FileAccess.open("user://club_bay.v1",FileAccess.READ)
 		var old = Bay.replay(legacy.get_var()) if legacy else null
@@ -55,12 +67,12 @@ func _ready():
 		var file = FileAccess.open(save_path,FileAccess.READ)
 		if file:
 			bay = Bay.replay(file.get_var())
-			if bay and ((bay.crab!=null)!=combat or bay.multi!=multi): bay = null
+			if bay and ((bay.crab!=null)!=combat or bay.multi!=multi or bay.tide!=tide): bay = null
 		if not bay:
 			warning = "Unbekannter Spielstand bleibt geschützt"
 			paused = true
 	else:
-		bay = Bay.new(randi(),combat,multi)
+		bay = Bay.new(randi(),combat,multi,tide)
 		if not bay.checkpoint(save_path): warning = "Speicherfehler"
 	board.hole = bay
 	refresh()
@@ -108,10 +120,11 @@ func action(id):
 			warning = "" if bay.checkpoint(save_path) else "Speicherfehler"
 		board.finish_pull(true)
 	elif id=="new" and bay.result:
-		if save_path=="user://club_bay.v1":
-			save_path = "user://club_bay.v2"
+		if save_path in ["user://club_bay.v1","user://club_bay.v2"]:
+			save_path = "user://club_bay.v3"
+			multi = true
 			combat = true
-		bay = Bay.new(randi(),combat,multi)
+		bay = Bay.new(randi(),combat,multi,tide)
 		board.hole = bay
 		warning = "" if bay.checkpoint(save_path) else "Speicherfehler"
 	elif paused or bay.result: return
@@ -229,8 +242,8 @@ func needs_choice():
 func names(items):
 	var labels = []
 	for id in items:
-		var label = Bay.FINDS[id]
-		if multi: label += " (%d)"%Bay.VALUES.get(id,1)
+		var label = Bay.FINDS[id.get_slice(":",0)]
+		if multi: label += " (%d)"%Bay.VALUES.get(id.get_slice(":",0),1)
 		labels.append(label)
 	return ", ".join(labels) if labels else "–"
 
@@ -252,7 +265,7 @@ func decision(status):
 	var label = ""
 	if needs_choice():
 		hud.text = "Erschöpft · Einen Fund retten · "+names(bay.finds)
-		label = Bay.FINDS[id]+" retten"
+		label = Bay.FINDS[id.get_slice(":",0)]+" retten"
 	elif bay.result=="route":
 		hud.text = status+"\nHeimkehr sichert alles + Bonus. Schrottküste mit Goldkern (Wert 4) und Upgrade · Ausdauer → %d (+5, max. 10). Bei Erschöpfung nur ein Fund."%mini(10,bay.stamina+5)
 		label = "Heimkehr + Bonus" if id=="home" else "Weiterziehen"
@@ -279,6 +292,7 @@ func refresh():
 		if bay and combat:
 			hud.text = "Pause · Gold links treffen · B Menü (letzter Ruhepunkt) "+warning
 			if multi: hud.text += "\n"+equipment()
+			if tide: hud.text += "\nWanderflut verschiebt Zugänge und Fundorte je Expedition · kein Zeitlimit.\n"+ProjectSettings.get_setting("application/config/test_points")
 			show_action("abort","Y Abbruch · Funde weg")
 		show_action("back","Zum Menü")
 		return
@@ -309,7 +323,7 @@ func refresh():
 		if using_pad: hud.text += "  A/× Neu · B/○ Menü"
 		show_action("new","Neue Bucht")
 		return
-	hud.text = ("TEST · "+Bay.ZONES[bay.zone].name+" · "+equipment()+"\n" if multi else "Gezeitenbucht   ")+status+" "+warning
+	hud.text = (("Wanderflut %d · "%bay.seed_id if tide else "")+Bay.ZONES[bay.zone].name+" · "+equipment()+"\n" if multi else "Gezeitenbucht   ")+status+" "+warning
 	if bay.state==Bay.State.AIM:
 		if using_pad: hud.text += "  Stick Ziel · LT/RT Kraft · ✚ Fein · LB/RB Club · A/× Schlag"
 		var selected = Bay.CLUBS.keys()[club]

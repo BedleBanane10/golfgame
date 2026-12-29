@@ -16,7 +16,8 @@ func _draw():
 	draw_rect(Rect2(Vector2.ZERO,size),Color("135469"))
 	draw_colored_polygon(quad(0,0,100,44,Vector2(0,6)),Color("b18a61"))
 	draw_colored_polygon(quad(0,0,100,44),Color("468663"))
-	var area = bay.ZONES[bay.zone]
+	var area = bay.zones[bay.zone]
+	if bay.tide: preload("res://app/tide_art.gd").paint(self,area,bay.seed_id)
 	var a = area.slope.position
 	var b = area.slope.end
 	draw_colored_polygon(quad(a.x,a.y,b.x,b.y),Color("35705c"))
@@ -24,10 +25,10 @@ func _draw():
 	for i in range(int(area.wall.a.y),int(area.wall.b.y)+1,2):
 		var pos = project(Vector2(area.wall.a.x,i))
 		draw_circle(pos,view_scale*2,Color("663f36"))
-		draw_circle(pos+Vector2.UP*area.wall.height*view_scale,view_scale*1.85,Color("ce9863"))
+		draw_circle(pos+Vector2.UP*area.wall.height*view_scale,view_scale*1.85,Color("ae7951") if bay.tide else Color("ce9863"))
 	if bay.zone=="bay":
 		caption(Vector2(19,9),"Nordweg")
-		caption(Vector2(44,16),"Steg")
+		caption(area.wall.a+Vector2.DOWN,"Steg")
 		if not bay.found:
 			draw_circle(project(bay.shell),view_scale*2,Color("ffd984"))
 			caption(bay.shell,"Muschel")
@@ -36,11 +37,11 @@ func _draw():
 			if bay.multi: caption(bay.CACHE,"Upgrade")
 	else:
 		caption(Vector2(23,40),"Südweg")
-		caption(Vector2(48,27),"Hochsteg")
-		for id in area.loot:
-			if id not in bay.finds:
-				draw_circle(project(area.loot[id]),view_scale*2,Color.GOLD)
-				caption(area.loot[id],bay.FINDS[id])
+		caption(area.wall.b+Vector2.DOWN,"Hochsteg")
+	for id in area.loot:
+		if id not in bay.finds:
+			draw_circle(project(area.loot[id]),view_scale*2,Color.GOLD)
+			caption(area.loot[id],bay.FINDS[id.get_slice(":",0)])
 	if bay.level("mag"):
 		draw_arc(project(bay.ball),bay.radius()*view_scale,0,TAU,48,Color.CYAN,2)
 	for id in area.exits:

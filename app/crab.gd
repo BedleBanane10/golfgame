@@ -5,6 +5,8 @@ const SPEC = {"id":"scrap_crab.v1","hp":5,"radius":3.0,"height":2.4,"loot":"bras
 const HIT = {"id":"shell_hit.v1","base":1,"strong":24.0,"weak":Vector2.LEFT,"cone":0.86,"bonus":1,"cap":3}
 const R = SPEC.radius+1.0
 var hp = SPEC.hp
+var patrol_offset := Vector2.ZERO
+var instance_id := "scrap_crab.v1"
 var pos := Vector2(29,28)
 var clock := 0
 var flash := 0
@@ -24,7 +26,7 @@ func advance(ball,rolling):
 	clock += 1
 	flash = maxi(0,flash-1)
 	cooldown = maxi(0,cooldown-1)
-	var target = Vector2(29,24+absf((clock+120)%480-240)/30.0)
+	var target = patrol_offset+Vector2(29,24+absf((clock+120)%480-240)/30.0)
 	var next = pos.move_toward(target,0.04)+recoil
 	recoil = recoil.move_toward(Vector2.ZERO,0.006)
 	if not rolling and next.distance_to(ball)<R:
