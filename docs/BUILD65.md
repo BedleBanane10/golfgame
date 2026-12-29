@@ -1,5 +1,7 @@
 # Hafengrün · Build 65 · Test · Erkundung
 
+Persönlich abgenommen. Build 66 ist die freigegebene Folgeversion.
+
 **Basis** ist v0.25.0-build.64 plus Wartung aus PR #19. Spielen verwendet weiterhin das normale Profil, nun mit Ausbau, Aufträgen und Werkstatt. Für einen Vergleich vorher und nachher normalen Fortschritt und Clubkasse prüfen. Frühere Testclubdaten bleiben am bisherigen Ort, ohne Import oder sichtbaren Einstieg in Build 65. Für deren Fortsetzung die bisherige Version mit demselben Datenverzeichnis verwenden.
 
 ## Vier Prüfungen

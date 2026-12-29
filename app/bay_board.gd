@@ -40,7 +40,38 @@ func _draw():
 		draw_line(pos,pos+Vector2.UP*22,Color.WHITE,2)
 		draw_rect(Rect2(pos+Vector2(0,-23),Vector2(13,8)),Color.CORAL if id=="main.v1" else Color.GOLD)
 		caption(bay.EXITS[id]+Vector2(0,8),"Leuchtturm" if id=="main.v1" else "Boje")
+	if bay.crab: draw_crab(bay)
 	for pt in trail:
 		draw_circle(project(pt[0])+Vector2.UP*pt[1]*view_scale,2,Color.GOLD if pt[1]>0 else Color.WHITE)
 	draw_circle(project(bay.ball),6,Color(0,0,0,0.4))
 	draw_circle(project(bay.ball)+Vector2.UP*(4+bay.z*view_scale),6,Color.WHITE)
+
+func draw_crab(bay):
+	var c = bay.crab
+	var p = project(c.pos)
+	var r = c.SPEC.radius*view_scale
+	if not c.hp:
+		if c.SPEC.loot not in bay.finds:
+			draw_circle(p,r*0.55,Color.GOLD)
+			caption(c.pos,"Messing")
+		caption(c.pos+Vector2.DOWN*6,"Besiegt")
+		return
+	var color = Color.CORAL
+	var label = "Patrouille"
+	if c.warning:
+		label = "Stoß!"
+		color = Color.RED
+		draw_arc(p,c.SPEC.reach*view_scale,0,TAU,48,color,3)
+	elif c.flash:
+		color = Color.WHITE if c.damage==1 else Color.GOLD
+		label = "Treffer −%d"%c.damage
+	for side in [-1,1]:
+		var claw = p+Vector2(side,-0.6)*r
+		draw_line(p,claw,color,4)
+		draw_circle(claw,r*0.38,color)
+		draw_circle(claw,r*0.17,Color.BLACK)
+	draw_circle(p,r,color)
+	for side in [-1,1]: draw_circle(p+Vector2(0.36*side,-0.22)*r,r*0.14,Color.BLACK)
+	draw_arc(p,r,PI-acos(c.HIT.cone),PI+acos(c.HIT.cone),16,Color.GOLD,6)
+	caption(c.pos+Vector2.UP*5,label)
+	caption(c.pos+Vector2.DOWN*8,"Krabbe %d/5"%c.hp)

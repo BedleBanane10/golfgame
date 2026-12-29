@@ -1,0 +1,72 @@
+extends RefCounted
+const Sweep = preload("res://app/sweep.gd")
+const SPEC = {"id":"scrap_crab.v1","hp":5,"radius":3.0,"height":2.4,"loot":"brass.v1",
+	"reach":9.0,"warning":42,"push":14.0}
+const HIT = {"id":"shell_hit.v1","base":1,"strong":24.0,"weak":Vector2.LEFT,"cone":0.86,"bonus":1,"cap":3}
+const R = SPEC.radius+1.0
+var hp = SPEC.hp
+var pos := Vector2(29,28)
+var clock := 0
+var flash := 0
+var damage := 0
+var warning := 0
+var cooldown := 0
+var touching := false
+var recoil := Vector2.ZERO
+
+func copy():
+	var other = get_script().new()
+	for key in get_property_list():
+		if key.usage & PROPERTY_USAGE_SCRIPT_VARIABLE: other.set(key.name,get(key.name))
+	return other
+
+func advance(ball,rolling):
+	clock += 1
+	flash = maxi(0,flash-1)
+	cooldown = maxi(0,cooldown-1)
+	var target = Vector2(29,24+absf((clock+120)%480-240)/30.0)
+	var next = pos.move_toward(target,0.04)+recoil
+	recoil = recoil.move_toward(Vector2.ZERO,0.006)
+	if not rolling and next.distance_to(ball)<R:
+		next = ball+(next-ball).normalized()*(R+0.001)
+	pos = next
+	if pos.distance_to(ball)>R+0.08: touching = false
+	if not rolling: warning = 0
+
+func collide(b,old_ball,old_pos):
+	if b.z>SPEC.height:
+		touching = false
+		warning = 0
+		return
+	var offset = old_ball-old_pos
+	var step = b.ball-pos-offset
+	var t = Sweep.circle(offset,step,R)
+	var delta = b.ball-pos
+	if t<=1 or delta.length()<R:
+		var n = (offset+step*t if t<=1 else delta).normalized()
+		if n==Vector2.ZERO: n = Vector2.LEFT
+		b.ball = pos+n*(R+0.001)
+		var impact = -b.velocity.dot(n)
+		if impact>0: b.velocity += n*impact*1.62
+		if not touching and impact>0:
+			damage = mini(HIT.cap,HIT.base+int(impact>=HIT.strong)+HIT.bonus*int(n.dot(HIT.weak)>=HIT.cone))
+			hp = maxi(0,hp-damage)
+			recoil = -n*(0.08+damage*0.03)
+			flash = 32
+			warning = 0
+			b.record(HIT.id,SPEC.id,damage)
+			if hp==0:
+				b.record("defeat",SPEC.id)
+				b.record("drop",SPEC.loot)
+		touching = true
+	elif delta.length()>SPEC.reach:
+		warning = 0
+	elif not cooldown and not flash:
+		if not warning: warning = SPEC.warning
+		else:
+			warning -= 1
+			if not warning:
+				b.velocity += delta.normalized()*SPEC.push
+				b.stamina = maxi(0,b.stamina-1)
+				cooldown = 240
+				b.record("push",SPEC.id)

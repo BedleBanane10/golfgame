@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.27.0 · Build 67 · Test · Kampf und Bergung
+
+Builds 65 und 66 persönlich abgenommen. Build 66 ist Latest. Clubexpedition mit bay.v1, getrenntes bay.v2 mit patrouillierender Schrottkrabbe, Aufprallschaden, Messing und Rettungswahl. [Prüfungen](docs/BUILD67.md)
+
 ## 0.26.1 · Build 66 · Test · Controllersteuerung
 
 Gezeitenbucht mit analoger Kraftsteuerung, direktem Stickziel, Feinjustierung und Kraftleiste. Build 64 bleibt Normalmodus. [Testanleitung](docs/BUILD66.md)

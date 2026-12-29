@@ -1,6 +1,7 @@
 extends VBoxContainer
 signal closed
 const Bay = preload("res://app/bay.gd")
+var combat := false
 var save_path = "user://gezeitenbucht.v1"
 const Pad = preload("res://app/bay_pad.gd")
 var pad = Pad.new()
@@ -31,7 +32,7 @@ func _ready():
 	Input.joy_connection_changed.connect(connection)
 	add_child(board)
 	add_child(row)
-	for id in Bay.CLUBS.keys()+["hit","brake","boost","pause","back","new"]:
+	for id in Bay.CLUBS.keys()+["hit","brake","boost","pause","back","new","abort","first","second"]:
 		var b = Button.new()
 		b.focus_mode = FOCUS_NONE
 		b.add_theme_font_size_override("font_size",13)
@@ -43,12 +44,14 @@ func _ready():
 	board.aim_changed.connect(aim)
 	if FileAccess.file_exists(save_path):
 		var file = FileAccess.open(save_path,FileAccess.READ)
-		if file: bay = Bay.replay(file.get_var())
+		if file:
+			bay = Bay.replay(file.get_var())
+			if bay and (bay.crab!=null)!=combat: bay = null
 		if not bay:
 			warning = "Unbekannter Spielstand bleibt geschützt"
 			paused = true
 	else:
-		bay = Bay.new(randi())
+		bay = Bay.new(randi(),combat)
 		if not bay.checkpoint(save_path): warning = "Speicherfehler"
 	board.hole = bay
 	refresh()
@@ -65,12 +68,26 @@ func action(id):
 		closed.emit()
 		return
 	if not bay: return
+	if paused and combat and id=="abort":
+		if DirAccess.remove_absolute(ProjectSettings.globalize_path(save_path))==OK: closed.emit()
+		else:
+			warning = "Speicherfehler"
+			refresh()
+		return
+	if needs_choice():
+		var index = ["first","second"].find(id)
+		if index>=0 and index<bay.finds.size() and bay.rescue(bay.finds[index]):
+			warning = "" if bay.checkpoint(save_path) else "Speicherfehler"
+			refresh()
+		return
 	if bay.result and id=="hit": id = "new"
 	if id=="pause" and not bay.result:
 		paused = not paused
+		if paused and combat and bay.state==Bay.State.AIM:
+			warning = "" if bay.checkpoint(save_path) else "Speicherfehler"
 		board.finish_pull(true)
 	elif id=="new" and bay.result:
-		bay = Bay.new(randi())
+		bay = Bay.new(randi(),combat)
 		board.hole = bay
 		warning = "" if bay.checkpoint(save_path) else "Speicherfehler"
 	elif paused or bay.result: return
@@ -100,7 +117,9 @@ func connection(id,_connected):
 		pad = Pad.new()
 
 func _notification(what):
-	if what==NOTIFICATION_APPLICATION_FOCUS_OUT: pad.cancel()
+	if what==NOTIFICATION_APPLICATION_FOCUS_OUT:
+		pad.cancel()
+		if combat and bay and not paused and not bay.result: action("pause")
 
 func _process(dt):
 	if can_aim() and pad.advance(dt,board): update_preview()
@@ -136,6 +155,12 @@ func _input(event):
 		return
 	if board.pointer!=board.NONE and id!="pause": return
 	using_pad = true
+	if needs_choice() and id in ["slot1","slot2"]:
+		action("first" if id=="slot1" else "second")
+		return
+	if paused and combat and id=="slot2":
+		action("abort")
+		return
 	if id in Pad.STEPS:
 		if not can_aim() or pad.repeats.has(id): return
 		pad.repeats[id] = 0.0
@@ -153,20 +178,34 @@ func _input(event):
 		action(id)
 
 func _physics_process(_dt):
-	if paused or not bay or bay.state!=Bay.State.ROLL: return
+	if paused or not bay or bay.result: return
+	if bay.state==Bay.State.AIM:
+		if combat and bay.crab.hp:
+			bay.tick()
+			if bay.waiting%6==0: update_preview()
+		return
+	var count = bay.events.size()
 	var energy = bay.chain.energy
 	bay.tick()
 	board.queue_redraw()
 	if bay.state!=Bay.State.ROLL:
 		warning = "" if bay.checkpoint(save_path) else "Speicherfehler"
 		refresh()
-	elif energy!=bay.chain.energy: refresh()
+	elif count!=bay.events.size() or energy!=bay.chain.energy: refresh()
 
 func show_action(id,title,enabled=true):
 	var b = controls[id]
 	b.text = title
 	b.visible = true
 	b.disabled = not enabled
+
+func needs_choice():
+	return combat and bay and bay.result=="empty" and bay.finds.size()>0 and bay.secured.is_empty()
+
+func names(items):
+	var labels = []
+	for id in items: labels.append(Bay.FINDS[id])
+	return ", ".join(labels) if labels else "–"
 
 func refresh():
 	for b in controls.values(): b.hide()
@@ -179,17 +218,31 @@ func refresh():
 		hud.text = "Pause · Nordweg oder Steg? Muschel finden und einlochen.   "+warning
 		if using_pad: hud.text += "  Options Weiter · B/○ Menü" if bay else "  B/○ Menü"
 		if bay: show_action("pause","Weiter")
+		if bay and combat:
+			hud.text = "Pause · Gold links treffen · B Menü (letzter Ruhepunkt) "+warning
+			show_action("abort","Y Abbruch · Funde weg")
 		show_action("back","Zum Menü")
 		return
 	var status = "Ausdauer %d   Energie %d   Muschel %d/1"%[bay.stamina,bay.chain.energy,int(bay.found)]
+	if combat:
+		status = "Ausdauer %d · Energie %d · Ungesichert %s"%[bay.stamina,bay.chain.energy,names(bay.finds)]
+		if bay.result:
+			var title = {"empty":"Erschöpft","main.v1":"Hauptloch","side.v1":"Nebenloch"}[bay.result]
+			hud.text = "%s · Besiegt %d · Gefunden %s · %s %s "%[title,int(bay.crab.hp==0),names(bay.finds),"Gerettet" if bay.result=="empty" else "Gesichert",names(bay.secured)]+warning
+			show_action("back","Zum Menü")
+			if needs_choice():
+				for i in bay.finds.size():
+					show_action(["first","second"][i],["X ","Y "][i]+Bay.FINDS[bay.finds[i]]+" retten")
+			else: show_action("new","A Neue Bucht")
+			return
 	if bay.result:
-		var outcome = {"main.v1":"Hauptloch · +1 Testbonus","side.v1":"Nebenloch · sicher","empty":"Erschöpft · Rettung offen"}[bay.result]
+		var outcome = {"main.v1":"Hauptloch","side.v1":"Nebenloch · sicher","empty":"Erschöpft"}[bay.result]
 		hud.text = outcome+(" · Geborgen " if bay.result!="empty" else " · Gefunden ")+str(int(bay.found))+" · Rest-Ausdauer "+str(bay.stamina)+" "+warning
 		show_action("back","Zum Menü")
 		if using_pad: hud.text += "  A/× Neu · B/○ Menü"
 		show_action("new","Neue Bucht")
 		return
-	hud.text = "TEST · Gezeitenbucht   "+status+" "+warning
+	hud.text = ("TEST · Prognose   " if combat else "Gezeitenbucht   ")+status+" "+warning
 	if bay.state==Bay.State.AIM:
 		if using_pad: hud.text += "  Stick Ziel · LT/RT Kraft · ✚ Fein · LB/RB Club · A/× Schlag"
 		var selected = Bay.CLUBS.keys()[club]

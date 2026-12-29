@@ -56,6 +56,19 @@ func test() -> void:
 	assert(FileAccess.get_sha256(path)==old and FileAccess.get_sha256(path+".bak")==backup)
 	await press("Testmodus")
 	assert(ui.screen=="bay")
+	var expedition = ui.column.get_child(0)
+	assert(expedition.combat and expedition.bay.crab)
+	var combat_path = expedition.save_path
+	expedition.closed.emit()
+	await process_frame
+	await press("Spielen")
+	await press("Expedition")
+	expedition = ui.column.get_child(0)
+	assert(not expedition.bay.crab and expedition.save_path!=combat_path)
+	expedition.closed.emit()
+	await process_frame
+	await press("Zurück")
+	await press("Testmodus")
 	ui.column.get_child(0).closed.emit()
 	await process_frame
 	ui.set_test(true)

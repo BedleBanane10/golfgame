@@ -210,11 +210,13 @@ func choose_resume(saved,legacy):
 	menu_button("2D-Runde",resume_cr.bind(legacy))
 	menu_button("Zurück",menu)
 
-func test_menu():
+func test_menu(combat=true):
 	clear()
 	screen = "bay"
 	var bay = preload("res://app/bay_view.gd").new()
-	bay.closed.connect(menu)
+	bay.combat = combat
+	bay.save_path = "user://combat.v2" if combat else "user://club_bay.v1"
+	bay.closed.connect(menu if combat else club_home)
 	column.add_child(bay)
 
 func club_home():
@@ -242,6 +244,7 @@ func club_home():
 	if not ready:
 		button("Erneut prüfen",retry_club)
 		return
+	if not testing: button("Expedition",test_menu.bind(false))
 	button("Ausrüstung",club_equipment)
 	button("Ausbau",upgrade)
 	if saved:
