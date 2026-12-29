@@ -24,3 +24,9 @@ Eine Zone mit Platzhaltern. Der Seed variiert nur die Muschelposition. Keine Wan
 [Prüfbefehle](BUILD_AND_RELEASE.md) mit Godot 4.7.2 unter Linux. Headless-Import und Start, Inhaltsprüfung, 23 Python-Tests und 34 GDScript-Suiten bestanden. LAB_OK und SHOT_REPLAY_DONE mit null Fehlern bei 30, 60 und 120 FPS für die bestehenden QA-Szenarien. TOUCH_SEQUENCES passed. tests/bay.gd prüft separat beide Routen, Kosten, Vorschau-Endpunkte, hohen und niedrigen Flug, Fund, letzte Ausdauer, Energie, gespeicherte Befehle und synthetische Eingaben. Keine Geräteprüfung.
 
 Der iOS-Projektexport warnte vor einer fehlenden Boot-Splash-Eigenschaft und vor dem fehlenden macOS-Xcode-Build. ci/livecontainer.py hat das Datenpaket mit der geprüften unsignierten Laufzeit kombiniert und die IPA inklusive ARM64, Plattform, Version und Pack geprüft. Die lokale IPA vor dem separaten CI-Build hat SHA-256 d1e6d18a15dedd9693b16773c125d215270cfeab5c39c5454b7054b54342498b.
+
+## GitHub Release
+
+[CI-Lauf 52473922556](https://github.com/BedleBanane10/golfgame/actions/runs/52473922556) für fbfa738 hat separat gebaut und veröffentlicht. Die vier direkten README-Downloads wurden erneut abgerufen und beide Prüfsummen bestätigt. Die heruntergeladene Build-65-IPA bestand zusätzlich die Archiv-, Versions-, iOS- und ARM64-Prüfung. Nur IPA und SHA256SUMS.txt im Prerelease. Build 64 bleibt Latest.
+
+Veröffentlichte SHA-256 für Hafengruen-B65.ipa `913f802f9a3c9a2535e0201bc2aad29d2cf9f7717fcf7f5e4a853fc105a7828b`

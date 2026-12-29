@@ -8,4 +8,6 @@
 
 **Testmodus · Gezeitenbucht** startet oder lädt die Expedition am letzten Ruhepunkt. Ziehen, loslassen und Abschlag bestätigen. Ausdauer 10, Putter 1, Wedge 2, Driver 3. Rechts oben führt der Nordweg zur Boje. Über den Steg geht es zur Muschel am Gefälle und zum Leuchtturm. Keine Clubauszahlung.
 
+[Release-Prüfung](https://github.com/BedleBanane10/golfgame/actions/runs/52473922556) bestanden. Beide IPA-Downloads und Prüfsummen bestätigt. Native Geräteabnahme und Bildzeitmessung für Build 65 offen.
+
 [Bedienung, Tests und Grenzen](docs/BUILD65.md) · [Roadmap](docs/ROADMAP.md) · [Changelog](CHANGELOG.md)
