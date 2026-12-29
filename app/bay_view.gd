@@ -3,6 +3,11 @@ signal closed
 const Bay = preload("res://app/bay.gd")
 var multi := false
 var tide := false
+var graphics := false
+var mixer
+var vitals
+var stamina_text
+var energy_text
 var cursor := 0
 var combat := false
 var save_path = "user://gezeitenbucht.v1"
@@ -22,6 +27,43 @@ var warning := ""
 
 func _ready():
 	size_flags_vertical = SIZE_EXPAND_FILL
+	if graphics:
+		board.free()
+		board = preload("res://app/coast/board.gd").new()
+		mixer = HBoxContainer.new()
+		add_child(mixer)
+		for title in ["Effekte","Meer"]:
+			var label = Label.new()
+			label.text = title
+			mixer.add_child(label)
+			var slider = HSlider.new()
+			slider.size_flags_horizontal = SIZE_EXPAND_FILL
+			slider.custom_minimum_size = Vector2(90,44)
+			slider.value = 65 if title=="Effekte" else 25
+			slider.value_changed.connect(adjust.bind(title))
+			mixer.add_child(slider)
+		var low = CheckButton.new()
+		low.text = "Weniger Effekte"
+		low.toggled.connect(func(on): board.reduced = on)
+		mixer.add_child(low)
+		vitals = HBoxContainer.new()
+		vitals.alignment = BoxContainer.ALIGNMENT_CENTER
+		add_child(vitals)
+		stamina_text = Label.new()
+		stamina_text.add_theme_color_override("font_color",Color("e9b44d"))
+		vitals.add_child(stamina_text)
+		var bolt = TextureRect.new()
+		bolt.texture = preload("res://app/coast/icons/energie.png")
+		bolt.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		bolt.custom_minimum_size = Vector2(24,24)
+		vitals.add_child(bolt)
+		energy_text = Label.new()
+		energy_text.add_theme_color_override("font_color",Color("4ce8e3"))
+		vitals.add_child(energy_text)
+		hud.add_theme_color_override("font_color",Color("fff0cf"))
+		var fill = StyleBoxFlat.new()
+		fill.bg_color = Color("e9b44d")
+		meter.add_theme_stylebox_override("fill",fill)
 	add_child(hud)
 	hud.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hud.add_theme_font_size_override("font_size",14)
@@ -31,6 +73,12 @@ func _ready():
 	meter.step = 0.0
 	meter.custom_minimum_size.y = 22
 	meter.show_percentage = true
+	if graphics:
+		var power = Label.new()
+		power.text = "  Kraft"
+		power.add_theme_color_override("font_outline_color",Color("073b46"))
+		power.add_theme_constant_override("outline_size",4)
+		meter.add_child(power)
 	board.pull_started.connect(touch)
 	Input.joy_connection_changed.connect(connection)
 	add_child(board)
@@ -44,8 +92,25 @@ func _ready():
 		b.pressed.connect(action.bind(id))
 		row.add_child(b)
 		controls[id] = b
+		if graphics and id in Bay.CLUBS.keys()+["brake","boost"]:
+			var icon = {"brake":"bremse","boost":"schub"}.get(id,id.get_slice(".",0))
+			b.icon = load("res://app/coast/icons/"+icon+".png")
+			b.add_theme_constant_override("icon_max_width",26)
+			b.add_theme_color_override("font_color",Color("fff0cf"))
 	board.aim_changed.connect(aim)
 	# Continue an unfinished club round under its original rules.
+	if save_path=="user://club_bay.v4" and not FileAccess.file_exists(save_path):
+		for version in ["v3","v2","v1"]:
+			var path = "user://club_bay."+version
+			if not FileAccess.file_exists(path): continue
+			var source = FileAccess.open(path,FileAccess.READ)
+			var run = Bay.replay(source.get_var()) if source else null
+			if run and not run.result:
+				save_path = path
+				tide = run.tide
+				multi = run.multi
+				combat = run.crab!=null
+			break
 	if save_path=="user://club_bay.v3" and not FileAccess.file_exists(save_path):
 		for version in ["v2","v1"]:
 			var path = "user://club_bay."+version
@@ -120,19 +185,22 @@ func action(id):
 			warning = "" if bay.checkpoint(save_path) else "Speicherfehler"
 		board.finish_pull(true)
 	elif id=="new" and bay.result:
-		if save_path in ["user://club_bay.v1","user://club_bay.v2"]:
-			save_path = "user://club_bay.v3"
+		if save_path.begins_with("user://club_bay."):
+			tide = true
+			save_path = "user://club_bay.v4"
 			multi = true
 			combat = true
 		bay = Bay.new(randi(),combat,multi,tide)
 		board.hole = bay
 		warning = "" if bay.checkpoint(save_path) else "Speicherfehler"
 	elif paused or bay.result: return
-	elif id in bay.chain.skills: bay.ability(id)
+	elif id in bay.chain.skills:
+		if bay.ability(id) and graphics: board.cue(id,bay.ball)
 	elif bay.state==Bay.State.AIM:
 		match id:
 			"hit":
-				if board.pointer==board.NONE: bay.launch(Bay.CLUBS.keys()[club],board.direction,board.power_fraction)
+				if board.pointer==board.NONE and bay.launch(Bay.CLUBS.keys()[club],board.direction,board.power_fraction) and graphics:
+					board.cue(Bay.CLUBS.keys()[club].get_slice(".",0),bay.ball)
 			"prev","next": club = posmod(club+(1 if id=="next" else -1),3)
 			_: if id in Bay.CLUBS: club = Bay.CLUBS.keys().find(id)
 	if not can_aim(): pad.cancel()
@@ -223,7 +291,20 @@ func _physics_process(_dt):
 		return
 	var count = bay.events.size()
 	var energy = bay.chain.energy
+	var height = bay.z
+	var orb_taken = bay.chain.gone.has("orb.v1")
 	bay.tick()
+	if graphics:
+		if not orb_taken and bay.chain.gone.has("orb.v1"): board.cue("pickup",bay.ball)
+		if bay.crab.warning==bay.crab.SPEC.warning: board.cue("warning",bay.crab.pos)
+		if height>0 and bay.z==0: board.cue("land",bay.ball)
+		if bay.result in ["route","main.v1","side.v1"]: board.cue("exit",bay.ball)
+		for i in range(count,bay.events.size()):
+			var e = bay.events[i]
+			match e[1]:
+				"shell_hit.v1": board.cue("hit",bay.crab.pos,e[3])
+				"push","defeat": board.cue(e[1],bay.crab.pos)
+				"pickup": board.cue("pickup",bay.ball)
 	board.queue_redraw()
 	if bay.state!=Bay.State.ROLL:
 		warning = "" if bay.checkpoint(save_path) else "Speicherfehler"
@@ -278,7 +359,20 @@ func decision(status):
 	show_action("next","› RB")
 	show_action("back","B Menü")
 
+func adjust(value,title):
+	if title=="Meer": board.ambient.volume_db = linear_to_db(maxf(0.00001,value/100.0))
+	else: board.volume = value/100.0
+
 func refresh():
+	if graphics:
+		mixer.visible = paused
+		vitals.visible = bay!=null and not paused and not bay.result
+		if vitals.visible:
+			stamina_text.text = "Ausdauer %d    "%bay.stamina
+			energy_text.text = "Energie %d"%bay.chain.energy
+			for id in controls:
+				controls[id].icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
+				controls[id].add_theme_constant_override("icon_max_width",20 if size.x<730 else 26)
 	for b in controls.values(): b.hide()
 	board.trail = []
 	board.queue_redraw()
@@ -292,7 +386,7 @@ func refresh():
 		if bay and combat:
 			hud.text = "Pause · Gold links treffen · B Menü (letzter Ruhepunkt) "+warning
 			if multi: hud.text += "\n"+equipment()
-			if tide: hud.text += "\nWanderflut verschiebt Zugänge und Fundorte je Expedition · kein Zeitlimit.\n"+ProjectSettings.get_setting("application/config/test_points")
+			if graphics: hud.text += "\nWanderflut verschiebt Zugänge und Fundorte je Expedition · kein Zeitlimit.\n"+ProjectSettings.get_setting("application/config/test_points")
 			show_action("abort","Y Abbruch · Funde weg")
 		show_action("back","Zum Menü")
 		return
@@ -323,6 +417,7 @@ func refresh():
 		if using_pad: hud.text += "  A/× Neu · B/○ Menü"
 		show_action("new","Neue Bucht")
 		return
+	if graphics: status = "Funde · "+names(bay.finds)
 	hud.text = (("Wanderflut %d · "%bay.seed_id if tide else "")+Bay.ZONES[bay.zone].name+" · "+equipment()+"\n" if multi else "Gezeitenbucht   ")+status+" "+warning
 	if bay.state==Bay.State.AIM:
 		if using_pad: hud.text += "  Stick Ziel · LT/RT Kraft · ✚ Fein · LB/RB Club · A/× Schlag"
@@ -333,7 +428,7 @@ func refresh():
 		update_preview()
 		show_action("hit","Abschlag",not board.trail.is_empty())
 	elif using_pad: hud.text += "  X/□ Bremse · Y/△ Schub"
-	for id in bay.chain.skills: show_action(id,bay.chain.cfg.skills[id].name,bay.chain.can(bay,id))
+	for id in bay.chain.skills: show_action(id,bay.chain.cfg.skills[id].name+(" "+str(int(bay.chain.cfg.skills[id].cost)) if graphics else ""),bay.chain.can(bay,id))
 	show_action("pause","Options" if using_pad else "Pause")
 
 func update_preview():

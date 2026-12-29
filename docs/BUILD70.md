@@ -1,0 +1,21 @@
+# Grafiktest 0.30.0
+
+Hypothese – gerichtete Schatten, Steg und räumliche Landmarken machen den freien Durchgang und die Zielwahl leichter erkennbar. Persönlich prüfen, ob sich Boje und Hauptloch sofort unterscheiden lassen, die Messingseite auch beim Stoß links bleibt und Ball sowie Vorschau vor jeder Kante sichtbar bleiben.
+
+## Seed 7029 · Gezeitenbucht
+
+Godot 4.7.2, OpenGL Compatibility, Mesa llvmpipe unter Xvfb, 1100 × 510. Direkte Expeditionsansicht vor dem ersten Schlag. Der Patrouillentakt kann abweichen.
+
+![Vorher, Build 69](build70/b69.png)
+![Nachher, Grafiktest](build70/b70.png)
+
+## Ausführung und Grenzen
+
+- Lokaler Headless-Import und Start, 23 Python-Tests und Inhaltsprüfung bestanden. Godot-Suiten einschließlich Menü, Bucht, Steuerung und Wanderflut liefen durch. 48 Layouts, Routen in die Schrottküste, Bergung, Replay und Manipulationsschutz siehe tests/tide.gd.
+- tests/coast.gd vergleicht zwei identische Seed-Paare (7029, 7061) mit der unveränderten B69-Simulation. Wedge tickweise einschließlich Höhe, Zonen und Ereignisse identisch. Drei Projektionspunkte mit Toleranz 1,5 px und Mindestbreite der Aktionsleiste bei 640 × 360, 780 × 360 und 640 × 480 bestanden.
+- QA-Lab und Schlag-Replays bei 30/60/120 festen FPS bestanden, null Replay-Fehler. Touch-Sequenzen bestanden. Keine Messung von Frametimes, Safe Areas oder Hardware-Controllern auf iPhone 16 und iPad M1. Ziel 60 FPS. Abnahme von Klang und Grafik offen.
+- Die Kamera hält wie bisher das ganze Feld im Blick. Die Abbildung der Tiefenachse übernimmt die Scherung der Zielsteuerung. Höhe wird um den Verkürzungsfaktor der orthografischen Kamera korrigiert. Gefällepfeile kennzeichnen Beschleunigung auf der Ebene. Die Zonen haben keine begehbare Unterbrücke. Kein zusätzlicher Physikkörper.
+- Ein Mesh pro Zone plus animiertes Wasser und 2D-Overlay. Modellaufbau beim Zonenwechsel. Die Lautstärken und die Effektreduktion gelten für die laufende Ansicht. Trefferstern nach tatsächlichem Mehrfachschaden, keine separate Aussage zur Ursache des Bonus.
+- Normalspiel nutzt club_bay.v4 und setzt offene ältere normale Expeditionen unter ihren Regeln fort. graphics70.v4 bleibt separat. Keine Übernahme von expedition.v4 aus dem alten Test.
+
+[Asset-Manifest](art-direction/BUILD70-Manifest.md)

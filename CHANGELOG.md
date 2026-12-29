@@ -1,6 +1,10 @@
 # Änderungen
 
-## 0.29.0 · Build 69 · Test · Wanderflut
+## 0.30.0 · Build 70 · Test · Grafik
+
+Wanderflut im normalen Spiel. Im separaten Grafiktest erscheinen 3D-Küste, animierte Schrottkrabbe, Fund- und Schlägersymbole sowie Küstengeräusche. Ältere normale Expeditionen behalten ihre Regeln.
+
+## 0.29.0 · Build 69 · Freigegeben · Wanderflut
 
 Build 68 ist persönlich abgenommen und Latest. Regulär gelten beide Zonen mit Items und Bergung. Der Test kombiniert Stege, Zugänge, Gefälle und Fundorte je Seed. [Vertrag und Tests](docs/BUILD69.md)
 

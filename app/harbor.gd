@@ -216,8 +216,9 @@ func test_menu(combat=true):
 	var bay = preload("res://app/bay_view.gd").new()
 	bay.combat = true
 	bay.multi = true
-	bay.tide = combat
-	bay.save_path = "user://expedition.v4" if combat else "user://club_bay.v3"
+	bay.tide = true
+	bay.graphics = combat
+	bay.save_path = "user://graphics70.v4" if combat else "user://club_bay.v4"
 	bay.closed.connect(menu if combat else club_home)
 	column.add_child(bay)
 

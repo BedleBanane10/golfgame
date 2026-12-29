@@ -1,10 +1,8 @@
-Build 68 bleibt freigegeben und Latest. Spielen → Expedition enthält beide Zonen, Items und Bergung. Der Testmodus variiert Zugänge, Gegner und Fundorte ohne Countdown. Unsignierte ARM64-IPA für LiveContainer.
+Build 69 bleibt Latest. Spielen enthält Wanderflut. Testmodus mit eigenem Spielstand. Unsignierte ARM64-IPA für LiveContainer.
 
-1. Nordweg und Steg mit der normalen Bucht vergleichen.
-2. Fundorte und Gegner in zwei Expeditionen prüfen.
-3. Am Leuchtturm weiterziehen, Upgrade wählen und nach Menüwechsel kontrollieren.
-4. Heimkehr über die Boje mit der Bergung bei Erschöpfung vergleichen.
+1. Küstenkante, Steg und beide Ausgänge prüfen.
+2. Krabbe von links treffen und Warnung beobachten.
+3. Wedge-Flugbahn mit Schatten und Landung vergleichen.
+4. Klang und reduzierte Effekte in der Pause einstellen.
 
-Maritime Platzhalter. Externer Art-Abgleich und Geräteabnahme offen.
-
-[Modulvertrag und Tests](https://github.com/BedleBanane10/golfgame/blob/v0.29.0-build.69/docs/BUILD69.md)
+[Vergleich](https://github.com/BedleBanane10/golfgame/blob/v0.30.0-build.70/docs/BUILD70.md)

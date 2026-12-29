@@ -57,14 +57,14 @@ func test() -> void:
 	await press("Testmodus")
 	assert(ui.screen=="bay")
 	var expedition = ui.column.get_child(0)
-	assert(expedition.combat and expedition.bay.crab and expedition.bay.tide)
+	assert(expedition.graphics and expedition.combat and expedition.bay.crab and expedition.bay.tide)
 	var combat_path = expedition.save_path
 	expedition.closed.emit()
 	await process_frame
 	await press("Spielen")
 	await press("Expedition")
 	expedition = ui.column.get_child(0)
-	assert(expedition.bay.crab and expedition.multi and not expedition.tide and expedition.save_path!=combat_path)
+	assert(expedition.bay.crab and expedition.multi and expedition.tide and not expedition.graphics and expedition.save_path!=combat_path)
 	expedition.closed.emit()
 	await process_frame
 	await press("Zurück")
