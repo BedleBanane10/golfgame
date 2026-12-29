@@ -20,3 +20,5 @@ Die öffentliche Testversion wird über den geprüften GitHub-Actions-Ablauf fü
 - Stand der Vorlagen: 29.12.2026. Build 68 ist inzwischen freigegeben, Build 69 ist Test; die historischen Angaben im Paket bleiben unverändert. Keine integrierten 3D-Meshes oder fertigen Gegneranimationen; Godot-/Geräte- und Sound-Hörabnahme stehen aus.
 
 Das Paket ist Produktionsmaterial, kein spielbarer Build. Es wird nicht in den veröffentlichten Spielstand übernommen.
+
+[Abgleich mit dem Modulvertrag von Build 69](docs/BUILD69.md#zuordnung-zur-art-bible-v10) einschließlich Pivot, Sockeln und offenen Geometriefragen.
