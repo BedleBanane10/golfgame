@@ -78,6 +78,11 @@ func input_test():
 	assert(view.bay.stamina==8)
 	pad(view,JOY_BUTTON_X)
 	assert(view.bay.chain.energy==1)
+	pad(view,JOY_BUTTON_B)
+	assert(not view.paused and view.bay.chain.energy==1)
+	pad(view,JOY_BUTTON_Y)
+	assert(view.bay.chain.energy==0)
+	check_pad(view)
 	print("BAY_OK")
 	quit()
 
@@ -86,3 +91,67 @@ func pad(view,code):
 	event.button_index = code
 	event.pressed = true
 	view._input(event)
+
+func axis(view,code,value):
+	var event = InputEventJoypadMotion.new()
+	event.axis = code
+	event.axis_value = value
+	view._input(event)
+
+func check_pad(view):
+	var board = view.board
+	var original = board.power_fraction
+	axis(view,JOY_AXIS_TRIGGER_RIGHT,1)
+	view._process(1.0)
+	assert(board.power_fraction==original)
+	while view.bay.state==Bay.State.ROLL: view._physics_process(0.016)
+	axis(view,JOY_AXIS_TRIGGER_RIGHT,0)
+	for fps in [30,60,120]:
+		board.power_fraction = 0.01
+		axis(view,JOY_AXIS_TRIGGER_RIGHT,1)
+		for i in fps: view._process(1.0/fps)
+		assert(is_equal_approx(board.power_fraction,0.70375))
+		for i in fps: view._process(1.0/fps)
+		assert(board.power_fraction==1)
+		axis(view,JOY_AXIS_TRIGGER_RIGHT,0)
+		axis(view,JOY_AXIS_TRIGGER_LEFT,1)
+		for i in fps*2: view._process(1.0/fps)
+		assert(board.power_fraction==0.01)
+		axis(view,JOY_AXIS_TRIGGER_LEFT,0)
+	axis(view,JOY_AXIS_TRIGGER_RIGHT,0.2)
+	view._process(0.05)
+	var fine = board.power_fraction
+	assert(fine>0.01 and fine<0.012)
+	axis(view,JOY_AXIS_TRIGGER_RIGHT,0)
+	view._process(1)
+	assert(board.power_fraction==fine)
+	pad(view,JOY_BUTTON_DPAD_UP)
+	assert(is_equal_approx(board.power_fraction,fine+0.01))
+	view._process(0.41)
+	assert(is_equal_approx(board.power_fraction,fine+0.03))
+	view.connection(0,false)
+	var last = board.direction
+	axis(view,JOY_AXIS_LEFT_Y,0.16)
+	view._process(0.1)
+	assert(board.direction==last)
+	axis(view,JOY_AXIS_LEFT_Y,-1)
+	view._process(0.1)
+	last = board.direction
+	assert(last.y<0)
+	axis(view,JOY_AXIS_LEFT_Y,0)
+	view._process(0.1)
+	assert(board.direction==last)
+	pad(view,JOY_BUTTON_DPAD_RIGHT)
+	assert(is_equal_approx(last.angle_to(board.direction),PI/180))
+	axis(view,JOY_AXIS_TRIGGER_RIGHT,1)
+	view.touch()
+	axis(view,JOY_AXIS_TRIGGER_RIGHT,0.99)
+	view._process(1)
+	assert(not view.using_pad and is_equal_approx(board.power_fraction,fine+0.03))
+	view.connection(0,false)
+	axis(view,JOY_AXIS_TRIGGER_RIGHT,1)
+	pad(view,JOY_BUTTON_START)
+	view._process(1)
+	pad(view,JOY_BUTTON_START)
+	view._process(1)
+	assert(is_equal_approx(board.power_fraction,fine+0.03))

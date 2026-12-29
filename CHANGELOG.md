@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.26.1 · Build 66 · Test · Controllersteuerung
+
+Gezeitenbucht mit analoger Kraftsteuerung, direktem Stickziel, Feinjustierung und Kraftleiste. Build 64 bleibt Normalmodus. [Testanleitung](docs/BUILD66.md)
+
 ## 0.26.0 · Build 65 · Test · Erkundung
 
 Build 64 persönlich abgenommen. Clubausbau, Aufträge und Werkstatt im normalen Profil. Gezeitenbucht als einziger sichtbarer Testmodus mit eigener Ausdauer, Flugvorschau, Fund, zwei Ausgängen und getrenntem Replay-Spielstand. [Prüfbericht](docs/BUILD65.md)
