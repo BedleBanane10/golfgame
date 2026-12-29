@@ -1,7 +1,10 @@
-**Menüsystem im Test · Gameplay wie im persönlich abgenommenen Build 60**
+## Build 62 · Testschläge
 
-1. Spielen → Standardball wählen, ins Menü zurückkehren und fortsetzen.
-2. Testmodus → Test neu starten. Auf die TEST-Kennzeichnung achten.
-3. Zwischen beiden Spielständen wechseln und die App neu öffnen.
+Testmodus → Test neu starten → Standardball. Jeden Schlag separat vom Abschlag (12, 46) im Flipperdock mit 65 % spielen. Winkel in Bahnkoordinaten ab rechts, positiv nach unten. Keine Fähigkeit einsetzen.
 
-Bestehende 2D-Runden behalten ihre Regeln. Frühere 2.5D-Testläufe bleiben im Testmodus. Unsignierte ARM64-Geräte-IPA für LiveContainer. Die persönliche Abnahme auf iPhone und iPad steht aus.
+- +90° zur Unterkante. Mittelpunkt (12, 62,3), Kontakt (12, 64). Ring und Punkt müssen sich berühren.
+- +45° schräg zur Unterkante. Mittelpunkt (28,3, 62,3), Kontakt (28,3, 64).
+- −31° zum roten Bumper. Erster Kontakt bei (46,78, 25,68), außerhalb der Standardvorschau. Der Ball muss abspringen.
+- −62° zur oberen Holzroute. Kontakt mit der Westbande bei (29,75, 9,16) nach dem Anstieg.
+
+Spielen bleibt auf Build 60. Alte Testrunden behalten ihre Regeln. Persönliche Abnahme, Touch-Eindruck und Bildzeiten auf iPhone und iPad stehen aus.

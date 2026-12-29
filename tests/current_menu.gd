@@ -63,7 +63,7 @@ func test() -> void:
 	await press("Zurück")
 	await press("Testmodus")
 	await press("Testlauf fortsetzen")
-	assert(ui.run.dock_pilot and ui.run.s.shots==0)
+	assert(ui.run.chain.contacts and ui.run.dock_pilot and ui.run.s.shots==0)
 	await press("Zurück")
 	assert(FileAccess.get_sha256(path)==old and FileAccess.get_sha256(path+".bak")==backup)
 	await press("Fortsetzen")
@@ -87,7 +87,7 @@ func test() -> void:
 	var digest = FileAccess.get_sha256(ui.pilot_repo.path)
 	await press("Spielen")
 	await press("Standardball")
-	assert(not ui.testing and ui.run.dock_pilot and ui.normal_repo.resume())
+	assert(not ui.testing and not ui.run.chain.contacts and ui.run.dock_pilot and ui.normal_repo.resume())
 	assert(FileAccess.get_sha256(ui.pilot_repo.path)==digest)
 	ui.menu()
 	for size in [Vector2i(640,360),Vector2i(780,360),Vector2i(640,480)]:

@@ -1131,7 +1131,7 @@ func pilot_menu():
 
 func start_pilot(id):
 	run = Run.new()
-	if run.start_foundation(id,randi(),"",true):
+	if run.start_foundation(id,randi(),"",true,testing):
 		save()
 		chain_play()
 

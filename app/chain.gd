@@ -5,6 +5,7 @@ const Loadout = preload("res://app/chain_loadout.gd")
 const Economy = preload("res://app/chain_economy.gd")
 const Abilities = preload("res://app/chain_abilities.gd")
 const Events = preload("res://app/chain_events.gd")
+var contacts := false
 var route
 var cfg = Data.data
 var s

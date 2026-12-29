@@ -17,6 +17,8 @@ var drag := DRAG
 var capture := CAPTURE_SPEED
 var events := []
 var surfaces := []
+var first_contact := Vector2.INF
+var first_center := Vector2.INF
 var last_hit := Vector2.ZERO
 
 func configure(id: String, variant:=0, extra:=0):
@@ -45,6 +47,7 @@ func configure(id: String, variant:=0, extra:=0):
 
 func shoot(dir: Vector2, power: float) -> bool:
 	if not super.shoot(dir,power): return false
+	first_contact = Vector2.INF
 	banks = 0
 	events.clear()
 	if boss:
@@ -93,11 +96,27 @@ func step(dt: float) -> void:
 				t = hit.x
 				normal = Vector2(hit.y,hit.z)
 				kind = "plate"
+		# Resolve residual penetration before comparing times from one origin.
+		if chain and chain.contacts:
+			for surface in surfaces:
+				if inactive(surface): continue
+				var foot := Sweep.nearest(ball,surface[0],surface[1])
+				var depth: float = surface[2]-ball.distance_to(foot)
+				if depth>0:
+					var outward := foot.direction_to(ball)
+					if outward==Vector2.ZERO:
+						outward = (surface[1]-surface[0]).orthogonal().normalized()
+						if outward==Vector2.ZERO: outward = -delta.normalized() if delta else Vector2.RIGHT
+						if outward.dot(delta)>0: outward = -outward
+					ball += outward*(depth+0.0001)
 		var target
 		for surface in surfaces:
-			if chain and chain.gone.has(surface[3]): continue
-			if chain and chain.s.rules!=5 and chain.jump>0 and surface.size()>4 and surface[4][1]=="crate": continue
-			var hit := Sweep.rail(ball,delta,surface[0],surface[1],surface[2])
+			if chain and inactive(surface): continue
+			var hit: Vector3
+			if chain and chain.contacts:
+				hit = Sweep.capsule(ball,delta,surface[0],surface[1],surface[2])
+			else:
+				hit = Sweep.rail(ball,delta,surface[0],surface[1],surface[2])
 			if hit.x<t:
 				t = hit.x
 				normal = Vector2(hit.y,hit.z)
@@ -122,6 +141,9 @@ func step(dt: float) -> void:
 				elif kind=="rail":
 					banks+=1
 					last_hit = ball
+					if chain and chain.contacts and not first_contact.is_finite():
+						first_center = ball
+						first_contact = ball-normal*RADIUS
 				if chain and chain.contact(self,target,normal):
 					remaining *= 1-t
 					speed = velocity.length()
@@ -166,3 +188,6 @@ func projection(dir: Vector2, distance: float) -> Array:
 	return [point,point+reflected.normalized()*minf(25,distance*(1-best)*reflected.length_squared())]
 
 var trial
+
+func inactive(surface) -> bool:
+	return chain.gone.has(surface[3]) or (chain.s.rules!=5 and chain.jump>0 and surface.size()>4 and surface[4][1]=="crate")

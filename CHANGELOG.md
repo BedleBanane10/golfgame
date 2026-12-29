@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.23.2 · Build 62 · Test · Hindernisphysik
+
+Neue Testrunden verwenden projizierte Kollisionskonturen, korrigieren Restüberlappungen und markieren den ersten Kontakt innerhalb der bisherigen Reichweite. Die Vorschau simuliert auch 2D-Folgebahnen mit 120 Hz. Keine Änderung an der freigegebenen Basis.
+
 ## 0.23.1 · Build 61 · Test · Menüsystem
 
 Spielen öffnet das persönlich abgenommene Flipperdock aus Build 60. Getrennte Profile und Runs, Fortsetzung älterer 2D-Runden und versteckte Entwickleroptionen. Standarddownload auf IPA und Prüfsumme begrenzt.

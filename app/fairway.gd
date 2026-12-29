@@ -101,7 +101,9 @@ func _draw() -> void:
 	var segments := []
 	if sim:
 		segments = sim.rails
-		if sim.chain: draw_chain(sim.chain)
+		if sim.chain:
+			draw_chain(sim.chain)
+			if sim.chain.contacts: draw_solids(sim,false)
 	elif layout>0:
 		var axis: Vector2 = Hole.RAILS[layout]
 		segments.append([Hole.QUAY-axis,Hole.QUAY+axis])
@@ -173,7 +175,13 @@ func _draw() -> void:
 				var mark=center.lerp(guide,0.55+i*0.15)
 				draw_line(mark-side,mark+side,Color.WHITE,1.5,true)
 		var marker := Color(SUN,prediction.alpha)
-		if prediction.kind=="stop":
+		if prediction.kind=="contact":
+			draw_polyline(chain_ring(prediction.point,Hole.RADIUS),Color.WHITE,1.3,true)
+			var touch := project(prediction.contact)
+			draw_line(tip,touch,Color.WHITE,1.5,true)
+			draw_circle(touch,2.5,SUN)
+			for point in prediction.banks: draw_line(tip,project(point),SUN,2,true)
+		elif prediction.kind=="stop":
 			if marker.a>0: draw_arc(tip,radius,0,TAU,32,marker,2,true)
 			if sim and sim.trial and sim.trial.effects.has("preview"):
 				var gap = INF
@@ -193,6 +201,9 @@ func _draw() -> void:
 		elif prediction.kind in ["dynamic","slope"] and not prediction.has("path"):
 			for i in range(-2,3):
 				draw_line(tip+Vector2(i*3-2,4),tip+Vector2(i*3+2,-4),SUN,1.5)
+	if sim and sim.chain and sim.chain.contacts:
+		draw_contact_ball(sim)
+		return
 	draw_circle(center + Vector2(1.1, 1.3) * view_scale, (Hole.RADIUS + 0.1) * view_scale, Color("#4a7953"), true, -1, true)
 	var ball_color = hole.equipment.ball_color
 	if sim and sim.chain:
@@ -267,6 +278,8 @@ func draw_chain(c):
 		var p = project(c.point(o,2))
 		var done = c.gone.has(id)
 		var lit = c.ticks-c.flash.get(id,-100)<20
+		if c.contacts and o[1] in ["crate","bank","gate","bumper","barrel"] and not done:
+			continue
 		if o[1]=="water":
 			var water = chain_ring(c.point(o,2),o[4])
 			draw_colored_polygon(water,Color("#266486"))
@@ -359,3 +372,58 @@ func draw_dock_ground(ground):
 		for x in range(24,129,4):
 			contour.append(project(Vector2(x,y)))
 		draw_polyline(contour,Color("#537d61"),1,true)
+
+# Sample the same capsule in board coordinates before applying slope and shear.
+func footprint(a: Vector2,b: Vector2,r: float) -> PackedVector2Array:
+	if a==b: return chain_ring(a,r)
+	var points := PackedVector2Array()
+	var angle := (b-a).angle()
+	var steps := ceili(a.distance_to(b)/2)
+	for side in 2:
+		for i in 17:
+			points.append(project(b+r*Vector2.from_angle(angle+PI*(i/16.0-0.5))))
+		var offset := r*Vector2.from_angle(angle+PI/2)
+		for i in range(1,steps):
+			points.append(project(b.lerp(a,float(i)/steps)+offset))
+		var swap := a
+		a = b
+		b = swap
+		angle += PI
+	return points
+
+func draw_solids(sim,front: bool):
+	var c = sim.chain
+	for surface in sim.surfaces:
+		if surface.size()<5 or surface[3] in c.gone: continue
+		var a: Vector2 = surface[0]
+		var b: Vector2 = surface[1]
+		var near := Sim.Sweep.nearest(sim.ball,a,b)
+		var ahead: bool = project(near).y>project(sim.ball).y and c.jump==0 and sim.state==Hole.State.ROLL
+		if ahead!=front: continue
+		var kind = surface[4][1]
+		var tint = Color({"crate":"ff9050","bank":"ffe35a","gate":"32374c","bumper":"eb5474","barrel":"eb6234"}[kind])
+		if surface[3] in c.spent: tint = Color("#93aaaa")
+		if c.ticks-c.flash.get(surface[3],-100)<20: tint = Color.WHITE
+		var r: float = surface[2]-Hole.RADIUS
+		if kind=="barrel": draw_polyline(chain_ring(a,c.cfg.blast),Color(1,0.54,0.26,0.75),2,true)
+		draw_colored_polygon(footprint(a,b,r),Color("#352f42"))
+		draw_colored_polygon(footprint(a,b,r*0.78),tint)
+		if a==b:
+			draw_string(get_theme_default_font(),project(a)+Vector2(-5,5),"!" if kind=="barrel" else "+",0,-1,15,Color.WHITE)
+		elif kind in ["crate","gate"]:
+			for i in 5:
+				var m := a.lerp(b,(i+0.5)/5)
+				var n := (b-a).normalized().orthogonal()*0.65
+				draw_line(project(m-n),project(m+n),Color.WHITE,1.5)
+
+func draw_contact_ball(sim):
+	var c = sim.chain
+	var ring: PackedVector2Array = chain_ring(sim.ball,Hole.RADIUS)
+	draw_colored_polygon(ring,Color(0,0,0,0.36))
+	var lift := 0.0
+	if c.jump>0: lift = 5*sin(PI*c.jump/(120*c.strength("jump")))
+	for i in ring.size(): ring[i].y -= lift*view_scale
+	if c.core>0:
+		draw_arc(project(sim.ball)-Vector2.DOWN*lift*view_scale,view_scale*3.2,0,TAU*c.core/(c.strength("core")*120),24,Color("#ffeaac"),3,true)
+	draw_colored_polygon(ring,Color("#ff8659") if c.trait_id()=="break" else sim.equipment.ball_color)
+	draw_solids(sim,true)

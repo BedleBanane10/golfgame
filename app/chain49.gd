@@ -1,4 +1,5 @@
 extends RefCounted
+var contacts := false # Legacy replay rules never opt in.
 const Data = preload("res://content/chain49.json")
 const Rewards = preload("res://app/rewards.gd")
 var cfg = Data.data

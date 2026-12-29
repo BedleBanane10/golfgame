@@ -32,3 +32,16 @@ static func rail(p: Vector2, d: Vector2, a: Vector2, b: Vector2, radius: float) 
 			best = hit
 			normal = (p+d*hit-end).normalized()
 	return Vector3(best,normal.x,normal.y)
+
+static func nearest(p: Vector2, a: Vector2, b: Vector2) -> Vector2:
+	return a if a==b else Geometry2D.get_closest_point_to_segment(p,a,b)
+
+# A cap only blocks on its exposed half. At an existing contact use the
+# closest feature of the whole capsule, including zero-length segments.
+static func capsule(p: Vector2,d: Vector2,a: Vector2,b: Vector2,r: float) -> Vector3:
+	var offset := p-nearest(p,a,b)
+	if offset.length_squared()<=r*r:
+		var n := offset.normalized()
+		if d.dot(n)<0: return Vector3(0,n.x,n.y)
+		return Vector3(INF,0,0)
+	return rail(p,d,a,b,r)

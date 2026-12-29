@@ -38,7 +38,7 @@ static func segment(start:Vector2, delta:Vector2, surfaces, cups, drag:float, li
 
 static func predict(hole,dir:Vector2,power:float):
 	var sim = hole if hole is Sim else null
-	if sim and sim.ground: return dock_preview(sim,dir,power)
+	if sim and (sim.ground or (sim.chain and sim.chain.contacts)): return dock_preview(sim,dir,power)
 	var distance = Hole.free_roll_distance(power)
 	var extension = 1.0
 	if sim and sim.chain and sim.chain.s.rules!=5:
@@ -120,6 +120,7 @@ static func dock_preview(hole, dir: Vector2, power: float) -> Dictionary:
 	state.shots = live.s.shots
 	state.strokes = hole.strokes_left
 	chain.s = state
+	chain.contacts = live.contacts
 	chain.cfg = live.cfg
 	chain.skills = live.skills.duplicate()
 	chain.levels = live.levels.duplicate()
@@ -134,12 +135,31 @@ static func dock_preview(hole, dir: Vector2, power: float) -> Dictionary:
 	var path := PackedVector2Array([sample.ball])
 	var kind := "dynamic"
 	var budget: float = 24.0 * live.value("guide") / 100.0
+	var contact := Vector2.INF
+	var banks := []
+	if not hole.ground:
+		var distance = Hole.free_roll_distance(power)*pow(live.value("power")/Hole.SPEED,2)*Hole.DRAG/hole.drag
+		var reach = distance if distance<=12 else 12+16*(distance-12)/(distance+48)
+		budget = minf(distance,reach*live.value("guide")/100.0)
 	if sample.shoot(dir,power):
 		chain.begin(sample)
 		var previous: Vector2 = sample.ball
 		var travelled := 0.0
 		for i in 120:
 			sample.step(1.0/120.0)
+			if live.contacts:
+				var end: Vector2 = sample.first_center if sample.first_contact.is_finite() else sample.ball
+				var length := previous.distance_to(end)
+				if length>budget-travelled:
+					path.append(previous+previous.direction_to(end)*(budget-travelled))
+					break
+				if sample.first_contact.is_finite():
+					contact = sample.first_contact
+					path.append(end)
+					kind = "contact"
+					if not hole.ground and hole.equipment.preview_banks>0:
+						banks.append(first_bank(sample,end))
+					break
 			var leg: float = previous.distance_to(sample.ball)
 			travelled += leg
 			if (i % 3 == 0 and travelled < budget) or sample.state != Hole.State.ROLL:
@@ -151,5 +171,13 @@ static func dock_preview(hole, dir: Vector2, power: float) -> Dictionary:
 				path.append(previous.lerp(sample.ball,1.0 - (travelled-budget)/leg))
 				break
 			previous = sample.ball
-	return {"point":path[-1],"path":path,"kind":kind,"alpha":1.0,"effect":power*power,
-		"guide":0.0,"reflection":null,"banks":[]}
+	return {"contact":contact,"point":path[-1],"path":path,"kind":kind,"alpha":1.0,"effect":power*power,
+		"guide":0.0,"reflection":null if banks.is_empty() else banks[0],"banks":banks}
+
+# Only the existing 2D rebound upgrade reveals the outgoing leg.
+static func first_bank(sample,origin: Vector2) -> Vector2:
+	for i in 120:
+		if sample.banks>1: return origin+(sample.last_hit-origin).limit_length(25)
+		if sample.state!=Hole.State.ROLL or origin.distance_to(sample.ball)>=25: break
+		sample.step(1.0/120.0)
+	return origin+(sample.ball-origin).limit_length(25)

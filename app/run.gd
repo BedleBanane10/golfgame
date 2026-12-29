@@ -29,7 +29,7 @@ static func digest(state):
 	sha.update(var_to_bytes(state))
 	return sha.finish().hex_encode()
 
-func start_foundation(ball_id:String,seed_id:int,identity:="", pilot:=false) -> bool:
+func start_foundation(ball_id:String,seed_id:int,identity:="", pilot:=false, contacts:=false) -> bool:
 	var cfg = Catalog.get_data()
 	if not history.is_empty() or ball_id not in cfg.balls: return false
 	if identity and (identity.length()!=32 or not identity.is_valid_hex_number()): return false
@@ -37,7 +37,11 @@ func start_foundation(ball_id:String,seed_id:int,identity:="", pilot:=false) -> 
 	var route = Route.new()
 	s.rules = 7
 	run_id = Crypto.new().generate_random_bytes(16).hex_encode() if identity=="" else identity
-	return start_chain(ball_id,[cfg.balls[ball_id].start],route.course_index(cfg),false,seed_id,route)
+	if not start_chain(ball_id,[cfg.balls[ball_id].start],route.course_index(cfg),false,seed_id,route): return false
+	if pilot and contacts:
+		chain.contacts = true
+		history[0][0] = "dock62"
+	return true
 
 func start_sandbox(ball_id:String,skills:Array,index:int,items:Array,levels:Dictionary,seed_id:int,coins:int,strokes:int,unlimited:=false) -> bool:
 	if not history.is_empty() or (skills.size()>3 and not unlimited): return false
@@ -370,7 +374,7 @@ func legacy_choice(id:String) -> bool:
 func replay(cmd: Array) -> bool:
 	if s.rules==7:
 		if history.is_empty():
-			return cmd.size()==4 and cmd[0] in ["foundation","dock_pilot"] and cmd[1] is String and cmd[2] is int and cmd[3] is String and cmd[3].length()==32 and cmd[3].is_valid_hex_number() and start_foundation(cmd[1],cmd[2],cmd[3],cmd[0]=="dock_pilot")
+			return cmd.size()==4 and cmd[0] in ["foundation","dock_pilot","dock62"] and cmd[1] is String and cmd[2] is int and cmd[3] is String and cmd[3].length()==32 and cmd[3].is_valid_hex_number() and start_foundation(cmd[1],cmd[2],cmd[3],cmd[0]!="foundation",cmd[0]=="dock62")
 		if cmd.size()==4 and cmd[0]=="choose" and cmd[1]==chain.route.current and cmd[2] is String and cmd[3] is String:
 			return chain_choice(cmd[2],cmd[3])
 		if cmd.size()==3 and cmd[0]=="bag" and cmd[1] is String and cmd[2] is String:
