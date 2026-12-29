@@ -1,6 +1,10 @@
 # Änderungen
 
-## 0.24.0 · Build 63 · Test · Clubhaus
+## 0.25.0 · Build 64 · Test · Clubausbau
+
+Build 63 persönlich abgenommen und Latest. Normaler Club mit eigenem Schuppen. Im bestehenden Testclub kommen Schwarzes Brett und Werkstatt hinzu. Optionales Startkommando dock64 speichert Auftrag und Schubwahl. Abschluss und Bonus teilen einen Beleg pro Run.
+
+## 0.24.0 · Build 63 · Freigegeben · Clubhaus
 
 Menü 61 und Hindernisphysik 62 persönlich abgenommen. Build 62 ist Latest. Neue normale Runs starten mit dock62, alte Replaybefehle bleiben unverändert. Separater Club mit Kasse, Abschlussbelegen, bestätigtem Schuppenkauf und Sprungball. Alte Testdateien bleiben archiviert. Keine neuen Bahnen, Items oder Simulationsänderungen.
 

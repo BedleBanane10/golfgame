@@ -1,10 +1,8 @@
-Build 61 (Menü) und 62 (Hindernisphysik) sind persönlich abgenommen. Neue normale Runs verwenden die Kollisionen und Zielhilfe aus 62. Gespeicherte Schläge behalten ihre Regeln.
+Build 63 ist persönlich abgenommen und bleibt Latest. Spielen öffnet das Clubhaus mit eigener Kasse. Der Testmodus verwendet den bisherigen Club-Teststand weiter.
 
-## Clubtest
+1. Im Testmodus unter Ausbau Schuppen (2), Schwarzes Brett (2) und Werkstatt (3) in beliebiger Reihenfolge kaufen. Nach Neustart Gebäude und Kasse prüfen.
+2. Run starten → Auftrag wählen. Bahn 1 in höchstens 3 Schlägen lochen, 5 Münzen sammeln oder gewinnen. Ohne Auftrag spielen ist jederzeit möglich.
+3. Beim Standardball auf Schub wechseln, starten und nach einem Schlag neu öffnen. Auftrag und Fähigkeit beim Fortsetzen prüfen.
+4. Regulärer Sieg +3, Niederlage nach gelochter Bahn +1, sonst 0. Erfüllter Auftrag zusätzlich +1. Abbruch immer 0. Kasse nach Neustart und getrennten normalen Fortschritt vergleichen.
 
-1. Testmodus → Clubhaus → Run starten → Standardball oder Bremsball. Nach einem Schlag App neu öffnen und unter Testmodus fortsetzen.
-2. Flipperdock lochen, Fund und Shop nutzen, Folgebahnen spielen. Sieg bringt 3 Clubmarken, Niederlage nach mindestens einer gelochten Bahn 1. Frühes Aus und Abbruch bringen 0.
-3. Zum Clubhaus → Ausbau → für 2 Marken bestätigen. Das Kreuz am Schuppen verschwindet. Im nächsten Run den Sprungball wählen.
-4. App neu starten und Kasse, Freischaltung und getrennten normalen Spielstand prüfen.
-
-Vorläufige Werte und Geometrie. Headless-Regressionen und Touchsimulation bestanden. Persönliche Abnahme auf iPhone und iPad sowie Messung der Bildzeiten stehen aus. Unsignierte ARM64-IPA für LiveContainer.
+Unsignierte ARM64-IPA für LiveContainer. Vorläufige Grafik und Kosten. Persönliche Abnahme und Bildzeitmessung auf iPhone und iPad offen.

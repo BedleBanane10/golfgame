@@ -1,8 +1,8 @@
 # Von der Prüf-App bis zur Veröffentlichung
 
-## Build 63 · Clubhaus zur persönlichen Abnahme
+## Build 64 · Clubausbau zur persönlichen Abnahme
 
-Menü (61) und Hindernisphysik (62) sind abgenommen. Latest ist Build 62. [Clubtest und Prüfprotokoll](BUILD_AND_RELEASE.md) für den ersten permanenten Ausbau. Weitere Ausbauten, Charaktere, Story und Bahnen warten auf persönliche Abnahme von Build 63.
+Build 63 ist persönlich abgenommen und Latest. [Clubtest und Prüfprotokoll](BUILD_AND_RELEASE.md) für Ausbauwahl, Aufträge und Startfähigkeit. Weitere Ausbauten, Charaktere und Story warten auf persönliche Abnahme von Build 64.
 
 ## Aktuelle Roadmap · Designübergabe 16.12.2026
 Gültige Prioritäten ab Build 51. [Designrichtung und Zuständigkeiten](DESIGN_DIRECTION.md). Ältere Produktionsmengen und Phasen weiter unten dienen nur als historische Arbeitsannahmen. Keine Serienproduktion finaler Kursassets vor der 3D-Entscheidung.

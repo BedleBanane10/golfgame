@@ -14,6 +14,39 @@ var chain
 const Catalog = preload("res://app/content_catalog.gd")
 const Route = preload("res://app/run_plan.gd")
 var run_id := ""
+const JOBS = {
+	"first_three":{"label":"Bahn 1 ≤ 3 Schläge","target":3},
+	"five_coins":{"label":"5 Münzen sammeln","target":5},
+	"win_run":{"label":"Run gewinnen","target":1}
+}
+var job := ""
+var first_cup := 0
+var boost_start := false
+var playback := false
+
+func collected():
+	var total := 0
+	for event in s.events: total += maxi(0,event.coins)
+	return total
+
+func fulfilled():
+	if job=="" or s.abandoned: return false
+	match job:
+		"first_three": return first_cup>0 and first_cup<=JOBS[job].target
+		"five_coins": return collected()>=JOBS[job].target
+		"win_run": return s.phase=="VICTORY"
+	return false
+
+func job_text():
+	if not job: return ""
+	var status = "offen"
+	if s.abandoned: status = "abgebrochen"
+	elif fulfilled(): status = "erfüllt"
+	elif s.phase in ["DEFEAT","VICTORY"] or (job=="first_three" and s.phase!="ROLLING" and s.shots>=JOBS[job].target): status = "verfehlt"
+	elif job=="first_three": status = "%d/3"%s.shots
+	elif job=="five_coins": status = "%d/5"%collected()
+	return JOBS[job].label+" · "+status
+
 var dock_pilot := false
 const DockGround = preload("res://app/lab/dock_ground.gd")
 var tracing = ProjectSettings.get_setting("application/config/test_metrics",false) or "--script" in OS.get_cmdline_args()
@@ -29,18 +62,23 @@ static func digest(state):
 	sha.update(var_to_bytes(state))
 	return sha.finish().hex_encode()
 
-func start_foundation(ball_id:String,seed_id:int,identity:="", pilot:=false, contacts:=false) -> bool:
+func start_foundation(ball_id:String,seed_id:int,identity:="", pilot:=false, contacts:=false, task:="", boost:=false) -> bool:
 	var cfg = Catalog.get_data()
 	if not history.is_empty() or ball_id not in cfg.balls: return false
 	if identity and (identity.length()!=32 or not identity.is_valid_hex_number()): return false
+	if task or boost:
+		if not pilot or not contacts or (task and not JOBS.has(task)) or (boost and ball_id!="plain"): return false
+	job = task
+	boost_start = boost
 	dock_pilot = pilot
 	var route = Route.new()
 	s.rules = 7
 	run_id = Crypto.new().generate_random_bytes(16).hex_encode() if identity=="" else identity
-	if not start_chain(ball_id,[cfg.balls[ball_id].start],route.course_index(cfg),false,seed_id,route): return false
+	if not start_chain(ball_id,["boost" if boost else cfg.balls[ball_id].start],route.course_index(cfg),false,seed_id,route): return false
 	if pilot and contacts:
 		chain.contacts = true
 		history[0][0] = "dock62"
+		if job or boost_start: history[0] = ["dock64",ball_id,seed_id,run_id,job,boost_start]
 	return true
 
 func start_sandbox(ball_id:String,skills:Array,index:int,items:Array,levels:Dictionary,seed_id:int,coins:int,strokes:int,unlimited:=false) -> bool:
@@ -76,7 +114,7 @@ func start_chain(ball_id:String, skills:Array, index:=0, sandbox:=true, seed_id:
 	if not history.is_empty() or not c.cfg.balls.has(ball_id) or index<0 or index>=c.cfg.courses.size(): return false
 	for id in skills:
 		if not c.cfg.skills.has(id): return false
-	if not sandbox and ((not route and index!=1) or skills!=[c.cfg.balls[ball_id].start]): return false
+	if not sandbox and ((not route and index!=1) or skills!=["boost" if boost_start else c.cfg.balls[ball_id].start]): return false
 	chain = c
 	c.s = s
 	c.skills = skills.duplicate()
@@ -203,6 +241,7 @@ func tick() -> void:
 	if hole.state == Hole.State.ROLL:
 		return
 	if chain:
+		if job=="first_three" and s.course==1 and hole.state==Hole.State.HOLED: first_cup = s.shots
 		chain.finish(hole)
 		if s.phase=="ADVANCE": chain.route.advance(self)
 		checkpoint()
@@ -372,8 +411,11 @@ func legacy_choice(id:String) -> bool:
 	return true
 
 func replay(cmd: Array) -> bool:
+	playback = s.rules==7
 	if s.rules==7:
 		if history.is_empty():
+			if cmd.size()==6 and cmd[0]=="dock64":
+				return cmd[1] is String and cmd[2] is int and cmd[3] is String and cmd[3].length()==32 and cmd[4] is String and cmd[5] is bool and (cmd[4] or cmd[5]) and start_foundation(cmd[1],cmd[2],cmd[3],true,true,cmd[4],cmd[5])
 			return cmd.size()==4 and cmd[0] in ["foundation","dock_pilot","dock62"] and cmd[1] is String and cmd[2] is int and cmd[3] is String and cmd[3].length()==32 and cmd[3].is_valid_hex_number() and start_foundation(cmd[1],cmd[2],cmd[3],cmd[0]!="foundation",cmd[0]=="dock62")
 		if cmd==["choice","abandon"]: return abandon()
 		if cmd.size()==4 and cmd[0]=="choose" and cmd[1]==chain.route.current and cmd[2] is String and cmd[3] is String:
@@ -431,6 +473,7 @@ func snapshot() -> Array:
 	if s.rules in [6,7]:
 		var state = [s.phase,s.course,s.coins,s.strokes,s.shots,s.paid,s.offers,hole.ball,chain.loadout(),chain.gone,chain.used_rescues,chain.remainder,chain.protected_water,chain.seed_id]
 		if s.rules==7: state.append_array([run_id,chain.route.current if chain.route else "sandbox"])
+		if job or boost_start: state.append_array([job,boost_start,first_cup,collected()])
 		return state
 	if chain:
 		return [s.phase,s.course,s.gear,s.coins,s.strokes,s.shots,s.paid,s.items,s.offers,hole.ball,chain.skills,chain.gone]
@@ -456,4 +499,5 @@ func abandon():
 	s.phase = "DEFEAT"
 	s.abandoned = true
 	history.append(["choice","abandon"])
+	checkpoint()
 	return true

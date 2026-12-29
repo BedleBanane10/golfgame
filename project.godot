@@ -3,11 +3,11 @@ config_version=5
 [application]
 config/name="Harbor Links"
 config/icon="res://app/icon.svg"
-config/version="0.24.0"
-config/build_number="63"
-config/gameplay_base="v0.23.2-build.62"
-config/test_topic="Clubhaus"
-config/test_points="Ballwahl · Fortsetzen · Clubmarken · Schuppen"
+config/version="0.25.0"
+config/build_number="64"
+config/gameplay_base="v0.24.0-build.63"
+config/test_topic="Clubausbau"
+config/test_points="Ausbau · Auftrag · Schub · Fortsetzen"
 config/test_metrics=false
 config/use_custom_user_dir=true
 config/custom_user_dir_name="GolfRoguelite"

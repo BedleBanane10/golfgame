@@ -61,6 +61,7 @@ func resume():
 	if run == null and (FileAccess.file_exists(path) or FileAccess.file_exists(path+".bak")):
 		warning = "Spielstand beschädigt. Sicherung wird geprüft."
 		run = read(path+".bak")
+	if run: run.playback = false
 	if run and run.s.phase in ["VICTORY","DEFEAT"]:
 		completed = run
 		return null
@@ -80,7 +81,7 @@ func archive_older_chain_saves() -> bool:
 	return not blocked
 
 func save(run) -> bool:
-	if run.dock_pilot!=pilot or experimental != (run.chain!=null) or (run.chain and run.chain.sandbox): return false
+	if run.playback or run.dock_pilot!=pilot or experimental != (run.chain!=null) or (run.chain and run.chain.sandbox): return false
 	if run.s.phase == "ROLLING" or run.history.is_empty():
 		return false
 	if FileAccess.file_exists(path) and verified_digest!=FileAccess.get_sha256(path): read(path)

@@ -1,4 +1,6 @@
 extends "res://app/harbor_art.gd"
+var board := false
+var workshop := false
 var restored := false
 
 func _draw():
@@ -33,3 +35,17 @@ func _draw():
 	else:
 		for signum in [-1,1]:
 			draw_line(Vector2(111,-37+17*signum),Vector2(160,-37-17*signum),Color("dbac77"),7)
+	if board:
+		for x in [-233,-191]:
+			draw_rect(Rect2(x,-65,5,52),Color("634c42"))
+		draw_rect(Rect2(-240,-72,60,39),Color("543843"))
+		draw_rect(Rect2(-237,-69,54,33),Color("dbac77"))
+		for x in [-233,-210]:
+			draw_rect(Rect2(x,-65,17,23),Color("fff3ca"))
+			draw_circle(Vector2(x+8,-63),2,Color("e95141"))
+	if workshop:
+		draw_rect(Rect2(49,-48,43,32),Color("126667"))
+		draw_rect(Rect2(45,-51,51,6),Color("ed785d"))
+		draw_line(Vector2(61,-22),Vector2(78,-39),Color("fff3ca"),5)
+		draw_circle(Vector2(78,-38),6,Color("ffb245"))
+		draw_circle(Vector2(80,-40),4,Color("126667"))

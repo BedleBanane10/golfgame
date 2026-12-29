@@ -48,7 +48,7 @@ func store():
 	return true
 
 # Called only by the live save coordinator, never from simulation or replay.
-func complete(run):
+func complete(run,receipt=true):
 	if not run or run.s.rules!=7 or run.chain.sandbox or run.s.phase not in ["VICTORY","DEFEAT"]: return false
 	if config.has_section_key("completed",run.run_id): return true
 	var before = totals.duplicate(true)
@@ -62,7 +62,7 @@ func complete(run):
 	record.runs += 1
 	record.wins += int(won)
 	totals.balls[ball] = record
-	config.set_value("completed",run.run_id,true)
+	config.set_value("completed",run.run_id,receipt)
 	if store(): return true
 	totals = before
 	config.erase_section_key("completed",run.run_id)

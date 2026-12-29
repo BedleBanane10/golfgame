@@ -11,11 +11,12 @@ static func chain_play(ui):
 	ui.cr_controls.clear()
 	if ui.run.s.phase in ["VICTORY","DEFEAT"]:
 		ui.screen = "chain"
-		if ui.testing and not c.sandbox:
+		if ui.run.dock_pilot and not c.sandbox:
 			ui.line("Abbruch" if ui.run.s.abandoned else ("Sieg" if ui.run.s.phase=="VICTORY" else "Niederlage"),25)
+			if ui.run.job: ui.line(ui.run.job_text()+(" · +1 Marke enthalten" if ui.run.fulfilled() and ui.settled else ""))
 			if ui.settled:
 				ui.line("+%d Clubmarken · Clubkasse %d"%[ui.profile.reward(ui.run),ui.profile.balance()])
-				ui.menu_button("Zum Clubhaus",ui.test_menu)
+				ui.menu_button("Zum Clubhaus",ui.club_home)
 			else:
 				ui.line("Abschluss noch nicht bestätigt.")
 				ui.menu_button("Speichern wiederholen",ui.retry_result)
@@ -93,6 +94,7 @@ static func chain_hud(ui):
 	if rolling: info = "%.0f m/s"%ui.run.hole.velocity.length()
 	var title = "%s  ·  %s  ·  %s  ·  %d Münzen"%[c.course.name,meter,info,ui.run.s.coins]
 	if not c.sandbox: title += "  ·  %d Schläge"%ui.run.s.strokes
+	if ui.run.job: title += "  ·  "+ui.run.job_text()
 	if title!=ui.hud.text: ui.hud.text = title
 	for id in ui.cr_buttons:
 		var a = c.cfg.skills[id]
