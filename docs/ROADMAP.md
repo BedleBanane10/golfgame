@@ -1,16 +1,43 @@
-# Von der Gezeitenbucht zum Golf-Adventure
+# Tee & Tide · Erkundung zuerst
 
-Builds 65 bis 69 sind persönlich abgenommen. Build 69 ist Latest. Die [Vision](GDD.md) ist freigegeben. Jeder folgende Build benötigt eigene persönliche Abnahme, bevor die nächste Stufe beginnt.
+Stand 30.12.2026 · [Aufträge und Prüfkriterien](ERKUNDUNG.md) · [GDD](GDD.md) · [Historie bis 64](archive/ROADMAP-B64.md)
 
-| Build | Schwerpunkt | Abnahmefrage |
-|---|---|---|
-| 65 | [Erkundung](BUILD65.md) | Sind Route, Flug und Ausdauer beim Spielen verständlich? |
-| 66 | [Controllersteuerung](BUILD66.md) | Lassen sich Ziel und Kraft schnell einstellen und präzise halten? |
-| 67 | [Kampf und Bergung](BUILD67.md) | Lassen sich Schwachstellen treffen und Reaktionen lesen? |
-| 68 · Freigegeben | [Expeditionen](BUILD68.md) | Lohnt das Risiko gegenüber sicherer Heimkehr mit Funden? |
-| 69 · freigegeben | [Wanderflut](BUILD69.md) | Bleiben Module und Wanderflut ohne Countdown lesbar? |
-| 70 · Test | Grafischer Vertical Slice | Bleiben Modelle und Spielgeometrie deckungsgleich? |
-| offen | Wirtschaft | Bleiben Run-Münzen, Clubgeld und Materialien klar getrennt? |
-| danach | Club, Charaktere, Story und Endgame | Verbinden Ausbau, Quests und Fundpool die Expeditionen? |
+Tee & Tide ist der Spieltitel, Hafengrün der wiederaufzubauende Golfclub. Technische Namen, Pfade, Tags und Releasebezeichnungen bleiben erhalten. Die gemeinsame Übergabe präzisiert [Art Bible v2.0](https://github.com/BedleBanane10/golfgame/blob/61e114a3065bb4d990beef77f3c7d80e7ebd4feb/docs/art-direction/v2/Art_Bible.md) aus [PR 22](https://github.com/BedleBanane10/golfgame/pull/22). v2 führt neue Entwürfe. Vor Integration Abschnitt 4 und Produktionsauftrag entsprechend der Kameraregel unten lesen und angleichen. PR 21 enthält den älteren Entwurf. Nur eigenständige Ergänzungen prüfen.
 
-[Alte Planung](archive/ROADMAP-B64.md)
+## Was läuft bereits?
+
+| Nachweis | Grenze |
+|---|---|
+| [65](BUILD65.md) Schläger, [66](BUILD66.md) Eingaben, [67](BUILD67.md) Krabbe und Bergung, [68](BUILD68.md) Weiterziehen und temporäre Items, [69](BUILD69.md) Wanderflut persönlich abgenommen. 69 ist Latest. | 48 Konfigurationen in zwei Zonen. Leuchtturm mit Bonus oder Weiterreise, Boje ohne Bonus, ein geretteter Fund bei Erschöpfung. Freie Rückreise und nahtlose Region offen. |
+| [70](BUILD70.md) Test, 0.30.0, Branch build70 bei 3c22ea5. Normalspiel mit B69-Regeln. Separat 3D-Küste, Wasser, Schatten, Krabbe, Vorschau, HUD und Klang ohne Clubauszahlung. | Gesamtfeld, ebenes Gefälle, keine Unterführung. Grafik, Ton, Leistung und Gerätebedienung persönlich offen. main dokumentiert noch Build 42. |
+| Dokumentierte B70-Tests mit zwei Seeds, Projektion, Replay und Altstand. | Keine neue Ausführung im Planungs-PR. Ein Rasterpfad in tests/tide.gd beweist noch keine spielbare Route mit Ausdauer. PR 22 liefert Vorlagen, keine Laufzeitfunktionen. |
+
+## Reihenfolge und Freigaben
+
+| Stufe | Ergebnis und Voraussetzung für den nächsten Schritt |
+|---|---|
+| P0 · Bestand | B70 persönlich auswerten, reproduzierbare Referenz und Fehlerprotokoll sichern. Abnahme und Änderungsbedarf separat festhalten. |
+| P1a · Kamera | Gleiche Geometrie, andere Ansicht. Erst bei identischen Spielereignissen und persönlich überzeugender Sicht auf Ziel, Gefahr und Landung erweitern. |
+| P1b · Wegwahl | Wenige nahtlose Module, Abzweig und Wiederanschluss. Stabile Regions-, Modulinstanz-, Objekt- und Entdeckungs-IDs vor zusätzlichen Inhalten. Erst Orientierung prüfen, dann Dichte mit Platzhaltern. |
+| P2a · Höhe | Bodenebenen, Übergänge und Kollision vor Modellen. Rampe, Steg oben und unten, Grotte, lokale Verdeckung. |
+| P2b · Wasser | Sandbank bei Ebbe, erhöhter Umweg bei Flut, nutzbare Strömung. Hauptloch in allen unterstützten Zuständen mit Grundausrüstung erreichbar. |
+| Parallel P1–P2 · Küstenprobe | Ab P0 eine Materialprobe, Krabbenposen, HUD und Klangvergleich separat vorbereiten. Erst nach isoliertem Kameravergleich integrieren. Nur echte Wege zeigen. |
+| P3 · Rückreise | Nach Geometrievertrag Zustandsmodell mit Altstand testen. Freie Wahl freigeschalteter Startregionen, benachbarte Reise samt Build und Rückkehr über Schrottküste prüfen. Erst danach Wirtschaft ausbauen. |
+| P3 · Ertrag | Run-Münzen, Clubgeld und Materialien trennen. Bergung genau einmal buchen. Sichtbarer Ausbau, stärker kombinierbare Items und Kreaturenvielfalt folgen. |
+| P4 · Dauerfortschritt | Begehbare Strandbar mit freier Figur, Dekoration, Ausstellungen, Chronik, Karte, Gerüchte, Quests, spielbare Figuren, Outfits und Story. |
+| P5 · Regionen | Erst nach persönlicher Abnahme von Erkundung, Dichte, Rückreise und Geräten weitere Gebiete ausarbeiten. Schrottküste vorher als Gegenprobe nutzen. |
+
+Keine feste nächste Buildnummer. Keine Serienproduktion vor persönlicher Abnahme. Die frühere Reihenfolge Wirtschaft → Club → Figuren ist zurückgestellt.
+
+## Beschlossenes Zielbild
+
+- Expeditionen ausschließlich per Ball. Kurze Putts und lange Flugbahnen bleiben sinnvoll. Gemeinsame Ausdauer, separate Energie, keine Spieler-HP, Momentumleiste oder Schlägerkontingente. Letzten Schlag ausspielen. Keine feste Transportgrenze. Bremse, Schub, Schlagkosten und Eingaben schützen.
+- Automatische Ballkamera mit fester Neigung und Ausrichtung. B in Ruhe, A mit begrenztem Zielzoom, C2 beim Rollen und Fliegen, C1 mit mehr Übersicht bei Gefahr. Im ersten Vergleich nur Ausschnitt, Abstand und Nachführung ändern. C3 und Neigungswechsel erst bei belegtem Bedarf separat prüfen. Keine freie Kamera, kein Sichtnebel. Natürliche Deckung bewahrt Geheimnisse.
+- Gezeitenbucht mit Leuchtturm, offenen Wiesen, Sandbänken, Hafen, Klippen, Tümpeln und Grotten. Wiedererkennbare Geografie, variable Formen, Wege, Funde, Tiere und seltene Orte. Wanderflut ohne Countdown. Wind, Gefälle, Strömung und Ketten als Werkzeug und Risiko. Nur ausgewählte Objekte veränderbar.
+- Optionale Wege über Story, Ausrüstung und Builds. Frühere Regionen bleiben relevant, kein automatisches Mitskalieren. Starke Gegner früh nur mit sichtbarem Fluchtweg und natürlicher Deckung. Kein eigenes Schleichsystem. Aggressive, territoriale, friedliche und reaktive Tiere. Wracks und alte Golfanlagen früh möglich, Anomalien und rätselhafte Ruinen erst im Endgame.
+- Dauerhafte Ausrüstung, eskalierende temporäre Builds, gemeinsamer Itempool ohne Pflichtsets. Verständliche Entscheidungen wie beim Bremshandschuh. Pflichtfortschritt garantiert. Gerüchte und Zufall ergänzen ihn. Permanente gemeinsame Küstenchronik für Lebewesen, Quellen, Bauten, Phänomene und Wissen. Separate aufgedeckte Gebietskarte. Trophäen, Fossilien und Artefakte im Club.
+- Strandbar mit Golfplatzblick, Leuchtturm, Boombox, Bag und Möwe. Fortsetzen nur mit Spielstand. Dialoge, Porträts und Menüs trennen. Smartphone-Apps, Shop und Bag später gestalten. Creme/Petrol, Wellen-&, Korallflagge und Emblem als Markenrichtung. Vektor, Storeformate, Marken- und Domainprüfung offen.
+
+## Unverbindliche Versuche
+
+Für die ganze Region erst nach P1b 8–15 Minuten ohne Limit, 5–8 Abschnitte, 8–12 Fundorte, 4–8 gewöhnliche Gegner, 1–3 besondere Strukturen und 0–1 außergewöhnliche Begegnungen ausprobieren. Keine Quoten. Winkel, Zeiten, Zoom, 44 pt, Palette, Animationsbildzahlen und 70/20/10-Stileindruck sind Testwerte. 60 FPS sind ein Ziel. Renzo, weitere Tierentwürfe, Ballskins, Eisen und Spezialschläger bleiben Vorschläge. „Bar mit Par“ ist vorläufig fürs Menü akzeptiert. Loop und dynamische Musik offen.

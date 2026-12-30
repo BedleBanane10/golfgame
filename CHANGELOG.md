@@ -1,5 +1,9 @@
 # Änderungen
 
+## Planung · 30.12.2026
+
+Erkundung, Kameravergleich und eine parallele Küstenprobe vor der erweiterten Clubwirtschaft eingeordnet. Keine Laufzeitänderung.
+
 ## 0.30.0 · Build 70 · Test · Grafik
 
 Wanderflut im normalen Spiel. Im separaten Grafiktest erscheinen 3D-Küste, animierte Schrottkrabbe, Fund- und Schlägersymbole sowie Küstengeräusche. Ältere normale Expeditionen behalten ihre Regeln.
