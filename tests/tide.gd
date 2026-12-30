@@ -29,6 +29,32 @@ func check_paths(area,name):
 			assert(absf(socket.x-wall.a.x)>2 or socket.y<wall.a.y-2 or socket.y>wall.b.y+2)
 
 func _initialize():
+	for key in [7029,7061]:
+		for y in [16.9,17.1,23.0]:
+			var edge = Bay.new(key,true,true,true)
+			edge.ball = Vector2(39,y)
+			strike(edge,"putter.v1",Vector2.RIGHT,0.85)
+			assert(edge.impacts==(0 if y<17 else 1))
+		for id in Bay.CLUBS:
+			for skill in ["","brake","boost"]:
+				var b = Bay.new(key,true,true,true)
+				var dir = Vector2(1,-0.12).normalized()
+				var path = b.predict(id,dir,0.93)
+				assert(b.launch(id,dir,0.93))
+				while b.state==Bay.State.ROLL:
+					if skill and b.chain.ticks==10: assert(b.ability(skill))
+					b.tick()
+					if not skill and b.chain.ticks%8==0:
+						assert(path[b.chain.ticks/8-1]==[b.ball,b.z])
+				if not skill:
+					assert(path.back()==[b.ball,b.z])
+					if id=="wedge.v1":
+						assert(b.impacts==0 and b.chain.ticks==279)
+					if id=="driver.v1":
+						assert(b.impacts==(0 if key==7029 else 1))
+						assert(b.events[0][1]=="shell_hit.v1")
+				var copy = Bay.replay([Tide.VERSION,key,b.history,b.zones])
+				assert(copy and copy.ball==b.ball and copy.events==b.events and copy.stamina==b.stamina)
 	var layouts = {}
 	for key in 1024:
 		var zones = Tide.world(key,Bay.ZONES)

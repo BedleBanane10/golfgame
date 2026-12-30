@@ -21,6 +21,7 @@ func _ready():
 
 func _process(dt):
 	if get_parent().paused: return
+	if hole: follow(dt)
 	for e in effects: e.age += dt
 	effects = effects.filter(func(e): return e.age<0.35)
 	if hole: queue_redraw()
@@ -61,6 +62,9 @@ func _draw():
 		ring(at,3.5,Color("fff0cf"))
 		var label = "Leuchtturm" if id=="main.v1" else "Boje"
 		var pos = project(at)+Vector2(0,view_scale*2.6+3)
+		if not overview:
+			if not Rect2(Vector2.ZERO,size).has_point(project(at)): continue
+			pos = pos.clamp(Vector2(46,2),size-Vector2(46,20))
 		draw_rect(Rect2(pos-Vector2(44,0),Vector2(88,18)),Color("073b46"))
 		draw_string(ThemeDB.fallback_font,pos+Vector2(-44,14),label,HORIZONTAL_ALIGNMENT_CENTER,88,13)
 	if b.zone=="bay":
@@ -150,3 +154,71 @@ func sprite(c):
 
 func pixel(x,y,w,h,tint):
 	draw_rect(Rect2(x-w/2.0,y-h/2.0,w,h),Color(tint))
+
+# Internal baseline for QA only. All framing uses projected ground units.
+var overview = false
+var calm = false
+var focus = Vector2.ZERO
+var span = 44.0
+var scene_key = ""
+var last_club = 0
+var last_aim = Vector3.RIGHT
+var aiming = false
+var short_putt = false
+
+func layout_board() -> void:
+	super()
+	clip_contents = true
+	if hole and not overview: follow(0.0)
+
+func follow(dt):
+	if overview:
+		super.layout_board()
+		return
+	var b = hole
+	var ground = COURSE_PROJECTION*b.ball
+	var key = str(b.get_instance_id())+b.zone
+	var command = Vector3(direction.x,direction.y,power_fraction)
+	if key!=scene_key:
+		scene_key = key
+		focus = ground
+		span = 44.0
+		aiming = false
+		last_aim = Vector3(1,0,0.68)
+	var moving = b.state==b.State.ROLL
+	if moving:
+		aiming = false
+	else:
+		if command!=last_aim or pointer!=NONE or get_parent().club!=last_club: aiming = true
+		last_aim = command
+		last_club = get_parent().club
+		short_putt = get_parent().club==0 and power_fraction<0.55
+	var wall = b.zones[b.zone].wall
+	var distance = b.ball.distance_to(Geometry2D.get_closest_point_to_segment(b.ball,wall.a,wall.b))
+	if b.crab.hp: distance = minf(distance,b.ball.distance_to(b.crab.pos))
+	var danger = 1.0-smoothstep(6,22,distance)
+	var lead = Vector2.ZERO
+	var width = 44.0
+	if not short_putt:
+		if moving:
+			lead = COURSE_PROJECTION*b.velocity.limit_length(40)*0.24
+			width += minf(16,b.velocity.length()*0.45)
+		elif aiming and not trail.is_empty():
+			lead = (COURSE_PROJECTION*(trail.back()[0]-b.ball)).limit_length(18)
+			width += lead.length()*1.8
+			lead.y = clampf(lead.y,-size.y*0.26*width/size.x,size.y*0.42*width/size.x)
+		width += danger*9
+	if calm:
+		width = 60
+		lead *= 0.25
+	var blend = 1.0-exp(-dt*(5 if calm else 8))
+	span = lerpf(span,width,blend)
+	view_scale = minf(size.x/span,maxf(1,size.y/15.0))
+	var anchor = size*Vector2(0.5,0.62)
+	if not (moving and short_putt): focus = focus.lerp(ground+lead,blend)
+	# Clamp both shadow and airborne ball inside the HUD-free board.
+	var screen = anchor+(ground-focus)*view_scale
+	var margin = Vector2(20,20)
+	screen = screen.clamp(margin+Vector2.DOWN*b.z*view_scale,size-margin)
+	origin = screen-ground*view_scale
+	focus = ground+(anchor-screen)/view_scale

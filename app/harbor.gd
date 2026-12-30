@@ -218,7 +218,7 @@ func test_menu(combat=true):
 	bay.multi = true
 	bay.tide = true
 	bay.graphics = combat
-	bay.save_path = "user://graphics70.v4" if combat else "user://club_bay.v4"
+	bay.save_path = "user://graphics71.v4" if combat else "user://club_bay.v4"
 	bay.closed.connect(menu if combat else club_home)
 	column.add_child(bay)
 

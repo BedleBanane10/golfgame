@@ -46,6 +46,12 @@ func _ready():
 		low.text = "Weniger Effekte"
 		low.toggled.connect(func(on): board.reduced = on)
 		mixer.add_child(low)
+		var calm = CheckButton.new()
+		calm.text = "Ruhige Kamera"
+		calm.toggled.connect(func(on): board.calm = on)
+		add_child(calm)
+		calm.visible = paused
+		mixer.visibility_changed.connect(func(): calm.visible = paused)
 		vitals = HBoxContainer.new()
 		vitals.alignment = BoxContainer.ALIGNMENT_CENTER
 		add_child(vitals)
@@ -91,6 +97,13 @@ func _ready():
 		b.size_flags_horizontal = SIZE_EXPAND_FILL
 		b.pressed.connect(action.bind(id))
 		row.add_child(b)
+		if graphics:
+			# Leave the harbor safe-area margins intact on compact displays.
+			for state in ["normal","pressed","disabled","hover","focus"]:
+				var style = b.get_theme_stylebox(state).duplicate()
+				style.content_margin_left = 5
+				style.content_margin_right = 5
+				b.add_theme_stylebox_override(state,style)
 		controls[id] = b
 		if graphics and id in Bay.CLUBS.keys()+["brake","boost"]:
 			var icon = {"brake":"bremse","boost":"schub"}.get(id,id.get_slice(".",0))
@@ -376,7 +389,7 @@ func refresh():
 	for b in controls.values(): b.hide()
 	board.trail = []
 	board.queue_redraw()
-	meter.visible = bay != null and not paused and not bay.result and bay.state==Bay.State.AIM
+	meter.visible = bay != null and not paused and not bay.result and (bay.state==Bay.State.AIM or (graphics and not board.overview and bay.state==Bay.State.ROLL))
 	meter.value = board.power_fraction*100
 	board.set_process_input(not paused)
 	if paused:

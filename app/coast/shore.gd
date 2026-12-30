@@ -38,6 +38,8 @@ func _ready():
 func sync(board,bay):
 	size = Vector2i(board.size).max(Vector2i(2,2))
 	camera.size = board.size.y/board.view_scale
+	var center = (board.size*0.5-board.origin)/board.view_scale
+	camera.position = Vector3(center.x,0,center.y/0.72)+camera.basis.z*125
 	var next = str(bay.seed_id)+bay.zone
 	if next==key: return
 	key = next

@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.31.0 · Build 71 · Test · Entdeckungskamera
+
+Ballgebundene 3D-Kamera mit Vorausblick, Gefahrenübersicht und ruhiger Option in der Pause. Separater Teststand graphics71.v4. Keine Änderungen an Regeln, Simulation oder Normalprofil. [Messprotokoll](docs/BUILD71.md)
+
 ## Planung · 30.12.2026
 
 Erkundung, Kameravergleich und eine parallele Küstenprobe vor der erweiterten Clubwirtschaft eingeordnet. Keine Laufzeitänderung.

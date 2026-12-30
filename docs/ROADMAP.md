@@ -10,13 +10,14 @@ Tee & Tide ist der Spieltitel, Hafengrün der wiederaufzubauende Golfclub. Techn
 |---|---|
 | [65](BUILD65.md) Schläger, [66](BUILD66.md) Eingaben, [67](BUILD67.md) Krabbe und Bergung, [68](BUILD68.md) Weiterziehen und temporäre Items, [69](BUILD69.md) Wanderflut persönlich abgenommen. 69 ist Latest. | 48 Konfigurationen in zwei Zonen. Leuchtturm mit Bonus oder Weiterreise, Boje ohne Bonus, ein geretteter Fund bei Erschöpfung. Freie Rückreise und nahtlose Region offen. |
 | [70](BUILD70.md) Test, 0.30.0, Branch build70 bei 3c22ea5. Normalspiel mit B69-Regeln. Separat 3D-Küste, Wasser, Schatten, Krabbe, Vorschau, HUD und Klang ohne Clubauszahlung. | Gesamtfeld, ebenes Gefälle, keine Unterführung. Grafik, Ton, Leistung und Gerätebedienung persönlich offen. main dokumentiert noch Build 42. |
+| [71](BUILD71.md) Entdeckungskamera im separaten Testmodus. B70 gefiel Felix grundsätzlich, ohne gemeldete technische Probleme. | Persönliche Kameraabnahme und Gerätewerte offen. Danach Material-, HUD-, Krabben- und Hörprobe am Steg. |
 | Dokumentierte B70-Tests mit zwei Seeds, Projektion, Replay und Altstand. | Keine neue Ausführung im Planungs-PR. Ein Rasterpfad in tests/tide.gd beweist noch keine spielbare Route mit Ausdauer. PR 22 liefert Vorlagen, keine Laufzeitfunktionen. |
 
 ## Reihenfolge und Freigaben
 
 | Stufe | Ergebnis und Voraussetzung für den nächsten Schritt |
 |---|---|
-| P0 · Bestand | B70 persönlich auswerten, reproduzierbare Referenz und Fehlerprotokoll sichern. Abnahme und Änderungsbedarf separat festhalten. |
+| P0 · Bestand | Referenz und Kantenbefunde in BUILD71 dokumentiert. Gerätewerte ergänzen. |
 | P1a · Kamera | Gleiche Geometrie, andere Ansicht. Erst bei identischen Spielereignissen und persönlich überzeugender Sicht auf Ziel, Gefahr und Landung erweitern. |
 | P1b · Wegwahl | Wenige nahtlose Module, Abzweig und Wiederanschluss. Stabile Regions-, Modulinstanz-, Objekt- und Entdeckungs-IDs vor zusätzlichen Inhalten. Erst Orientierung prüfen, dann Dichte mit Platzhaltern. |
 | P2a · Höhe | Bodenebenen, Übergänge und Kollision vor Modellen. Rampe, Steg oben und unten, Grotte, lokale Verdeckung. |
