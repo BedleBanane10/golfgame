@@ -13,12 +13,19 @@
 
 Build 70 ist als Vorabversion veröffentlicht. Beide IPA-Downloads wurden über die obigen Links geladen und mit SHA-256 geprüft. Build 69 bleibt Latest.
 
-## Art Direction · Build 69–70
+## Art Direction · Gezeitenbucht und Spielwelt
 
-- [Art Bible v1.0](docs/art-direction/Hafengruen_Art_Bible_B69-70.md) – Stil, HUD, modulare Gezeitenbucht, Schrottkrabbe, VFX, Sound und Abnahmekriterien.
-- [Art-Direction-Paket (ZIP)](docs/art-direction/Hafengruen_Art_Paket_B69-70.zip) – 5 Konzeptbilder, 16 UI-Icons, 12 VFX-Texturen, 4 Soundproben (WAV/MP3), Assetliste und technische Übergabe.
+- [Art Bible v1.1](docs/art-direction/Hafengruen_Art_Bible_B69-70.md) – aktualisiertes Game-Design-Briefing (30.12.2026): zusammenhängende Region, natürliche Module, Entdeckungskamera, lebendige Küste, Kreaturen-Vorschläge, Chronik und Club.
+- [Art-Direction-Paket v1.0 (ZIP)](docs/art-direction/Hafengruen_Art_Paket_B69-70.zip) – 5 Konzeptbilder, 16 UI-Icons, 12 VFX-Texturen, 4 Soundproben (WAV/MP3), Assetliste und technische Übergabe.
 - Build 69 ist freigegeben. Für Build 70 stehen persönliche Grafik-, Hör- und Geräteabnahme aus.
 
 Die 3D-Modelle entstehen aus den Moduldaten. Icons und WAVs stammen aus dem Paket.
 
 [Abgleich mit dem Modulvertrag von Build 69](docs/BUILD69.md#zuordnung-zur-art-bible-v10) einschließlich Pivot, Sockeln und offenen Geometriefragen.
+
+### Neue visuelle Konzepte (v1.1, zur gemeinsamen Abnahme)
+- [Zusammenhängende Gezeitenbucht](docs/art-direction/konzepte-v1.1/01_gezeitenbucht_region.png) – Entwicklerübersicht, kein Gameplay-Kamerabild.
+- [Entdeckungskamera und lokale Transparenz](docs/art-direction/konzepte-v1.1/02_entdeckungskamera.png) – Vergleich Normalansicht, Zielmodus, Überdeckung.
+- [Natürliche Modulübergänge und Höhen](docs/art-direction/konzepte-v1.1/03_moduluebergaenge.png) – vier illustrative Landschaftsübergänge.
+
+B70 zeigt weiterhin das gesamte Feld und besitzt keine begehbare Unterbrücke. Die neue Zielkamera, Gebietsdichte, Mehrhöhen-/Socketvertrag und visuelle Konzepte sind **noch zu testen**. Keine umfangreiche finale Assetproduktion vor gemeinsamer Abnahme durch Game Design, Art Direction und Projektmanagement. Das Originalpaket v1.0 bleibt unverändert; keine neuen spielbaren Funktionen oder Releases durch dieses Doku-Update.
