@@ -1,5 +1,7 @@
 # Hafengrün
 
+[Gemeinsamer Projektstand](docs/PROJEKTSTATUS.md)
+
 **Tee & Tide** · [Erkundung und Abnahmen](docs/ROADMAP.md) · [Nächste Codex-Aufträge](docs/ERKUNDUNG.md)
 
 | Stand | LiveContainer · ARM64 · unsigniert | Prüfsummen |

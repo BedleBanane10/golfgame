@@ -1,5 +1,7 @@
 # Entwicklungsregeln
 
+Lies vor Arbeitsbeginn den [gemeinsamen Projektstand](docs/PROJEKTSTATUS.md).
+
 ## Verbindlich vor Abschluss jedes Auftrags
 
 * Persönlich abgenommen sind Builds 60 bis 69 (v0.29.0-build.69). Build 70 bleibt Test. Pro Build eine eindeutige fortlaufende Nummer aus project.godot. Hafengrün · Build N · Test/Freigegeben · Kurzthema, vVERSION-build.N, Hafengruen-BN.ipa. Standard nur unsignierte ARM64-LiveContainer-IPA und SHA256SUMS.txt. Weitere Exporte nur auf ausdrückliche Anforderung. README-Downloads nach Veröffentlichung prüfen. Historische Releases, Namen, Tags und Dateien erhalten. Nur nach persönlicher Abnahme auf Freigegeben und Latest setzen.
