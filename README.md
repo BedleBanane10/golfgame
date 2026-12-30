@@ -7,15 +7,15 @@
 | Stand | LiveContainer · ARM64 · unsigniert | Prüfsummen |
 |---|---|---|
 | [Freigegeben · Build 69](https://github.com/BedleBanane10/golfgame/releases/tag/v0.29.0-build.69) · Wanderflut | [IPA 0.29.0](https://github.com/BedleBanane10/golfgame/releases/download/v0.29.0-build.69/Hafengruen-B69.ipa) | [SHA256](https://github.com/BedleBanane10/golfgame/releases/download/v0.29.0-build.69/SHA256SUMS.txt) |
-| [Test · Build 71](https://github.com/BedleBanane10/golfgame/releases/tag/v0.31.0-build.71) · Entdeckungskamera | [IPA 0.31.0](https://github.com/BedleBanane10/golfgame/releases/download/v0.31.0-build.71/Hafengruen-B71.ipa) | [SHA256](https://github.com/BedleBanane10/golfgame/releases/download/v0.31.0-build.71/SHA256SUMS.txt) |
+| [Test · Build 72](https://github.com/BedleBanane10/golfgame/releases/tag/v0.32.0-build.72) · Perspektivkamera | [IPA 0.32.0](https://github.com/BedleBanane10/golfgame/releases/download/v0.32.0-build.72/Hafengruen-B72.ipa) | [SHA256](https://github.com/BedleBanane10/golfgame/releases/download/v0.32.0-build.72/SHA256SUMS.txt) |
 
 **Spielen → Expedition** nutzt den persönlich abgenommenen Build 69 mit Wanderflut, Gezeitenbucht und Schrottküste. Am Leuchtturm mit Bonus heimkehren oder mit Upgrade weiterziehen. Die Boje sichert Funde ohne Bonus. Bei Erschöpfung einen Fund retten.
 
-**Testmodus · Entdeckungskamera** folgt dem Ball in der 3D-Expedition. In der Pause lässt sich „Ruhige Kamera“ aktivieren. Eigener Teststand ohne Clubauszahlung. [Vergleichsbilder, Messprotokoll und fünf Testpunkte](docs/BUILD71.md)
+**Testmodus · Perspektivkamera** folgt dem Ball in der 3D-Expedition. In der Pause lässt sich „Ruhige Kamera“ aktivieren. Eigener Teststand ohne Clubauszahlung. [Vergleichsbilder, Messprotokoll und fünf Testpunkte](docs/BUILD72.md)
 
 [Tests und Modulvertrag](docs/BUILD69.md) · [Controller und Touch](docs/BUILD66.md) · [Roadmap](docs/ROADMAP.md) · [Changelog](CHANGELOG.md)
 
-Build 71 ist eine Vorabversion. Build 69 bleibt Latest. Geräteabnahme und Messung der Framezeiten stehen aus.
+Build 72 ist eine Vorabversion. Build 69 bleibt Latest. Geräteabnahme und Messung der Framezeiten stehen aus.
 
 ## Tee & Tide · Art Direction v2.0
 

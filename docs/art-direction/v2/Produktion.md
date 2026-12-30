@@ -11,7 +11,7 @@ Hypothese für den ersten Versuch: Mit weicher Ballverfolgung und ruhigeren Mate
 ## Auftrag an Entwicklung und Art Direction
 
 1. **Referenz sichern.** Gleichen Schlag in Build 70 aufnehmen. Kamera, Zielvorschau, Schlagereignisse und Framezeiten dokumentieren. Bestehende getrennte Profile und den normalen Modus erhalten. Keine Übernahme von Testdaten.
-2. **Kamera vor Detailarbeit.** Mit vorhandenen Flächen A/B/C2 und C1 als Sicherheitsansicht testen. Gemeinsame Projektion für Welt, Ball, Vorschau, Touch und Trefferfeedback. Abpraller ohne Blicksprung. C3 erst nach stabiler Verfolgung. Keine neue Kollision aus dekorativen Modellen.
+2. **Kamera vor Detailarbeit.** Ab B72 Variante C gemäß Art Bible Abschnitt 4. Gemeinsame Perspektive für Welt, Ball, Vorschau, Touch und Trefferfeedback. Abpraller ohne Blicksprung. Keine neue Kollision aus dekorativen Modellen.
 3. **Ein Motiv ausarbeiten.** Gras-Sand-Übergang, Fels, flaches Wasser, Steg und einen Pegel mit derselben Lichtquelle ausstatten. Bestehende Tide anzeigen. Wo der Generator keine alternative Route anbietet, keine scheinbare Abkürzung malen. Erhöhten Ersatzweg separat mit Game Design planen.
 4. **Eine Begegnung.** Schrottkrabbe mit Seilwinde, Warnung, Stoß, Panzer- und Schwachstellentreffer. Trefferwinkel und Schadenswerte aus dem Ereignis übernehmen. Anschließend genau einen vorhandenen Fundtyp visualisieren. Kein zweites Gewähren der Belohnung.
 5. **Rückmeldung und Leistung.** Kontinuierliche Ausdauer und Energie, Zielstart und Kraft prüfen. Die drei neuen Klangskizzen gegen vorhandene Sounds probehören. Bestehendes Audio bis zur Hörabnahme erhalten. Keine Titelmusik als Dauerschleife über der Expedition.

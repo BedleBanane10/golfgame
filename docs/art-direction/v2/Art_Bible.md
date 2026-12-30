@@ -52,6 +52,8 @@ Windgeformte Gräser und kleine Blüten bilden Gruppen an Rändern. Gepflegte Fl
 
 ## 4 · Kamera
 
+Ab B72 gilt Variante C. Die perspektivische Camera3D folgt dem Ball. Neigung und Abstand wechseln weich, die horizontale Drehung folgt längeren Bewegungen. Beim Zielen bleibt sie fest. Die Messingseite bleibt im Westen der Spielwelt. Diese Regel ersetzt frühere feste Winkel.
+
 ![Drei Verfolgungshöhen als Perspektivvergleich](bilder/Kamera.webp)
 
 | Situation | Verhalten |

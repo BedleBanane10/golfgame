@@ -3,11 +3,11 @@ config_version=5
 [application]
 config/name="Harbor Links"
 config/icon="res://app/icon.svg"
-config/version="0.31.0"
-config/build_number="71"
+config/version="0.32.0"
+config/build_number="72"
 config/gameplay_base="v0.29.0-build.69"
-config/test_topic="Entdeckungskamera"
-config/test_points="Kante · Putt und Flug · Abpraller · Ausgänge · HUD und Rückkehr"
+config/test_topic="Perspektivkamera"
+config/test_points="Zielzug · Putt · Flug und Landung · Abpraller · Messingseite"
 config/test_metrics=false
 config/use_custom_user_dir=true
 config/custom_user_dir_name="GolfRoguelite"

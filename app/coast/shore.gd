@@ -5,15 +5,14 @@ var batch := SurfaceTool.new()
 var art := RandomNumberGenerator.new()
 var key := ""
 var land := MeshInstance3D.new()
+var material := ShaderMaterial.new()
 
 func _ready():
 	own_world_3d = true
-	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-	camera.rotation.x = -asin(0.72)
-	camera.position = Vector3(50-0.21*21,0,21)+camera.basis.z*125
-	camera.far = 240
+	camera.set_perspective(58,0.1,340)
 	add_child(camera)
 	add_child(land)
+	material.shader = preload("res://app/coast/foreground.gdshader")
 	var sun = DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-52,-36,0)
 	sun.light_energy = 0.64
@@ -25,6 +24,13 @@ func _ready():
 	sky.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	sky.ambient_light_color = Color("cceaff")
 	sky.ambient_light_energy = 0.38
+	sky.background_mode = Environment.BG_SKY
+	sky.sky = Sky.new()
+	var atmosphere = ProceduralSkyMaterial.new()
+	atmosphere.sky_horizon_color = Color("99daf6")
+	atmosphere.ground_horizon_color = atmosphere.sky_horizon_color
+	atmosphere.sky_top_color = Color("348bd5")
+	sky.sky.sky_material = atmosphere
 	camera.environment = sky
 	var sea = MeshInstance3D.new()
 	sea.mesh = PlaneMesh.new()
@@ -37,9 +43,8 @@ func _ready():
 
 func sync(board,bay):
 	size = Vector2i(board.size).max(Vector2i(2,2))
-	camera.size = board.size.y/board.view_scale
-	var center = (board.size*0.5-board.origin)/board.view_scale
-	camera.position = Vector3(center.x,0,center.y/0.72)+camera.basis.z*125
+	material.set_shader_parameter("shadow_uv",board.project(bay.ball)/board.size)
+	material.set_shader_parameter("ball_depth",-camera.to_local(Vector3(bay.ball.x,0,bay.ball.y)).z)
 	var next = str(bay.seed_id)+bay.zone
 	if next==key: return
 	key = next
@@ -106,8 +111,6 @@ func sync(board,bay):
 			for h in [2,5.3,7.4]: block(p.x,p.y+1.73,h,0.8,0.65,0.95,"243f49")
 		else: block(p.x+1,p.y,z-1.4,2,0.25,1.4,"ffdf41")
 	batch.generate_normals()
-	var material = StandardMaterial3D.new()
-	material.vertex_color_use_as_albedo = true
 	batch.set_material(material)
 	land.mesh = batch.commit()
 	batch.clear()
@@ -119,7 +122,7 @@ func block(x,y,z,w,d,h,color):
 	var corners = []
 	for i in 8:
 		var depth = y+d*((i>>1&1)-0.5)
-		corners.append(Vector3(x+w*((i&1)-0.5)-0.21*depth,(z+h*(i>>2))/sqrt(1-0.72*0.72),depth))
+		corners.append(Vector3(x+w*((i&1)-0.5),z+h*(i>>2),depth))
 	batch.set_color(Color(color))
 	for index in [4,5,7,4,7,6,6,7,3,6,3,2,0,1,5,0,5,4,0,4,6,0,6,2,1,3,7,1,7,5]:
 		batch.add_vertex(corners[index])

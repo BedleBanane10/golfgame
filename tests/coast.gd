@@ -10,17 +10,14 @@ var worst = 0.0
 
 func projection(board, b):
 	board.sea.sync(board,b)
-	for point in [Vector2.ZERO,Vector2(100,44),Vector2(1,43),Vector2(99,1),b.ball]:
-		var h = b.z if point==b.ball else 0.0
-		var world = Vector3(point.x-0.21*point.y,h/sqrt(1-0.72*0.72),point.y)
-		var screen = board.project(point)-Vector2.DOWN*h*board.view_scale
-		worst = maxf(worst,board.sea.camera.unproject_position(world).distance_to(screen))
-		assert(worst<1.5,str(worst))
-		var inverse = board.COURSE_PROJECTION.affine_inverse()*((board.project(point)-board.origin)/board.view_scale)
-		assert(inverse.distance_to(point)*board.view_scale<1.5)
-	var ball = board.project(b.ball)
-	assert(Rect2(Vector2.ZERO,board.size).grow(-10).has_point(ball))
-	assert(ball.y-b.z*board.view_scale>14)
+	assert(board.sea.camera.projection==Camera3D.PROJECTION_PERSPECTIVE)
+	for point in [b.ball,b.ball+Vector2(2,1),b.ball-Vector2(1,2)]:
+		var screen = board.project(point)
+		worst = maxf(worst,board.ground_at(screen).distance_to(point)*board.view_scale)
+		assert(worst<0.1,str(worst))
+	var inside = Rect2(Vector2.ZERO,board.size).grow(-10)
+	assert(inside.has_point(board.project(b.ball)))
+	assert(inside.has_point(board.project_height(b.ball,b.z)+Vector2.UP*5))
 
 func check():
 	var view = View.new()
@@ -89,18 +86,41 @@ func check():
 			view.club = 0
 			view.aim(Vector2.RIGHT,0.3)
 			for i in 90: board.follow(1.0/60)
-			var start = board.origin
+			var start = board.yaw
 			view.action("hit")
 			while view.bay.state==Bay.State.ROLL:
 				view._physics_process(1.0/120)
 				board.follow(1.0/120)
 				if view.bay.state==Bay.State.ROLL:
-					assert(board.origin.distance_to(start)<0.1)
+					assert(board.yaw==start)
 					assert(view.meter.visible)
-			board.overview = true
+			view.bay = Bay.new(seed_id,true,true,true)
+			board.hole = view.bay
+			view.bay.ball = Vector2(39,24)
+			view.aim(Vector2.RIGHT,0.85)
 			board.follow(0)
-			projection(board,view.bay)
-			board.overview = false
+			view.action("hit")
+			while view.bay.state==Bay.State.ROLL:
+				var before = board.yaw
+				view._physics_process(1.0/120)
+				board.follow(1.0/120)
+				assert(absf(board.yaw-before)<=0.85/120+0.00001)
+				projection(board,view.bay)
+			assert(view.bay.impacts>0)
+			for turn in [-2.9,-1.3,0.4,2.6]:
+				board.yaw = turn
+				board.follow(0)
+				projection(board,view.bay)
+				view.pad.axes.x = 0
+				view.pad.axes.y = 0
+				board.locked = false
+				board.pointer = 1
+				var drag = board.project(view.bay.ball+dir)-board.project(view.bay.ball)
+				var fixed = board.unproject_direction(drag)
+				assert(fixed.distance_to(dir)<0.0001)
+				board.follow(0.2)
+				assert(board.unproject_direction(drag)==fixed and board.yaw==turn)
+				board.pointer = board.NONE
 	print("max px ",worst)
 	view.queue_free()
 	await process_frame

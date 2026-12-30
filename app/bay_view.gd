@@ -389,7 +389,7 @@ func refresh():
 	for b in controls.values(): b.hide()
 	board.trail = []
 	board.queue_redraw()
-	meter.visible = bay != null and not paused and not bay.result and (bay.state==Bay.State.AIM or (graphics and not board.overview and bay.state==Bay.State.ROLL))
+	meter.visible = bay != null and not paused and not bay.result and (bay.state==Bay.State.AIM or (graphics and bay.state==Bay.State.ROLL))
 	meter.value = board.power_fraction*100
 	board.set_process_input(not paused)
 	if paused:

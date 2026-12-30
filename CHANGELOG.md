@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.32.0 · Build 72 · Test · Perspektivkamera
+
+Variante C folgt dem Ball mit dynamischer Neigung, Abstand und gedämpfter Drehung. Touch und Stick nutzen die echte Perspektive. Testprofil und graphics72.v4 sind separat. Normalspiel und Simulation bleiben unverändert. [Vergleich mit B71](docs/BUILD72.md)
+
 ## 0.31.0 · Build 71 · Test · Entdeckungskamera
 
 Ballgebundene 3D-Kamera mit Vorausblick, Gefahrenübersicht und ruhiger Option in der Pause. Separater Teststand graphics71.v4. Keine Änderungen an Regeln, Simulation oder Normalprofil. [Messprotokoll](docs/BUILD71.md)

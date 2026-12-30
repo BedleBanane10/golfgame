@@ -14,7 +14,7 @@ Protokolliere Altstand vor/nach Test, Audio, Projektionsabweichung und verfügba
 
 ## 02 · P1a Kamera isolieren – nach 01 und Gerätefeedback
 
-Hypothese: Ballbindung macht die nächste Gefahr erkennbar und bewahrt Überraschungen. Vergleiche B70-Gesamtfeld und Ballansicht intern im selben Grafiktest, ohne neue Inhalte. In app/coast/shore.gd und Board die gemeinsame Projektion mitsamt inverser Eingabe prüfen. Scherung und Höhenkorrektur erhalten. Festen Grundwinkel halten. B unten mittig, A leicht weiter mit begrenztem Vorausblick, C2 sanft mit Schatten und Landeraum, C1 früh mehr Übersicht. Kurze Putts ruhig, Abpraller ohne Drehung, reduzierte Dynamik anbieten. Kein C3, kein freies Schwenken. Keine Änderungen an Bay, Tide oder Spielregeln.
+Ab B72 ersetzt Variante C die feste Kamera. Vergleiche die perspektivische Ansicht mit B71. Gelände ohne Scherung, gemeinsame Weltpunkte und inverse Eingabe über Camera3D. Neigung und Entfernung an Flug, Rollen und Gefahren anpassen. Drehung beim Zielen sperren und nur bei anhaltender Bewegung nachführen. Ruhige Option erhalten. Keine Änderungen an Simulation oder Spielregeln.
 
 Erweitere tests/coast.gd um bewegte Projektion, Randpunkte, Zoomwechsel und Touch-Rückprojektion bei 640×360, 780×360 und 640×480. Bestehende Toleranz <1,5 px halten. Gleiche Eingabekommandos wie 01 müssen tickgleich bleiben. Controllerziel gegen Touch prüfen. Vorher/Nachher und Messprotokoll liefern. Felix prüft Kante, Putt/Flug, Krabbenabpraller, Orientierung an beiden Ausgängen und HUD/Profilrückkehr.
 
