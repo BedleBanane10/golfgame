@@ -1,8 +1,7 @@
-Build 70 · 0.30.0 · Grafik. Build 69 bleibt Latest. Spielen enthält Wanderflut. Testmodus mit eigenem Spielstand. Unsignierte ARM64-IPA für LiveContainer.
+Im Testmodus folgt die Kamera dem Ball. Beim Zielen erweitert sie den Blick, bei Gefahren zeigt sie mehr Umgebung. In der Pause lässt sich „Ruhige Kamera“ einschalten. Der Test startet mit eigenem Spielstand. Das normale Spiel bleibt bei den B69-Regeln.
 
-1. Küstenkante, Steg und beide Ausgänge prüfen.
-2. Krabbe von links treffen und Warnung beobachten.
-3. Wedge-Flugbahn mit Schatten und Landung vergleichen.
-4. Klang und reduzierte Effekte in der Pause einstellen.
+Bitte Nordkante, kurzen Putt und Flug, Krabbenabpraller, Orientierung an beiden Ausgängen sowie HUD und Profilrückkehr prüfen.
 
-[Vergleich](https://github.com/BedleBanane10/golfgame/blob/v0.30.0-build.70/docs/BUILD70.md)
+[Vergleichsbilder, Tickprotokolle und Tests](https://github.com/BedleBanane10/golfgame/blob/v0.31.0-build.71/docs/BUILD71.md)
+
+Unsignierte ARM64-IPA für LiveContainer. Auf den Referenzgeräten stehen Bedienung, Klang und Leistung noch zur Prüfung aus. Build 69 bleibt Latest.
