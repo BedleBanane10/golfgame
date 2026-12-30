@@ -13,7 +13,14 @@
 
 Build 70 ist als Vorabversion veröffentlicht. Beide IPA-Downloads wurden über die obigen Links geladen und mit SHA-256 geprüft. Build 69 bleibt Latest.
 
-## Art Direction · Build 69–70
+## Tee & Tide · Art Direction v2.0
+
+Hafengrün bleibt der Name des Golfclubs. Der technische Projektname und alle bestehenden Downloads bleiben unverändert.
+
+- [Art Bible v2.0](docs/art-direction/v2/Art_Bible.md) · [Produktionsauftrag für die Gezeitenbucht](docs/art-direction/v2/Produktion.md) · [Bilder und Klangproben](docs/art-direction/v2/Referenzen.md)
+- Zielbild für den nächsten Grafiktest. Kamera, Materialstil und HUD warten auf die Geräteabnahme.
+
+## Art Direction · Archiv Build 69–70
 
 - [Art Bible v1.0](docs/art-direction/Hafengruen_Art_Bible_B69-70.md) – Stil, HUD, modulare Gezeitenbucht, Schrottkrabbe, VFX, Sound und Abnahmekriterien.
 - [Art-Direction-Paket (ZIP)](docs/art-direction/Hafengruen_Art_Paket_B69-70.zip) – 5 Konzeptbilder, 16 UI-Icons, 12 VFX-Texturen, 4 Soundproben (WAV/MP3), Assetliste und technische Übergabe.
