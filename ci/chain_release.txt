@@ -1,7 +1,5 @@
-Im Testmodus folgt die Kamera dem Ball. Beim Zielen erweitert sie den Blick, bei Gefahren zeigt sie mehr Umgebung. In der Pause lässt sich „Ruhige Kamera“ einschalten. Der Test startet mit eigenem Spielstand. Das normale Spiel bleibt bei den B69-Regeln.
+Variante C im einzigen Testmodus. Perspektivische Ballkamera mit sanfter Drehung, dynamischem Abstand und ruhiger Option. Eigenes Profil und eigener Spielstand. Normalspiel und Latest bleiben Build 69.
 
-Bitte Nordkante, kurzen Putt und Flug, Krabbenabpraller, Orientierung an beiden Ausgängen sowie HUD und Profilrückkehr prüfen.
+Bitte Zielzug, Putt, Flug und Landung, Abpraller und Messingseite prüfen. Die Simulationsspuren für 7029 und 7061 stimmen mit B71 überein. Geräteabnahme und Leistungsmessungen stehen aus.
 
-[Vergleichsbilder, Tickprotokolle und Tests](https://github.com/BedleBanane10/golfgame/blob/v0.31.0-build.71/docs/BUILD71.md)
-
-Unsignierte ARM64-IPA für LiveContainer. Auf den Referenzgeräten stehen Bedienung, Klang und Leistung noch zur Prüfung aus. Build 69 bleibt Latest.
+Nur unsignierte ARM64-IPA für LiveContainer. [Vergleichsbilder und Prüfprotokoll](https://github.com/BedleBanane10/golfgame/blob/v0.32.0-build.72/docs/BUILD72.md)

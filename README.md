@@ -11,7 +11,7 @@
 
 **Spielen → Expedition** nutzt den persönlich abgenommenen Build 69 mit Wanderflut, Gezeitenbucht und Schrottküste. Am Leuchtturm mit Bonus heimkehren oder mit Upgrade weiterziehen. Die Boje sichert Funde ohne Bonus. Bei Erschöpfung einen Fund retten.
 
-**Testmodus · Perspektivkamera** folgt dem Ball in der 3D-Expedition. In der Pause lässt sich „Ruhige Kamera“ aktivieren. Eigener Teststand ohne Clubauszahlung. [Vergleichsbilder, Messprotokoll und fünf Testpunkte](docs/BUILD72.md)
+**Testmodus · Perspektivkamera** folgt dem Ball mit variabler Neigung, Entfernung und Drehung. In der Pause lässt sich „Ruhige Kamera“ aktivieren. Eigener Teststand ohne Clubauszahlung. [Vergleichsbilder, Messprotokoll und fünf Testpunkte](docs/BUILD72.md)
 
 [Tests und Modulvertrag](docs/BUILD69.md) · [Controller und Touch](docs/BUILD66.md) · [Roadmap](docs/ROADMAP.md) · [Changelog](CHANGELOG.md)
 
