@@ -1,5 +1,15 @@
-Variante C im einzigen Testmodus. Perspektivische Ballkamera mit sanfter Drehung, dynamischem Abstand und ruhiger Option. Eigenes Profil und eigener Spielstand. Normalspiel und Latest bleiben Build 69.
+Test für LiveContainer auf ARM64-Geräten, unsigniert. Build 69 bleibt Latest. B72 und B73 warten auf persönliche Abnahme.
 
-Bitte Zielzug, Putt, Flug und Landung, Abpraller und Messingseite prüfen. Die Simulationsspuren für 7029 und 7061 stimmen mit B71 überein. Geräteabnahme und Leistungsmessungen stehen aus.
+Im Testmodus mit frischem Stand bei 7029 starten. Nach Abschluss wechselt „Neue Bucht“ zwischen 7061 und 7029. Eigene Testdaten ohne Übernahme früherer Teststände. Das Normalspiel nutzt weiterhin die B69-Regeln.
 
-Nur unsignierte ARM64-IPA für LiveContainer. [Vergleichsbilder und Prüfprotokoll](https://github.com/BedleBanane10/golfgame/blob/v0.32.0-build.72/docs/BUILD72.md)
+- Die Küstenprobe bei 7029 und die Sicht auf die nächste Gefahr beurteilen.
+- Kraft und Ausdauerkosten beim Zielen per Touch und Stick vergleichen.
+- Kurzen Putt und Wandabpraller mit der ruhigen Kamera prüfen.
+- Beim Wedge-Flug Ball, Schatten und Landung verfolgen.
+- Im Kampf Messingseite, Bremse und Schub prüfen.
+
+[Vergleichsbilder und Testablauf](https://github.com/BedleBanane10/golfgame/blob/build73-immersion/docs/BUILD73.md) · [Kameravideo](https://github.com/BedleBanane10/golfgame/blob/build73-immersion/docs/build73/7029.mp4)
+
+Godot 4.7.2 unter Linux. Für beide Seeds sind die sieben Simulationsspalten des Vergleichsschlags über 280 Zustände mit B72 identisch. Gerätebedienung, Frametimes und Speicherbedarf auf iPhone und iPad sind offen. Entfernte Zielpunkte können außerhalb des Bildes liegen.
+
+Bestanden sind Import, Start, 38 Godot-Suiten, 23 Python-Tests, Inhaltsprüfung, Touch-Sequenzen, Schlag-Replays bei 30, 60 und 120 FPS und die Kettenläufe.
