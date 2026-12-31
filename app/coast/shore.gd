@@ -7,15 +7,23 @@ var key := ""
 var land := MeshInstance3D.new()
 var material := ShaderMaterial.new()
 
+var golf := MeshInstance3D.new()
+var previous := Vector2.INF
+
 func _ready():
+	golf.mesh = SphereMesh.new()
+	var surface = ShaderMaterial.new()
+	surface.shader = preload("res://app/coast/golf.gdshader")
+	golf.material_override = surface
+	add_child(golf)
 	own_world_3d = true
-	camera.set_perspective(58,0.1,340)
+	camera.set_perspective(56,0.1,340)
 	add_child(camera)
 	add_child(land)
 	material.shader = preload("res://app/coast/foreground.gdshader")
 	var sun = DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-52,-36,0)
-	sun.light_energy = 0.64
+	sun.light_energy = 0.51
 	sun.light_color = Color("fff1d5")
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 210
@@ -45,6 +53,13 @@ func sync(board,bay):
 	size = Vector2i(board.size).max(Vector2i(2,2))
 	material.set_shader_parameter("shadow_uv",board.project(bay.ball)/board.size)
 	material.set_shader_parameter("ball_depth",-camera.to_local(Vector3(bay.ball.x,0,bay.ball.y)).z)
+	var visual_radius = maxf(0.53,7.5/board.view_scale)
+	golf.scale = Vector3.ONE*visual_radius*2
+	golf.position = Vector3(bay.ball.x,bay.z+visual_radius,bay.ball.y)
+	var delta = bay.ball-previous
+	if previous.is_finite() and delta.length()>0.0001 and delta.length()<3:
+		golf.global_rotate(Vector3(delta.y,0,-delta.x).normalized(),delta.length()/visual_radius)
+	previous = bay.ball
 	var next = str(bay.seed_id)+bay.zone
 	if next==key: return
 	key = next
@@ -61,7 +76,7 @@ func sync(board,bay):
 				block(p.x,i+h/2,0,2,h,m.height,art_choice(["776457","887a69","625960"]))
 				block(p.x,i+h/2,m.height,1.65,h*0.82,0.04,"b3a282")
 			continue
-		var tint = {"pier":"684032","grass":"6da358","sand":"e7c68e","grade":"ecd199","cache":"88af53"}[kind]
+		var tint = {"pier":"684032","grass":"6da358","sand":"d1af77","grade":"daba80","cache":"88af53"}[kind]
 		block(p.x,p.y,-2.2,r.size.x,r.size.y,2.2,tint)
 		if kind=="pier":
 			for i in 44:
@@ -100,6 +115,7 @@ func sync(board,bay):
 			var w = art.randf_range(1,3)
 			var y = art.randf_range(-7,-3)
 			block(x+i*0.9,y,-2.2,w,w,art.randf_range(0.6,2.9),art_choice(["534e5c","726476","967966"]))
+	if bay.seed_id==7029 and bay.zone=="bay": coast_sample(area)
 	for id in area.exits:
 		var p = area.exits[id]+Vector2(0,-3.7)
 		var main = id=="main.v1"
@@ -126,3 +142,44 @@ func block(x,y,z,w,d,h,color):
 	batch.set_color(Color(color))
 	for index in [4,5,7,4,7,6,6,7,3,6,3,2,0,1,5,0,5,4,0,4,6,0,6,2,1,3,7,1,7,5]:
 		batch.add_vertex(corners[index])
+
+func coast_sample(area):
+	# All relief outside the playable rectangle. Only flat sand flecks inside.
+	for side in [-1,1]:
+		for i in 70:
+			var x = i*1.45
+			var d = 2.8+sin(x*0.27)+0.7*cos(x*0.64)
+			var y = (0 if side<0 else 44)+side*(1+d*0.5)
+			block(x,y,-2.3,1.8,d,art.randf_range(1.1,2.1),art_choice(["96786a","706575","d4ae79"]))
+			if i%13<4:
+				for j in 6:
+					var h = art.randf_range(0.6,3.9)
+					block(x+art.randf(),y+side*art.randf(),-1,0.56,0.69,h,art_choice(["25685c","438756","98b948"]))
+	for i in 12:
+		var center = Vector2(134+16*sin(i*3.1),i*14-93)
+		var height = art.randf_range(3,14)
+		for j in 4:
+			var pos = center+Vector2.from_angle(j*2.4)*j*2.3
+			outcrop(pos,8-j,height*(1-j*0.21))
+	for m in area.modules:
+		if m.tags[0]!="sand": continue
+		for x in [m.footprint.position.x,m.footprint.end.x]:
+			for i in 140:
+				var y = art.randf_range(0.5,43.5)
+				var px = x+sin(y*0.67)*0.55+art.randf_range(-1,1)
+				if px>0.6 and px<99.4:
+					block(px,y,0.012,0.7,0.37,0.004,art_choice(["d8bd80","dfca91","ccbd73"]))
+
+func outcrop(at,width,height):
+	var base = []
+	var rim = []
+	for i in 8:
+		var v = Vector2.from_angle(i*PI/4)*width*art.randf_range(0.8,1.16)
+		base.append(Vector3(at.x+v.x,-2.2,at.y+v.y))
+		rim.append(Vector3(at.x+v.x*0.6,height*art.randf_range(0.67,0.92),at.y+v.y*0.6))
+	for i in 8:
+		var j = (i+1)%8
+		batch.set_color(Color(art_choice(["527989","59818a","63838d"])))
+		for p in [base[i],base[j],rim[j],base[i],rim[j],rim[i]]: batch.add_vertex(p)
+		batch.set_color(Color("60957b"))
+		for p in [rim[i],rim[j],Vector3(at.x,height,at.y)]: batch.add_vertex(p)

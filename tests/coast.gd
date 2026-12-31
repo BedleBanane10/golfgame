@@ -17,7 +17,7 @@ func projection(board, b):
 		assert(worst<0.1,str(worst))
 	var inside = Rect2(Vector2.ZERO,board.size).grow(-10)
 	assert(inside.has_point(board.project(b.ball)))
-	assert(inside.has_point(board.project_height(b.ball,b.z)+Vector2.UP*5))
+	assert(inside.has_point(board.project_height(b.ball,board.sea.golf.position.y)))
 
 func check():
 	var view = View.new()
@@ -121,6 +121,27 @@ func check():
 				board.follow(0.2)
 				assert(board.unproject_direction(drag)==fixed and board.yaw==turn)
 				board.pointer = board.NONE
+	view.bay = Bay.new(7029,true,true,true)
+	view.board.hole = view.bay
+	view.club = 0
+	view.board.direction = Vector2.RIGHT
+	view.board.power_fraction = 0.68
+	view.refresh()
+	await process_frame
+	await process_frame
+	var coast = view.board
+	coast.follow(0)
+	assert(coast.size==view.get_viewport_rect().size.max(view.size),str(coast.size,view.size,view.get_viewport_rect()))
+	assert(coast.project(view.bay.ball).y/coast.size.y>0.67)
+	coast.handle_button(0,view.controls.hit.get_global_rect().get_center(),true,false)
+	assert(coast.pointer==coast.NONE)
+	view.bay.ball = Vector2(41,26)
+	coast.yaw = -PI/2
+	coast.follow(0.2)
+	assert(coast.blocked_time==0)
+	coast.yaw = PI/2
+	coast.follow(0.2)
+	assert(coast.blocked_time>0)
 	print("max px ",worst)
 	view.queue_free()
 	await process_frame

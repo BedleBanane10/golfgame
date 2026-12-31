@@ -7,15 +7,15 @@
 | Stand | LiveContainer · ARM64 · unsigniert | Prüfsummen |
 |---|---|---|
 | [Freigegeben · Build 69](https://github.com/BedleBanane10/golfgame/releases/tag/v0.29.0-build.69) · Wanderflut | [IPA 0.29.0](https://github.com/BedleBanane10/golfgame/releases/download/v0.29.0-build.69/Hafengruen-B69.ipa) | [SHA256](https://github.com/BedleBanane10/golfgame/releases/download/v0.29.0-build.69/SHA256SUMS.txt) |
-| [Test · Build 72](https://github.com/BedleBanane10/golfgame/releases/tag/v0.32.0-build.72) · Perspektivkamera | [IPA 0.32.0](https://github.com/BedleBanane10/golfgame/releases/download/v0.32.0-build.72/Hafengruen-B72.ipa) | [SHA256](https://github.com/BedleBanane10/golfgame/releases/download/v0.32.0-build.72/SHA256SUMS.txt) |
+| [Test · Build 73](https://github.com/BedleBanane10/golfgame/releases/tag/v0.33.0-build.73) · Kamera und Immersion | [IPA 0.33.0](https://github.com/BedleBanane10/golfgame/releases/download/v0.33.0-build.73/Hafengruen-B73.ipa) | [SHA256](https://github.com/BedleBanane10/golfgame/releases/download/v0.33.0-build.73/SHA256SUMS.txt) |
 
 **Spielen → Expedition** nutzt den persönlich abgenommenen Build 69 mit Wanderflut, Gezeitenbucht und Schrottküste. Am Leuchtturm mit Bonus heimkehren oder mit Upgrade weiterziehen. Die Boje sichert Funde ohne Bonus. Bei Erschöpfung einen Fund retten.
 
-**Testmodus · Perspektivkamera** folgt dem Ball mit variabler Neigung, Entfernung und Drehung. In der Pause lässt sich „Ruhige Kamera“ aktivieren. Eigener Teststand ohne Clubauszahlung. [Vergleichsbilder, Messprotokoll und fünf Testpunkte](docs/BUILD72.md)
+**Testmodus · Kamera und Immersion** zeigt den rotierenden 3D-Ball vor der Küste mit Vollbild-HUD. Beim Zielen bleibt die Blickrichtung fest. In der Pause lässt sich „Ruhige Kamera“ aktivieren. Eigener Teststand ohne Clubauszahlung. [Vergleichsbilder, Messprotokoll und fünf Testpunkte](docs/BUILD73.md)
 
 [Tests und Modulvertrag](docs/BUILD69.md) · [Controller und Touch](docs/BUILD66.md) · [Roadmap](docs/ROADMAP.md) · [Changelog](CHANGELOG.md)
 
-Build 72 ist eine Vorabversion. Build 69 bleibt Latest. Geräteabnahme und Messung der Framezeiten stehen aus.
+Build 73 ist eine Vorabversion. Build 69 bleibt Latest. Geräteabnahme und Messung der Framezeiten stehen aus.
 
 ## Tee & Tide · Art Direction v2.0
 

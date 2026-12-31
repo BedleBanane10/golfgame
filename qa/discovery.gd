@@ -43,7 +43,11 @@ func run():
 		for i in 600:
 			if i>0: await process_frame
 			var p = board.project(b.ball)
-			file.store_line("%d\t%s\t%.7f\t%d\t%s\t%s\t%s\t%s\t%s"%[i,b.ball,b.z,b.impacts,b.events,b.zone,b.finds,p,board.project_height(b.ball,b.z)+Vector2.UP*5])
+			file.store_line("%d\t%s\t%.7f\t%d\t%s\t%s\t%s\t%s\t%s"%[i,b.ball,b.z,b.impacts,b.events,b.zone,b.finds,p,board.project_height(b.ball,b.z+maxf(0.53,7.5/board.view_scale))])
+			if key==7029 and i%4==0 and OS.has_environment("COAST_VIDEO"):
+				RenderingServer.force_draw()
+				RenderingServer.force_draw()
+				root.get_texture().get_image().save_png(out+"/frame%03d.png"%int(i/4))
 			if i in [0,115,157,190,230]:
 				RenderingServer.force_draw()
 				RenderingServer.force_draw()

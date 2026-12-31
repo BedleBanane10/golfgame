@@ -55,6 +55,7 @@ func _ready():
 		vitals = HBoxContainer.new()
 		vitals.alignment = BoxContainer.ALIGNMENT_CENTER
 		add_child(vitals)
+		vitals.draw.connect(draw_vitals)
 		stamina_text = Label.new()
 		stamina_text.add_theme_color_override("font_color",Color("e9b44d"))
 		vitals.add_child(stamina_text)
@@ -103,6 +104,7 @@ func _ready():
 				var style = b.get_theme_stylebox(state).duplicate()
 				style.content_margin_left = 5
 				style.content_margin_right = 5
+				if style is StyleBoxFlat: style.bg_color.a = 0.82
 				b.add_theme_stylebox_override(state,style)
 		controls[id] = b
 		if graphics and id in Bay.CLUBS.keys()+["brake","boost"]:
@@ -110,6 +112,19 @@ func _ready():
 			b.icon = load("res://app/coast/icons/"+icon+".png")
 			b.add_theme_constant_override("icon_max_width",26)
 			b.add_theme_color_override("font_color",Color("fff0cf"))
+	if graphics:
+		move_child(board,0)
+		sort_children.connect(layout_overlay)
+		row.sort_children.connect(layout_buttons)
+		for label in [stamina_text,energy_text,hud]:
+			label.add_theme_constant_override("outline_size",5)
+			label.add_theme_color_override("font_outline_color",Color("092e38"))
+		for id in ["hit","boost","brake"]:
+			var style = StyleBoxFlat.new()
+			style.bg_color = Color({"hit":"e95343","boost":"087a84","brake":"904824"}[id])
+			style.set_corner_radius_all(12)
+			controls[id].add_theme_stylebox_override("normal",style)
+			controls[id].add_theme_stylebox_override("hover",style)
 	board.aim_changed.connect(aim)
 	# Continue an unfinished club round under its original rules.
 	if save_path=="user://club_bay.v4" and not FileAccess.file_exists(save_path):
@@ -150,7 +165,7 @@ func _ready():
 			warning = "Unbekannter Spielstand bleibt geschützt"
 			paused = true
 	else:
-		bay = Bay.new(randi(),combat,multi,tide)
+		bay = Bay.new(7029 if graphics else randi(),combat,multi,tide)
 		if not bay.checkpoint(save_path): warning = "Speicherfehler"
 	board.hole = bay
 	refresh()
@@ -203,7 +218,7 @@ func action(id):
 			save_path = "user://club_bay.v4"
 			multi = true
 			combat = true
-		bay = Bay.new(randi(),combat,multi,tide)
+		bay = Bay.new((7061 if bay.seed_id==7029 else 7029) if graphics else randi(),combat,multi,tide)
 		board.hole = bay
 		warning = "" if bay.checkpoint(save_path) else "Speicherfehler"
 	elif paused or bay.result: return
@@ -378,9 +393,11 @@ func adjust(value,title):
 
 func refresh():
 	if graphics:
+		hud.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		mixer.visible = paused
 		vitals.visible = bay!=null and not paused and not bay.result
 		if vitals.visible:
+			vitals.queue_redraw()
 			stamina_text.text = "Ausdauer %d    "%bay.stamina
 			energy_text.text = "Energie %d"%bay.chain.energy
 			for id in controls:
@@ -443,9 +460,56 @@ func refresh():
 	elif using_pad: hud.text += "  X/□ Bremse · Y/△ Schub"
 	for id in bay.chain.skills: show_action(id,bay.chain.cfg.skills[id].name+(" "+str(int(bay.chain.cfg.skills[id].cost)) if graphics else ""),bay.chain.can(bay,id))
 	show_action("pause","Options" if using_pad else "Pause")
+	if graphics:
+		hud.text = "Funde · "+names(bay.finds)+"  "+warning
+		meter.get_child(0).text = "  Kraft" if bay.state==Bay.State.AIM else "  Schlag"
+		controls.hit.text = "Abschlag  −%d"%Bay.CLUBS.values()[club][1]
+		queue_sort()
 
 func update_preview():
 	meter.value = board.power_fraction*100
 	board.trail = bay.predict(Bay.CLUBS.keys()[club],board.direction,board.power_fraction)
 	controls.hit.disabled = board.trail.is_empty()
 	board.queue_redraw()
+
+func layout_overlay():
+	if not vitals.visible or options(): return
+	# Only the world extends through the harbor's safe area.
+	board.position = -global_position
+	board.size = get_viewport_rect().size.max(size)
+	vitals.position = Vector2(4,2)
+	vitals.size = vitals.get_combined_minimum_size()
+	hud.position = Vector2(size.x-250,4)
+	hud.size = Vector2(185,24)
+	hud.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	meter.position = Vector2(4,size.y-77)
+	meter.size = Vector2(208,22)
+	row.position = Vector2(0,size.y-46)
+	row.size = Vector2(size.x,46)
+	layout_buttons()
+
+func layout_buttons():
+	if not vitals.visible or options(): return
+	var x = 0
+	for id in Bay.CLUBS:
+		var button = controls[id]
+		button.position = Vector2(x,0)
+		button.size = Vector2(86,46)
+		x += button.size.x+4
+	controls.pause.position = Vector2(size.x-60,46-size.y)
+	controls.pause.size = Vector2(60,46)
+	controls.hit.position = Vector2(size.x-112,0)
+	controls.hit.size = Vector2(112,46)
+	for i in bay.chain.skills.size():
+		var button = controls[bay.chain.skills[i]]
+		button.position = Vector2(size.x-112, -52*(i+1))
+		button.size = Vector2(112,46)
+
+func draw_vitals():
+	if not bay: return
+	for item in [[stamina_text,bay.stamina/10.0],[energy_text,float(bay.chain.energy)/bay.chain.value("capacity")]]:
+		var label = item[0]
+		var track = Rect2(label.position.x,27,92,6)
+		vitals.draw_rect(track.grow(2),Color("092e38cf"))
+		track.size.x *= clampf(item[1],0,1)
+		vitals.draw_rect(track,label.get_theme_color("font_color"))

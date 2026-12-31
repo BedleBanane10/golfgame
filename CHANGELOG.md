@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.33.0 · Build 73 · Test · Kamera und Immersion
+
+Flachere Ballkamera mit Sichtprüfung, Vollbild-HUD, rotierender Golfball und Küstenprobe in der Gezeitenbucht für 7029. Getrennte Testdaten. B69 bleibt Latest. [Vergleich mit B72](docs/BUILD73.md)
+
 ## 0.32.0 · Build 72 · Test · Perspektivkamera
 
 Variante C folgt dem Ball mit dynamischer Neigung, Abstand und gedämpfter Drehung. Touch und Stick nutzen die echte Perspektive. Testprofil und graphics72.v4 sind separat. Normalspiel und Simulation bleiben unverändert. [Vergleich mit B71](docs/BUILD72.md)

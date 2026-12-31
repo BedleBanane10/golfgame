@@ -106,12 +106,6 @@ func _draw():
 			var p = project_height(pt[0],pt[1])
 			draw_circle(p,3,Color("073b46"))
 			draw_circle(p,1.9,Color.GOLD if pt[1]>0 else Color.WHITE)
-	var ball = project(b.ball)
-	draw_circle(ball,7,Color(0,0,0,0.38))
-	ball = project_height(b.ball,b.z)+Vector2.UP*5
-	draw_circle(ball,9,Color("073b46"))
-	draw_circle(ball,7,Color("fff0cf"))
-	draw_circle(ball-Vector2(2,2),4,Color.WHITE)
 
 func active(id):
 	return effects.any(func(e): return e.id==id)
@@ -119,7 +113,7 @@ func active(id):
 func sprite(c):
 	var p = project(c.pos)
 	if not Rect2(Vector2.ZERO,size).grow(90).has_point(p): return
-	var unit = clampf(scale_at(c.pos)*0.32,1.3,7)
+	var unit = clampf(scale_at(c.pos)*0.29,1.3,5.6)
 	if c.flash and not reduced: p.x += sin(c.flash*0.75)*c.flash*0.12
 	var step = roundi(sin(c.clock*0.15))
 	if c.warning: ring(c.pos,c.SPEC.reach,Color("f16a53"),true)
@@ -164,12 +158,14 @@ func sprite(c):
 func pixel(x,y,w,h,tint):
 	draw_rect(Rect2(x-w/2.0,y-h/2.0,w,h),Color(tint))
 
+var elapsed := 0.0
+var blocked_time := 0.0
+var turning := false
 var calm = false
-var pitch := 26.0
-var radius := 18.0
+var pitch := 20.0
+var radius := 13.0
 var yaw := deg_to_rad(-58)
 var heading := Vector2.RIGHT
-var lead := Vector2.ZERO
 var scene_key := ""
 var aiming := false
 var last_aim := Vector3(1,0,0.68)
@@ -223,11 +219,13 @@ func follow(dt):
 	var key = str(b.get_instance_id())+b.zone
 	if key!=scene_key:
 		scene_key = key
-		pitch = 26
-		radius = 18
+		elapsed = 0
+		blocked_time = 0
+		turning = false
+		pitch = 20
+		radius = 13
 		yaw = deg_to_rad(-58)
 		heading = Vector2(sin(-yaw),-cos(yaw))
-		lead = Vector2.ZERO
 		aiming = false
 		locked = false
 		last_aim = Vector3(1,0,0.68)
@@ -244,34 +242,53 @@ func follow(dt):
 		last_aim = command
 		last_club = get_parent().club
 		short_putt = get_parent().club==0 and power_fraction<0.55
-	var wall = b.zones[b.zone].wall
-	var near_wall = 1-smoothstep(3,11,b.ball.distance_to(Geometry2D.get_closest_point_to_segment(b.ball,wall.a,wall.b)))
-	var combat = 1-smoothstep(6,15,b.ball.distance_to(b.crab.pos)) if b.crab.hp else 0.0
-	var angle = 26.0
-	var distance = 18.0
-	var ahead = Vector2.ZERO
-	if moving and not short_putt:
+	var combat = 1-smoothstep(6,14,b.ball.distance_to(b.crab.pos)) if b.crab.hp else 0.0
+	var angle = 20.0
+	var distance = 13.0
+	if not moving:
+		elapsed = 0
+		turning = false
+		heading = direction
+		if aiming:
+			angle = 32 if short_putt else 37
+			distance = 16 if short_putt else 22
+	elif not short_putt:
+		elapsed += dt
 		var speed = b.velocity.length()
-		var flight = smoothstep(0,4,b.z)
-		angle = lerpf(27-10*smoothstep(8,34,speed),43,flight)
-		distance += minf(8,speed*0.25)+flight*5
-		ahead = b.velocity.limit_length(36)*0.17
-		heading = heading.lerp(b.velocity.normalized(),1-exp(-3*dt))
-		if speed>7 and heading.length()>0.7 and not calm:
-			var turn = wrapf(-heading.angle()-PI/2-yaw,-PI,PI)
-			yaw += clampf(turn*2,-0.85,0.85)*dt
-	elif aiming:
-		angle = 36 if short_putt else 51
-		distance = 20 if short_putt else 34
-		if not trail.is_empty(): ahead = (trail.back()[0]-b.ball).limit_length(2 if short_putt else 8)
-	angle = lerpf(angle,53,combat)
-	angle = lerpf(angle,59,near_wall)
-	var blend = 1-exp(-4.5*dt)
-	pitch = lerpf(pitch,40 if calm else angle,blend)
-	radius = lerpf(radius,27 if calm else distance,blend)
-	lead = lead.lerp(Vector2.ZERO if calm else ahead,blend)
+		var flight = smoothstep(0,3,b.z)
+		angle = lerpf(18,31,flight)
+		distance += smoothstep(5,30,speed)*4+flight*5
+		if elapsed>0.46 and speed>8:
+			heading = heading.lerp(b.velocity.normalized(),1-exp(-2.6*dt))
+		var turn = wrapf(-heading.angle()-PI/2-yaw,-PI,PI)
+		turning = absf(turn)>deg_to_rad(4 if turning else 12)
+		if turning and speed>7 and heading.length()>0.65 and not calm:
+			yaw += clampf(turn*1.4,-0.68,0.68)*dt
+	angle = lerpf(angle,36,combat)
+	distance = lerpf(distance,17,combat)
+	if calm:
+		angle = 32
+		distance = 19
+	# Test the unobstructed camera pose so lifting the eye cannot cause oscillation.
+	var wall = b.zones[b.zone].wall
+	var back = Vector2(sin(yaw),cos(yaw))
+	var eye = b.ball+back*distance*cos(deg_to_rad(angle))
+	var hit = Geometry2D.segment_intersects_segment(b.ball,eye,wall.a,wall.b)
+	if hit!=null and b.z+0.45+b.ball.distance_to(hit)*tan(deg_to_rad(angle))<wall.height:
+		blocked_time = 0.24
+	else:
+		blocked_time = maxf(0,blocked_time-dt)
+	if blocked_time>0 and not calm: angle = 44
+	var blend = 1-exp(-4*dt)
+	if absf(pitch-angle)>0.08: pitch = lerpf(pitch,angle,blend)
+	if absf(radius-distance)>0.04: radius = lerpf(radius,distance,blend)
 	var cam = sea.camera
 	cam.rotation = Vector3(-deg_to_rad(pitch),yaw,0)
-	var focus = b.ball+lead
-	cam.position = Vector3(focus.x,b.z*0.45,focus.y)+cam.basis.z*radius
+	cam.position = Vector3(b.ball.x,b.z*0.52,b.ball.y)+cam.basis.z*radius+cam.basis.y*radius*0.22
 	view_scale = scale_at(b.ball)
+
+func handle_button(id: int, point: Vector2, down: bool, cancelled: bool) -> void:
+	if down and pointer==NONE:
+		for button in get_parent().controls.values():
+			if button.is_visible_in_tree() and button.get_global_rect().has_point(point): return
+	super(id,point,down,cancelled)
