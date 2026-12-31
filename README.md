@@ -1,6 +1,6 @@
 # Hafengrün
 
-[Gemeinsamer Projektstand](docs/PROJEKTSTATUS.md)
+[Gemeinsamer Projektstand](docs/PROJEKTSTATUS.md) · [B73-Testprotokoll](docs/BUILD73.md)
 
 **Tee & Tide** · [Erkundung und Abnahmen](docs/ROADMAP.md) · [Nächste Codex-Aufträge](docs/ERKUNDUNG.md)
 
