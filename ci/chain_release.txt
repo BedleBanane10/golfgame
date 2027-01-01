@@ -1,7 +1,7 @@
-Erhöhte Ufer, schmaler Muschelweg, räumliche Krabbe und sichtbarer Wasserkontakt in der Gezeitenbucht. Bitte Wege, Verdeckung, Wasser und Zielhilfe prüfen.
+Über die Holzbohlen spielen oder unter dem Steg Bernstein holen. Tiefes Wasser kostet zusätzlich zum Schlag einen Ausdauerpunkt. Bitte auch Sicht am Ball, Zielkreis, Einlochklang und Zeitpunkt der Auswertung prüfen.
 
-Nur unsignierte ARM64-IPA für LiveContainer. Der Testmodus hat ein eigenes Profil ohne automatische Übernahme. Die Expedition bleibt auf Build 69.
+Unsignierte ARM64-IPA für LiveContainer. Der Testmodus hat ein eigenes Profil ohne automatische Übernahme. Die Expedition bleibt auf Build 69.
 
-41 Godot-Suiten und 23 Python-Tests lokal bestanden. Software-OpenGL geprüft. Geräteabnahme und Framezeiten offen.
+42 Godot-Suiten und 23 Python-Tests. Sichtprobe mit Software-OpenGL. Geräteabnahme und Framezeiten auf iPhone und iPad stehen aus.
 
-[Testfälle und Unterschiede zu B77](https://github.com/BedleBanane10/golfgame/blob/v0.38.0-build.78/docs/BUILD78.md)
+[Wege und Testfälle für Build 79](https://github.com/BedleBanane10/golfgame/blob/v0.39.0-build.79/docs/BUILD79.md)
