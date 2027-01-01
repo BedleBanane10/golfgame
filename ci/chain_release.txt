@@ -1,5 +1,7 @@
-Unsignierte ARM64-IPA für LiveContainer. Build 69 bleibt Latest.
+Unsignierte ARM64-Geräte-IPA für LiveContainer. Build 69 bleibt Latest und Normalspiel.
 
-Auge für Umsehen, zwei Finger oder rechter Stick für Rundblick. Doppeltipp oder R3 zentriert. Die neue Ziellinie zeigt Flug und ersten Abpraller gestrichelt. Am Kartenrand prallt die Wedge erst nach der Landung zurück.
+Im Testmodus führen zwei Wege durch die Gezeitenbucht zum Leuchtturm. Die Boje ist der sichere Nebenausgang. Auf der Landzunge zwischen zwei Einschnitten liegt eine Muschel. Bei Landung im Wasser kehrt der Ball zum Abschlagort zurück, die Kosten bleiben.
 
-Pause bietet Wiederholung, getrennte Resets, Kamerawerte und Linien A/B/C. Spielhilfen sperren Speicherung und Belohnungen. 180 Vergleichsschläge mit 22 erklärten Wedge-Abweichungen. Geräteabnahme und Framezeiten offen. [Prüfungen und Grenzen](https://github.com/BedleBanane10/golfgame/blob/v0.36.0-build.76/docs/BUILD76.md)
+Bitte Zielhilfe bei kurzen Putts, am Fels und im Flug vergleichen. Zwei Finger zoomen und schwenken. Am Controller L3 halten und den rechten Stick vertikal bewegen. R3 zentriert und setzt den Zoom zurück.
+
+Lokal geprüft mit Godot 4.7.2, 40 Godot-Suiten, 23 Python-Tests, 180 Vorschauvergleichen und beiden Testseeds. Geräteabnahme, echte Eingabegeräte und Framezeiten auf iPhone und iPad stehen aus.

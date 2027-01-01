@@ -18,6 +18,7 @@ In der Pause stehen Wiederholung, Ball-, Gegner- und Kamerareset, Sensibilität,
 [Tests und Modulvertrag](docs/BUILD69.md) · [Controller und Touch](docs/BUILD66.md) · [Roadmap](docs/ROADMAP.md) · [Changelog](CHANGELOG.md)
 
 Build 77 ist eine GitHub-Vorabversion mit 40 Godot-Suiten und 180 Vergleichsschlägen. Build 69 bleibt Latest. Geräteabnahme und Messung der Framezeiten stehen aus.
+Die veröffentlichte IPA entsteht im [Release-Workflow](.github/workflows/chain.yml). Zum Prüfen die IPA und SHA256SUMS.txt in denselben Ordner laden und dort `sha256sum -c SHA256SUMS.txt` ausführen.
 
 ## Tee & Tide · Art Direction v2.0
 
