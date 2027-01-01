@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.34.0 · Build 74 · Test · Kamera und Eingabe
+
+Neue Buchten setzen Kamera und Eingabe zurück. Stufenlose Puttansicht, seitlicher Bildausschnitt und gedämpfte Drehung. Vorschau bis zum Erstkontakt, neutrale Kraft und Hinweis bei fehlender Ausdauer. [Prüfstand](docs/BUILD74.md)
+
 ## 0.33.0 · Build 73 · Test · Kamera und Immersion
 
 Flachere Ballkamera mit Sichtprüfung, Vollbild-HUD, rotierender Golfball und Küstenprobe in der Gezeitenbucht für 7029. Getrennte Testdaten. B69 bleibt Latest. [Vergleich mit B72](docs/BUILD73.md)

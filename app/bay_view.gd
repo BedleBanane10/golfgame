@@ -69,6 +69,10 @@ func _ready():
 		vitals.add_child(energy_text)
 		hud.add_theme_color_override("font_color",Color("fff0cf"))
 		var fill = StyleBoxFlat.new()
+		fill.set_corner_radius_all(10)
+		var background = fill.duplicate()
+		background.bg_color = Color("073b46")
+		meter.add_theme_stylebox_override("background",background)
 		fill.bg_color = Color("e9b44d")
 		meter.add_theme_stylebox_override("fill",fill)
 	add_child(hud)
@@ -174,7 +178,7 @@ func aim(dir,p):
 	if paused or not bay or bay.result or bay.state!=Bay.State.AIM: return
 	touch()
 	board.direction = dir
-	board.power_fraction = clampf(p,0.01,1)
+	board.power_fraction = 0.0 if graphics and p<=0 else clampf(p,0.01,1)
 	refresh()
 
 func action(id):
@@ -219,7 +223,17 @@ func action(id):
 			multi = true
 			combat = true
 		bay = Bay.new((7061 if bay.seed_id==7029 else 7029) if graphics else randi(),combat,multi,tide)
+		if graphics:
+			club = 0
+			pad.cancel()
+			board.finish_pull(true)
+			board.direction = Vector2.RIGHT
+			board.power_fraction = 0.68
+			board.effects.clear()
+			board.sea.golf.rotation = Vector3.ZERO
+			board.sea.previous = Vector2.INF
 		board.hole = bay
+		if graphics: board.follow(0)
 		warning = "" if bay.checkpoint(save_path) else "Speicherfehler"
 	elif paused or bay.result: return
 	elif id in bay.chain.skills:
@@ -255,7 +269,7 @@ func _notification(what):
 		if combat and bay and not paused and not bay.result: action("pause")
 
 func _process(dt):
-	if can_aim() and pad.advance(dt,board): update_preview()
+	if can_aim() and pad.advance(dt,board,graphics): update_preview()
 
 func _input(event):
 	if event is InputEventScreenTouch or event is InputEventMouseButton:
@@ -297,7 +311,7 @@ func _input(event):
 	if id in Pad.STEPS:
 		if not can_aim() or pad.repeats.has(id): return
 		pad.repeats[id] = 0.0
-		pad.advance(0.0,board)
+		pad.advance(0.0,board,graphics)
 		pad.repeats[id] = Pad.DELAY
 		refresh()
 	elif id.begins_with("slot"):
@@ -307,7 +321,7 @@ func _input(event):
 			var index = int(id.right(1))-1
 			if index<bay.chain.skills.size(): action(bay.chain.skills[index])
 	else:
-		if id=="hit" and can_aim(): pad.advance(0.0,board)
+		if id=="hit" and can_aim(): pad.advance(0.0,board,graphics)
 		action(id)
 
 func _physics_process(_dt):
@@ -463,12 +477,13 @@ func refresh():
 	if graphics:
 		hud.text = "Funde · "+names(bay.finds)+"  "+warning
 		meter.get_child(0).text = "  Kraft" if bay.state==Bay.State.AIM else "  Schlag"
-		controls.hit.text = "Abschlag  −%d"%Bay.CLUBS.values()[club][1]
+		var cost = Bay.CLUBS.values()[club][1]
+		controls.hit.text = "Zu teuer −%d"%cost if cost>bay.stamina else "Abschlag  −%d"%cost
 		queue_sort()
 
 func update_preview():
 	meter.value = board.power_fraction*100
-	board.trail = bay.predict(Bay.CLUBS.keys()[club],board.direction,board.power_fraction)
+	board.trail = bay.predict(Bay.CLUBS.keys()[club],board.direction,board.power_fraction,graphics)
 	controls.hit.disabled = board.trail.is_empty()
 	board.queue_redraw()
 

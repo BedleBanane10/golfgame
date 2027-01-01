@@ -135,6 +135,67 @@ func check():
 	assert(coast.project(view.bay.ball).y/coast.size.y>0.67)
 	coast.handle_button(0,view.controls.hit.get_global_rect().get_center(),true,false)
 	assert(coast.pointer==coast.NONE)
+	# A tap alone must leave the idle camera alone.
+	coast.handle_button(1,Vector2(240,140),true,false)
+	coast.handle_motion(1,Vector2(243,141))
+	coast.follow(0.1)
+	assert(not coast.aiming)
+	coast.handle_motion(1,Vector2(240,350))
+	assert(coast.power_fraction==1)
+	coast.handle_motion(1,Vector2(240,140))
+	coast.handle_button(1,Vector2(240,140),false,false)
+	coast.follow(0.1)
+	var stamina = view.bay.stamina
+	view.action("hit")
+	assert(not coast.aiming and coast.trail.is_empty() and view.bay.stamina==stamina)
+	view.pad.repeats.more = 0
+	view._process(0)
+	assert(is_equal_approx(coast.power_fraction,0.01))
+	view.pad.cancel()
+	view.pad.motion("lower",1,true)
+	view._process(0.2)
+	assert(coast.power_fraction==0)
+	view.pad.motion("lower",0,true)
+	view.pad.motion("raise",1,true)
+	view._process(2)
+	assert(coast.power_fraction==1)
+	view.pad.motion("raise",0,true)
+	for layout in [Vector2(780,360),Vector2(640,480)]:
+		coast.size = layout
+		for dir in [Vector2.UP,Vector2.DOWN,Vector2.LEFT]:
+			var last = 0.0
+			for power in [0.54,0.55,0.56,1.0]:
+				view.aim(dir,power)
+				for i in 120: coast.follow(1.0/60)
+				assert(coast.direction==dir)
+				if last and power<1: assert(absf(coast.radius-last)<0.9)
+				last = coast.radius
+				var safe = Rect2(0,0,layout.x,layout.y-46)
+				assert(safe.has_point(coast.project(view.bay.ball)))
+				assert(safe.has_point(coast.project(coast.trail.back()[0])),str(layout,dir,power,coast.project(coast.trail.back()[0])))
+	view.club = 2
+	view.bay.stamina = 1
+	view.refresh()
+	view.action("hit")
+	assert(view.club==2 and view.bay.stamina==1 and view.controls.hit.disabled)
+	view.bay.result = "empty"
+	view.action("new")
+	assert(view.club==0 and coast.direction==Vector2.RIGHT and coast.power_fraction==0.68)
+	assert(coast.yaw==-PI/2 and coast.radius==13 and not coast.aiming)
+	var b = view.bay
+	var path = b.predict("wedge.v1",Vector2(1,-0.12).normalized(),0.93,true)
+	assert(path.size()==157 and path.back()[1]==0)
+	b.ball = b.crab.pos-Vector2(7,0)
+	path = b.predict("putter.v1",Vector2.RIGHT,1,true)
+	assert(b.launch("putter.v1",Vector2.RIGHT,1))
+	for point in path:
+		assert(not b.crab.touching)
+		b.tick()
+		assert(point[0]==b.ball)
+	assert(b.crab.touching and path.back()[2]==b.crab.pos)
+	view.bay = Bay.new(7029,true,true,true)
+	coast.hole = view.bay
+	coast.follow(0)
 	view.bay.ball = Vector2(41,26)
 	coast.yaw = -PI/2
 	coast.follow(0.2)

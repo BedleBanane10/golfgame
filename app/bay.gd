@@ -216,7 +216,7 @@ func tick():
 			state = State.HOLED if result else State.AIM
 			chain.s.phase = "REST"
 
-func predict(id,dir,p):
+func predict(id,dir,p,first_contact=false):
 	var sim = get_script().new(seed_id,false,multi,tide)
 	sim.zone = zone
 	sim.bag = bag.duplicate()
@@ -229,8 +229,18 @@ func predict(id,dir,p):
 	var points = []
 	if sim.launch(id,dir,p):
 		while sim.state==State.ROLL:
+			var airborne = sim.z>0 or sim.vz!=0
+			var before = sim.velocity
 			sim.tick()
-			if sim.chain.ticks%8==0 or sim.state!=State.ROLL: points.append([sim.ball,sim.z])
+			if first_contact:
+				points.append([sim.ball,sim.z])
+				if sim.crab and sim.crab.touching and sim.ball.distance_to(sim.crab.pos)<=Crab.R+0.002:
+					points.back().append(sim.crab.pos)
+					break
+				if sim.impacts or (airborne and sim.z==0): break
+				if sim.ball.x in [1.0,99.0] and before.x*sim.velocity.x<0: break
+				if sim.ball.y in [1.0,43.0] and before.y*sim.velocity.y<0: break
+			elif sim.chain.ticks%8==0 or sim.state!=State.ROLL: points.append([sim.ball,sim.z])
 	return points
 
 # Only commands are durable. Rebuild at most fifteen completed shots.
