@@ -2,4 +2,4 @@ Unsignierte ARM64-IPA für LiveContainer. Build 69 bleibt Latest.
 
 Auge für Umsehen, zwei Finger oder rechter Stick für Rundblick. Doppeltipp oder R3 zentriert. Die neue Ziellinie zeigt Flug und ersten Abpraller gestrichelt. Am Kartenrand prallt die Wedge erst nach der Landung zurück.
 
-Pause bietet Wiederholung, getrennte Resets, Kamerawerte und Linien A/B/C. Spielhilfen sperren Speicherung und Belohnungen. 180 Vergleichsschläge mit 22 erklärten Wedge-Abweichungen. Geräteabnahme und Framezeiten offen. Details in docs/BUILD76.md.
+Pause bietet Wiederholung, getrennte Resets, Kamerawerte und Linien A/B/C. Spielhilfen sperren Speicherung und Belohnungen. 180 Vergleichsschläge mit 22 erklärten Wedge-Abweichungen. Geräteabnahme und Framezeiten offen. [Prüfungen und Grenzen](https://github.com/BedleBanane10/golfgame/blob/v0.36.0-build.76/docs/BUILD76.md)

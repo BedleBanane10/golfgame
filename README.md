@@ -17,7 +17,7 @@ In der Pause stehen Wiederholung, Ball-, Gegner- und Kamerareset, Sensibilität,
 
 [Tests und Modulvertrag](docs/BUILD69.md) · [Controller und Touch](docs/BUILD66.md) · [Roadmap](docs/ROADMAP.md) · [Changelog](CHANGELOG.md)
 
-Build 76 ist eine GitHub-Vorabversion. Build 69 bleibt Latest. Geräteabnahme und Messung der Framezeiten stehen aus.
+Build 76 ist eine GitHub-Vorabversion mit 39 Godot-Suiten und 180 Vergleichsschlägen. Build 69 bleibt Latest. Geräteabnahme und Messung der Framezeiten stehen aus.
 
 ## Tee & Tide · Art Direction v2.0
 
