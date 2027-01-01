@@ -61,10 +61,14 @@ func test_action(title):
 		"Ball","Gegner":
 			if bay.state!=Bay.State.AIM: return
 			var fresh = Bay.new(bay.seed_id,true,true,true)
+			fresh.zones = bay.zones
 			fresh.zone = bay.zone
 			fresh.crab = Bay.Crab.new()
 			fresh.place_enemy()
-			if title=="Ball": bay.ball = fresh.ball
+			if title=="Ball":
+				bay.ball = fresh.ball
+				bay.deck = false
+				bay.z = 0
 			else: bay.crab = fresh.crab
 			bay.practice = true
 		"Kamera":
@@ -245,13 +249,13 @@ func _ready():
 		var file = FileAccess.open(save_path,FileAccess.READ)
 		if file:
 			bay = Bay.replay(file.get_var())
-			if bay and (bay.natural!=graphics or bay.camera_rules!=graphics or (bay.crab!=null)!=combat or bay.multi!=multi or bay.tide!=tide): bay = null
+			if bay and (bay.vertical!=graphics or bay.natural!=graphics or bay.camera_rules!=graphics or (bay.crab!=null)!=combat or bay.multi!=multi or bay.tide!=tide): bay = null
 		if not bay:
 			warning = "Unbekannter Spielstand bleibt geschützt"
 			paused = true
 	else:
 		bay = Bay.new(7029 if graphics else randi(),combat,multi,tide)
-		if graphics: bay.explore(true)
+		if graphics: bay.explore(true,true)
 		if not bay.checkpoint(save_path): warning = "Speicherfehler"
 	board.hole = bay
 	refresh()
@@ -325,7 +329,7 @@ func action(id):
 		bay = Bay.new((7061 if bay.seed_id==7029 else 7029) if graphics else randi(),combat,multi,tide)
 		if graphics:
 			before_shot.clear()
-			bay.explore(true)
+			bay.explore(true,true)
 			club = 0
 			pad.cancel()
 			board.finish_pull(true)
@@ -464,7 +468,7 @@ func _physics_process(_dt):
 	var count = bay.events.size()
 	var energy = bay.chain.energy
 	var impacts = bay.impacts
-	var height = bay.z
+	var height = 0 if bay.deck else bay.z
 	var orb_taken = bay.chain.gone.has("orb.v1")
 	bay.tick()
 	if graphics:
@@ -480,8 +484,11 @@ func _physics_process(_dt):
 				if contact[axis]==1: contact[axis] -= 1
 				elif contact[axis]==(99 if axis==0 else 43): contact[axis] += 1
 			board.cue("wall",contact)
-		if bay.sink_ticks==1: board.cue("splash",bay.ball,0,bay.z)
-		if height>0 and bay.z==0: board.cue("land",bay.ball)
+		if bay.sink_ticks==1:
+			board.cue("splash",bay.ball,0,bay.z)
+			refresh()
+		if bay.cup_ticks==52: board.cue("cup",bay.ball)
+		if not bay.cup and height>0 and (bay.z==0 or bay.deck): board.cue("land",bay.ball,0,bay.z)
 		if bay.result in ["route","main.v1","side.v1"]: board.cue("exit",bay.ball)
 		for i in range(count,bay.events.size()):
 			var e = bay.events[i]
@@ -562,7 +569,7 @@ func refresh():
 		vitals.visible = bay!=null and not paused and not bay.result
 		if vitals.visible:
 			vitals.queue_redraw()
-			stamina_text.text = "Ausdauer ∞    " if bay.free_stamina else "Ausdauer %d    "%bay.stamina
+			stamina_text.text = "Ausdauer ∞    " if bay.free_stamina else "Ausdauer %d    "%bay.stamina+("Wasser −1  " if bay.water_cost else "")
 			energy_text.text = "Energie ∞" if bay.chain.free_energy else "Energie %d"%bay.chain.energy
 			for id in controls:
 				controls[id].icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -600,7 +607,7 @@ func refresh():
 		if bay.result:
 			var title = {"empty":"Erschöpft","main.v1":"Hauptloch","side.v1":"Nebenloch"}[bay.result]
 			var kills = bay.defeated+int(bay.crab.hp==0)
-			hud.text = "%s · Besiegt %d/%d · Gefunden %s · %s %s "%[title,kills,bay.visited.size(),names(bay.finds),"Gerettet" if bay.result=="empty" else "Gesichert",names(bay.secured)]+warning
+			hud.text = ("Wasser −1 · " if bay.water_cost else "")+"%s · Besiegt %d/%d · Gefunden %s · %s %s "%[title,kills,bay.visited.size(),names(bay.finds),"Gerettet" if bay.result=="empty" else "Gesichert",names(bay.secured)]+warning
 			if multi:
 				var lost = bay.finds.filter(func(key): return key not in bay.secured)
 				var route = " → ".join(bay.visited.map(func(key): return Bay.ZONES[key].name))

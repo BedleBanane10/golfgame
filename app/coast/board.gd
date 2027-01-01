@@ -35,11 +35,11 @@ func cue(id,point,damage=0,height=0.0):
 	effects.append({"id":id,"at":point,"age":0.0,"damage":damage,"height":height})
 	if id=="wall" or AudioServer.get_driver_name()=="Dummy": return
 	var sound = AudioStreamPlayer.new()
-	var clip = {"splash":"splash","warning":"hit","wedge":"putter","boost":"pickup","brake":"putter","push":"hit","defeat":"hit","land":"putter","exit":"pickup"}.get(id,id)
+	var clip = {"cup":"putter","splash":"splash","warning":"hit","wedge":"putter","boost":"pickup","brake":"putter","push":"hit","defeat":"hit","land":"putter","exit":"pickup"}.get(id,id)
 	sound.stream = preload("surf.wav") if id=="splash" else CUES[clip]
 	if id=="splash":
 		get_tree().create_timer(0.32).timeout.connect(sound.queue_free)
-	sound.pitch_scale = {"splash":2.2,"warning":1.7,"wedge":0.72,"boost":1.5,"brake":0.51,"push":0.65,"defeat":0.5,"land":0.6,"exit":0.8}.get(id,1.22 if damage>1 else 1.0)
+	sound.pitch_scale = {"cup":0.48,"splash":2.2,"warning":1.7,"wedge":0.72,"boost":1.5,"brake":0.51,"push":0.65,"defeat":0.5,"land":0.6,"exit":0.8}.get(id,1.22 if damage>1 else 1.0)
 	sound.volume_db = linear_to_db(maxf(volume,0.00001))- (14 if id in ["land","splash"] else 6)
 	add_child(sound)
 	sound.finished.connect(sound.queue_free)
@@ -53,7 +53,7 @@ func icon(id,at):
 var rings: MeshInstance3D
 var drawing_rings := false
 
-func ring(at,r,color,dashed=false):
+func ring(at,r,color,dashed=false,deck=false):
 	if not drawing_rings:
 		rings.mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES,sea.ink)
 		drawing_rings = true
@@ -62,7 +62,7 @@ func ring(at,r,color,dashed=false):
 		if dashed and i%2: continue
 		for idx in [0,1,2,2,1,3]:
 			var p = at+Vector2.from_angle((i+(idx>>1))*TAU/48)*(r+(0.09 if idx%2 else -0.09))
-			rings.mesh.surface_add_vertex(Vector3(p.x,hole.ground(p)+0.085,p.y))
+			rings.mesh.surface_add_vertex(Vector3(p.x,(hole.TOP if deck else hole.ground(p))+0.085,p.y))
 
 func _draw():
 	var b = hole
@@ -79,8 +79,8 @@ func _draw():
 	for id in area.exits:
 		var at = area.exits[id]
 		if not Rect2(Vector2.ZERO,size).grow(70).has_point(project(at)): continue
-		ring(at,2.95,Color("153942"))
-		ring(at,3.5,Color("fff0cf"))
+		ring(at,1.27 if b.vertical else 2.95,Color("153942"))
+		ring(at,b.CAPTURE_RADIUS,Color("fff0cf"))
 		if at.distance_to(b.ball)>34: continue
 		var label = "Leuchtturm" if id=="main.v1" else "Boje"
 		var pos = project(at)+Vector2(0,scale_at(at)*2.6+3)
@@ -137,8 +137,8 @@ func tip(point,axis,alpha):
 func draw_guide():
 	if trail.is_empty(): return
 	var r = sea.golf.scale.x*0.5
-	var origin = project_height(hole.ball,r)
-	var launch = origin.direction_to(project_height(hole.ball+direction,r))
+	var origin = project_height(hole.ball,r+hole.z)
+	var launch = origin.direction_to(project_height(hole.ball+direction,r+hole.z))
 	var wall = hole.zones[hole.zone].wall
 	var rock = AABB(Vector3(wall.a.x-1,0,wall.a.y),Vector3(2,wall.height,wall.b.y-wall.a.y))
 	var cam = sea.camera
@@ -270,7 +270,7 @@ func project_height(point: Vector2,h: float) -> Vector2:
 	return sea.camera.unproject_position(world)
 
 func project(point: Vector2) -> Vector2:
-	return project_height(point,0)
+	return project_height(point,hole.z if hole and hole.deck and point==hole.ball else 0)
 
 func scale_at(point):
 	var depth = -sea.camera.to_local(Vector3(point.x,0,point.y)).z
@@ -281,7 +281,9 @@ func ground_at(screen: Vector2):
 	var origin = cam.project_ray_origin(screen)
 	var ray = cam.project_ray_normal(screen)
 	var hit = Plane(Vector3.UP).intersects_ray(origin,ray)
-	if hole and hole.natural:
+	if hole and hole.deck:
+		hit = Plane(Vector3.UP,hole.TOP).intersects_ray(origin,ray)
+	elif hole and hole.natural:
 		for i in 12:
 			if hit==null: break
 			hit = Plane(Vector3.UP,hole.ground(Vector2(hit.x,hit.z))).intersects_ray(origin,ray)
@@ -441,7 +443,7 @@ func follow(dt):
 	else:
 		elapsed += dt
 		var speed = b.velocity.length()
-		var flight = smoothstep(0,3,b.z)
+		var flight = smoothstep(0,3,0 if b.deck else b.z)
 		angle = lerpf(lerpf(18,31,flight),aim_pitch,putt_weight)
 		distance = lerpf(distance+smoothstep(5,30,speed)*4+flight*5,aim_distance,putt_weight)
 		shift = side*reach*0.25*putt_weight
@@ -483,7 +485,7 @@ func follow(dt):
 	side_shift = lerpf(side_shift,shift,blend)
 	var cam = sea.camera
 	cam.rotation = Vector3(-deg_to_rad(pitch),yaw,0)
-	cam.position = Vector3(b.ball.x,b.ground(b.ball)+b.z*0.52,b.ball.y)+cam.basis.z*radius+cam.basis.y*radius*lift+cam.basis.x*radius*side_shift
+	cam.position = Vector3(b.ball.x,b.ground(b.ball)+(b.z if b.deck else b.z*0.52),b.ball.y)+cam.basis.z*radius+cam.basis.y*radius*lift+cam.basis.x*radius*side_shift
 	view_scale = scale_at(b.ball)
 
 func handle_button(id: int, point: Vector2, down: bool, cancelled: bool) -> void:
@@ -527,6 +529,10 @@ func handle_motion(id: int, point: Vector2) -> void:
 			return
 	super(id,point)
 
+func support(p,h):
+	if hole.on_bridge(p) and h>=hole.TOP-0.001: return hole.TOP
+	return hole.ground(p)
+
 func hybrid(cam,rock,r,origin,_launch):
 	var previous = sea.golf.position
 	var phase = 0.0
@@ -543,7 +549,10 @@ func hybrid(cam,rock,r,origin,_launch):
 	for pt in trail:
 		var world = Vector3(pt[0].x,pt[1]+hole.ground(pt[0])+r,pt[0].y)
 		var length = previous.distance_to(world)
-		var air = pt[1]!=0 or previous.y>r+hole.ground(Vector2(previous.x,previous.z))+0.001
+		var last = Vector2(previous.x,previous.z)
+		var floor_h = support(pt[0],world.y-r)
+		var landed = is_equal_approx(world.y,r+floor_h)
+		var air = not landed or previous.y>r+support(last,previous.y-r)+0.001
 		var side = (world-previous).cross(cam.position-previous).normalized()
 		var offset = 0.0
 		while offset<length:
@@ -569,10 +578,10 @@ func hybrid(cam,rock,r,origin,_launch):
 		if not cam.is_position_behind(world) and rock.intersects_segment(cam.position,world)==null:
 			var end = cam.unproject_position(world)
 			if air and not hole.water(pt[0]):
-				var foot = Vector3(world.x,hole.ground(pt[0]),world.z)
+				var foot = Vector3(world.x,floor_h,world.z)
 				if end.distance_to(origin)>r*view_scale and rock.intersects_segment(cam.position,foot)==null:
-					draw_line(project(Vector2(previous.x,previous.z)),project(pt[0]),Color(0.1,0.32,0.32,0.36),2,true)
-				if pt[1]==0: ring(pt[0],0.85,Color(1,0.96,0.77,0.78))
+					draw_line(project_height(last,support(last,previous.y-r)-hole.ground(last)),cam.unproject_position(foot),Color(0.1,0.32,0.32,0.36),2,true)
+				if landed: ring(pt[0],0.85,Color(1,0.96,0.77,0.78),false,hole.on_bridge(pt[0]) and floor_h==hole.TOP)
 			if pt.size()==3:
 				draw_arc(end,5,0,TAU,24,Color("ffd791"),2,true)
 				if pt[2]!=null:
@@ -587,6 +596,7 @@ func hybrid(cam,rock,r,origin,_launch):
 		mesh.surface_end()
 		sea.path.visible = true
 
+var billboards = {}
 var sprites = []
 var numbers = []
 var used := 0
@@ -605,6 +615,15 @@ func world_sprite(tex,at,h,unit,flat=false):
 	item.scale = Vector3.ONE
 	item.rotation = Vector3.ZERO
 	item.visible = true
+	item.material_override = null
+	if hole.vertical and not flat and tex!=dot_texture():
+		if not billboards.has(tex):
+			var mat = ShaderMaterial.new()
+			mat.shader = preload("billboard.gdshader")
+			mat.set_shader_parameter("sprite",tex)
+			billboards[tex] = mat
+		item.material_override = billboards[tex]
+		item.material_override.set_shader_parameter("ball_sphere",sea.ball_sphere)
 	item.texture = tex
 	item.position = Vector3(at.x,h+hole.ground(at),at.y)
 	item.pixel_size = unit

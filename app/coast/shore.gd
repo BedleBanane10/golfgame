@@ -8,6 +8,7 @@ var land := MeshInstance3D.new()
 var material := ShaderMaterial.new()
 
 var golf := MeshInstance3D.new()
+var ball_sphere := Vector4.ZERO
 var previous := Vector2.INF
 
 var path = MeshInstance3D.new()
@@ -64,14 +65,14 @@ func sync(board,bay):
 	var visual_radius = clampf(7.5/board.view_scale,0.53,1.0)
 	golf.scale = Vector3.ONE*visual_radius*2
 	golf.position = Vector3(bay.ball.x,bay.ground(bay.ball)+bay.z+visual_radius,bay.ball.y)
-	material.set_shader_parameter("ball_uv",camera.unproject_position(golf.position)/board.size)
-	material.set_shader_parameter("ball_depth",-camera.to_local(golf.position).z)
-	material.set_shader_parameter("cut_radius",maxf(19,visual_radius*board.view_scale+4))
+	var cut = 0.0 if bay.falling or bay.cup else visual_radius*0.99
+	ball_sphere = Vector4(golf.position.x,golf.position.y,golf.position.z,cut)
+	material.set_shader_parameter("ball_sphere",ball_sphere)
 	var delta = bay.ball-previous
 	if previous.is_finite() and delta.length()>0.0001 and delta.length()<3:
 		golf.global_rotate(Vector3(delta.y,0,-delta.x).normalized(),delta.length()/visual_radius)
 	previous = bay.ball
-	var next = str(bay.seed_id)+bay.zone+str(bay.natural)
+	var next = str(bay.seed_id)+bay.zone+str(bay.natural)+str(bay.vertical)
 	if next==key: return
 	key = next
 	art.seed = bay.seed_id ^ 701
@@ -138,14 +139,14 @@ func sync(board,bay):
 				block(x+i*0.9,y,-2.2,w,w,art.randf_range(0.6,2.9),art_choice(["534e5c","726476","967966"]))
 		if bay.seed_id==7029 and bay.zone=="bay": coast_sample(area)
 	for id in area.exits:
-		var p = area.exits[id]+Vector2(0,-3.7)
 		var main = id=="main.v1"
+		var p = area.exits[id]+Vector2(0,(-7 if main else 7) if bay.vertical else -3.7)
 		var z = bay.ground(p)
 		for layer in ([[5,1,"42515b"],[4,2,"fff0cf"],[3.7,1.6,"e14a37"],[3.4,2,"fff0cf"],[3,1.5,"e14a37"],[2.8,1,"fff0cf"],[4,0.6,"284253"],[2.3,1.7,"ffbf47"],[3,0.55,"b4322a"],[1.8,0.65,"ee6741"],[0.4,1,"243e47"]] if main else [[3,0.7,"144959"],[2.6,1,"ffa225"],[2,0.7,"fff0cf"],[1.6,1,"e4523e"],[0.3,2.8,"254057"]]):
 			block(p.x,p.y,z,layer[0],layer[0],layer[1],layer[2])
 			z += layer[1]
 		if main:
-			for h in [2,5.3,7.4]: block(p.x,p.y+1.73,h,0.8,0.65,0.95,"243f49")
+			for h in [2,5.3,7.4]: block(p.x,p.y+1.73,h+bay.ground(p),0.8,0.65,0.95,"243f49")
 		else: block(p.x+1,p.y,z-1.4,2,0.25,1.4,"ffdf41")
 	batch.generate_normals()
 	batch.set_material(material)
@@ -206,6 +207,17 @@ func outcrop(at,width,height):
 		for p in [rim[i],rim[j],Vector3(at.x,height,at.y)]: batch.add_vertex(p)
 
 func landscape(bay,area):
+	if bay.vertical:
+		for i in 16:
+			var x = bay.DECK.position.x+0.25+i*0.5
+			block(x,23,bay.TOP-0.25,0.496,4,0.25,["bb7944","d59b5e","cc8a50"][i%3])
+			for y in [21.22,24.78]:
+				block(x,y,bay.TOP,0.09,0.09,0.015,"4e4841")
+		for y in [21.12,24.88]:
+			block(32,y,2.61,8,0.18,0.16,"754733")
+			for x in [28.5,35.5]:
+				block(x,y,2.45,0.34,0.34,0.62,"905832")
+				block(x,y,3.07,0.35,0.35,0.06,"ffcd74")
 	var cells = {}
 	for i in 200:
 		for j in 88:
@@ -238,7 +250,19 @@ func landscape(bay,area):
 				for k in 4:
 					block(p.x+k*0.09-0.14,p.y+art.randf_range(-0.12,0.12),h-0.05,0.1,0.14,art.randf_range(0.23,0.66),art_choice(["426b46","b1cc59","52864c"]))
 		for exit_point in area.exits.values():
-			if p.distance_to(exit_point)<3.4: tint = Color("154451")
+			var distance = p.distance_to(exit_point)
+			if distance<(bay.CAPTURE_RADIUS if bay.vertical else 3.4):
+				tint = Color("478452" if bay.vertical else "154451")
+			if bay.vertical and distance<1.25:
+				tint = Color("102635")
+				for j in 4:
+					var a = corners[j]
+					var b = corners[(j+1)%4]
+					if (p+[Vector2.UP,Vector2.RIGHT,Vector2.DOWN,Vector2.LEFT][j]*0.5).distance_to(exit_point)<1.25: continue
+					batch.set_color(Color("233942"))
+					var down = Vector3.DOWN*2.7
+					for vertex in [a,b,b+down,a,b+down,a+down]: batch.add_vertex(vertex)
+				for j in 4: corners[j].y -= 2.7
 		batch.set_color(tint.lightened(variation))
 		for i in [0,1,2,0,2,3]: batch.add_vertex(corners[i])
 		if not wood and dx<14 and art.randf()<0.12:

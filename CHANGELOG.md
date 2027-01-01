@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.39.0 · Build 79 · Test · Vertikale Erkundung
+
+[Steg und Bernsteinmulde](docs/BUILD79.md), konturgenaue Verdeckung, räumliches Einlochen und einmaliger Ausdauerabzug bei tiefem Wasser. Getrennte Teststände.
+
 ## 0.38.0 · Build 78 · Test · Küstenlandschaft
 
 [Gezeitenbucht](docs/BUILD78.md) mit erhöhten Ufern, räumlichen Pixelsprites und sichtbarem Wasserkontakt. Eigenes Testprofil und versionierte Wiederholungen.

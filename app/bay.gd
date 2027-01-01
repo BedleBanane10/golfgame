@@ -42,6 +42,26 @@ var exploring := false
 var safe_ball := Vector2.ZERO
 var splash := Vector2.INF
 
+const VERTICAL = "bay.vertical79"
+const CAPTURE_RADIUS = 3.5
+const DECK = Rect2(28,21,8,4)
+const TOP = 3.0
+const CEILING = TOP-0.25-1.1
+var vertical := false
+var deck := false
+var safe_deck := false
+var cup := ""
+var cup_start := Vector2.ZERO
+var cup_ticks := 0
+var water_cost := 0
+
+func on_bridge(p):
+	return vertical and DECK.has_point(p)
+
+func grade(p):
+	var bank = minf(absf(p.x-32)-1,minf((p.x-20)*0.5,40-p.x))
+	return clampf(minf(bank,minf(p.y-15,31-p.y)*0.5),0,TOP)
+
 const COAST = "bay.coast78"
 var natural := false
 var sink_ticks := 0
@@ -50,15 +70,22 @@ var falling := false
 # Piecewise linear sections. Mesh vertices and rolling acceleration share knots.
 func ground(p):
 	if not natural: return 0.0
-	return maxf(0,2.0-absf(p.x-12)*0.125)+maxf(0,1.5-absf(p.x-72)*0.15)
+	return maxf(grade(p) if vertical else 0.0,maxf(0,2.0-absf(p.x-12)*0.125))+maxf(0,1.5-absf(p.x-72)*0.15)
 
-func explore(coastal=false):
+func explore(coastal=false,layers=false):
+	vertical = layers
 	natural = coastal
 	camera_rules = true
 	exploring = true
 	if not tide: return
 	zones = Tide.world(seed_id,ZONES)
 	var area = zones.bay
+	if vertical:
+		area.loot["amber:hollow"] = DECK.get_center()
+		# Keep the full patrol and its contact radius clear of both portals.
+		area.offset = Vector2(-8,-4)
+		crab = Crab.new()
+		place_enemy()
 	area.region = "bay.estuary.v1"
 	area.next = ""
 	area.wall.b.y = 31
@@ -224,18 +251,32 @@ func launch(id,dir:Vector2,p:float):
 	chain.s.shots += 1
 	chain.begin(self)
 	safe_ball = ball
+	safe_deck = deck
+	water_cost = 0
+	if id=="wedge.v1": deck = false
 	splash = Vector2.INF
 	velocity = dir*p*spec[2]
 	vz = 14*p if id=="wedge.v1" else 0.0
 	return true
 
 func ability(id):
-	if falling or sink_ticks: return false
+	if cup or falling or sink_ticks: return false
 	if not chain.activate(self,id): return false
 	history.append([id,chain.ticks])
 	return true
 
 func tick():
+	if cup:
+		if state!=State.ROLL: return
+		cup_ticks += 1
+		var target = zones[zone].exits[cup]
+		ball = cup_start.lerp(target,smoothstep(0,24,cup_ticks))
+		z = -2.5*pow(maxf(0,cup_ticks-24)/42.0,2)
+		if cup_ticks>=66:
+			secure(cup)
+			state = State.HOLED
+			chain.s.phase = "REST"
+		return
 	boundary_hit = false
 	if crab: crab.reflected = false
 	var area = zones[zone]
@@ -254,7 +295,8 @@ func tick():
 			z -= 0.055
 			if sink_ticks<42: return
 			ball = safe_ball
-			z = 0
+			deck = safe_deck
+			z = TOP-ground(ball) if deck else 0.0
 			falling = false
 			sink_ticks = 0
 		else:
@@ -263,10 +305,17 @@ func tick():
 			if z+ground(ball)<=-1.9999:
 				splash = ball
 				sink_ticks = 1
+				if vertical and not free_stamina:
+					water_cost = mini(1,stamina)
+					stamina -= water_cost
 				vz = 0
 			return
-	var airborne = vz!=0 or z>0
-	if airborne:
+	var airborne = not deck and (vz!=0 or z>0)
+	var altitude = ground(ball)+z if vertical else 0.0
+	var next_height = altitude+vz*DT-10*DT*DT
+	if airborne and vertical:
+		vz -= 20*DT
+	elif airborne:
 		# Keep flight height in world space across the two graded ridges.
 		var rise = ground(ball+velocity*DT)-ground(ball) if natural else 0.0
 		z = maxf(0,z+vz*DT-10*DT*DT-rise)
@@ -274,10 +323,13 @@ func tick():
 		if z==0: velocity *= 0.62
 	else:
 		if ball.x>area.slope.position.x and ball.x<area.slope.end.x and (ball.y>17 if zone=="bay" else ball.y<28): velocity.y += area.gravity*DT
-		if natural and velocity.length_squared()>0:
+		if natural and not deck and velocity.length_squared()>0:
+			if vertical:
+				velocity.y -= 10*(grade(ball+Vector2.DOWN*0.5)-grade(ball-Vector2.DOWN*0.5))*DT
 			velocity.x -= 10*(ground(ball+Vector2.RIGHT*0.5)-ground(ball-Vector2.RIGHT*0.5))*DT
 		velocity = velocity.move_toward(Vector2.ZERO,23*DT)
 	# Descending onto a wall can start a sweep inside its capsule.
+	if vertical and airborne: z = maxf(0,next_height-ground(ball+velocity*DT))
 	if camera_rules and airborne and z<=wall.height:
 		var nearest = Sweep.nearest(ball,wall.a,wall.b)
 		var offset = ball-nearest
@@ -294,6 +346,26 @@ func tick():
 		impacts += 1
 	else:
 		ball += d
+	if vertical:
+		var floor_h = ground(ball)
+		var above = on_bridge(ball)
+		if airborne:
+			# Only descending crossings land on the planks.
+			deck = above and altitude>=TOP and next_height<=TOP
+			if above and altitude<CEILING and next_height>=CEILING:
+				next_height = CEILING
+				vz = -absf(vz)*0.35
+			if deck or next_height<=floor_h:
+				vz = 0
+				velocity *= 0.62
+				next_height = TOP if deck else floor_h
+			z = maxf(0,next_height-floor_h)
+		elif deck and not above:
+			deck = false
+			z = maxf(0,TOP-floor_h)
+		elif above and (deck or old_ball.x<=DECK.position.x or old_ball.x>=DECK.end.x):
+			deck = true
+			z = TOP-floor_h
 	if crab and crab.hp: crab.collide(self,old_ball,old_pos)
 	if exploring and z==0 and water(ball):
 		if natural:
@@ -312,19 +384,27 @@ func tick():
 			if camera_rules and z>0: continue
 			boundary_hit = true
 			velocity[axis] *= -0.48
-	if z==0:
+	if z==0 and not deck:
 		chain.collect(ball,chain.value("radius"))
 		if zone=="bay":
 			collect(FIND_ID,shell)
 			if multi and not cache_taken and ball.distance_to(CACHE)<=4: cache_pending = true
-		for key in area.loot: collect(key,area.loot[key])
+		for key in area.loot:
+			if key=="amber:hollow" and not on_bridge(ball): continue
+			collect(key,area.loot[key])
 		if crab and not crab.hp: collect(drop_id(),crab.pos)
 		for id in area.exits:
-			if ball.distance_to(area.exits[id])<=3.5 and velocity.length()<=CAPTURE_SPEED:
+			if ball.distance_to(area.exits[id])<=CAPTURE_RADIUS and velocity.length()<=CAPTURE_SPEED:
+				if vertical:
+					cup = id
+					cup_start = ball
+					velocity = Vector2.ZERO
+					return
 				if multi and id=="main.v1" and area.next: result = "route"
 				else: secure(id)
 				ball = area.exits[id]
 				velocity = Vector2.ZERO
+	if z==0 or deck:
 		if velocity.is_zero_approx():
 			if not result and not free_stamina and stamina==0: result = "empty"
 			if not result and cache_pending: result = "cache"
@@ -338,7 +418,7 @@ func predict(id,dir,p,first_contact=false,show_bounce=false):
 	var points = []
 	if sim.launch(id,dir,p):
 		while sim.state==State.ROLL:
-			var airborne = sim.z>0 or sim.vz!=0
+			var airborne = not sim.deck and (sim.z>0 or sim.vz!=0)
 			var impacts_before = sim.impacts
 			var cooldown = sim.crab.cooldown if sim.crab else 0
 			sim.tick()
@@ -353,7 +433,8 @@ func predict(id,dir,p,first_contact=false,show_bounce=false):
 					if enemy or show_bounce: points.back().append(sim.crab.pos if enemy else null)
 					if not show_bounce: break
 					bounced = true
-				if airborne and sim.z==0 and not sim.falling: break
+				if sim.cup: break
+				if airborne and (sim.z==0 or sim.deck) and not sim.falling: break
 			elif sim.chain.ticks%8==0 or sim.state!=State.ROLL: points.append([sim.ball,sim.z])
 	return points
 
@@ -366,7 +447,7 @@ func checkpoint(path):
 	var commands = history.duplicate()
 	if waiting: commands.append(["wait",waiting])
 	var data = [MULTI if multi else COMBAT if crab else RULE,seed_id,commands]
-	if tide: data = [COAST if natural else EXPLORE if exploring else TEST_RULE if camera_rules else Tide.VERSION,seed_id,commands,zones]
+	if tide: data = [VERTICAL if vertical else COAST if natural else EXPLORE if exploring else TEST_RULE if camera_rules else Tide.VERSION,seed_id,commands,zones]
 	f.store_var(data)
 	f.flush()
 	var ok = f.get_error()==OK
@@ -374,10 +455,10 @@ func checkpoint(path):
 	return ok and DirAccess.rename_absolute(ProjectSettings.globalize_path(path+".tmp"),ProjectSettings.globalize_path(path))==OK
 
 static func replay(data):
-	if not data is Array or data.is_empty() or data.size()!=(4 if data[0] in [Tide.VERSION,TEST_RULE,EXPLORE,COAST] else 3) or data[0] not in [RULE,COMBAT,MULTI,Tide.VERSION,TEST_RULE,EXPLORE,COAST] or not data[1] is int or not data[2] is Array or data[2].size()>200: return null
-	var sim = load("res://app/bay.gd").new(data[1],data[0]==COMBAT,data[0]==MULTI,data[0] in [Tide.VERSION,TEST_RULE,EXPLORE,COAST])
+	if not data is Array or data.is_empty() or data.size()!=(4 if data[0] in [Tide.VERSION,TEST_RULE,EXPLORE,COAST,VERTICAL] else 3) or data[0] not in [RULE,COMBAT,MULTI,Tide.VERSION,TEST_RULE,EXPLORE,COAST,VERTICAL] or not data[1] is int or not data[2] is Array or data[2].size()>200: return null
+	var sim = load("res://app/bay.gd").new(data[1],data[0]==COMBAT,data[0]==MULTI,data[0] in [Tide.VERSION,TEST_RULE,EXPLORE,COAST,VERTICAL])
 	sim.camera_rules = data[0]==TEST_RULE
-	if data[0] in [EXPLORE,COAST]: sim.explore(data[0]==COAST)
+	if data[0] in [EXPLORE,COAST,VERTICAL]: sim.explore(data[0]!=EXPLORE,data[0]==VERTICAL)
 	if sim.tide and sim.zones!=data[3]: return null
 	for cmd in data[2]:
 		if not cmd is Array: return null

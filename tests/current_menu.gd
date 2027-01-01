@@ -60,7 +60,7 @@ func test() -> void:
 	assert(expedition.graphics and expedition.combat and expedition.bay.crab and expedition.bay.tide)
 	var combat_path = expedition.save_path
 	assert(ui.testing and ui.profile==ui.test_profile and ui.profile.path!=ui.normal_profile.path)
-	assert(combat_path=="user://graphics78.v4")
+	assert(combat_path=="user://graphics79.v4")
 	await process_frame
 	assert(expedition.board.get_global_rect().position.is_zero_approx())
 	assert(expedition.board.size==root.get_visible_rect().size)

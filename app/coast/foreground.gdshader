@@ -1,13 +1,12 @@
 shader_type spatial;
-uniform vec2 ball_uv;
-uniform float ball_depth;
-uniform float cut_radius;
+uniform vec4 ball_sphere;
 
 void fragment() {
-	// Only cut elevated geometry between the eye and the projected ball.
-	float height = (INV_VIEW_MATRIX * vec4(VERTEX,1.0)).y;
-	if (height > 0.08 && -VERTEX.z < ball_depth-0.35 &&
-			length((SCREEN_UV-ball_uv)*VIEWPORT_SIZE) < cut_radius) {
+	// Only discard rays that hit the ball behind this fragment.
+	vec3 center = (VIEW_MATRIX * vec4(ball_sphere.xyz,1.0)).xyz;
+	vec3 ray = normalize(VERTEX);
+	vec3 offset = center - ray * dot(center,ray);
+	if (PROJECTION_MATRIX[3][3] == 0.0 && VERTEX.z > center.z && dot(offset,offset) < ball_sphere.w * ball_sphere.w) {
 		discard;
 	}
 	ALBEDO = COLOR.rgb;

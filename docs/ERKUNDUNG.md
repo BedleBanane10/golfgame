@@ -1,5 +1,9 @@
 # Codex-Aufträge · Tee & Tide
 
+## Teststand B79 · P2a
+
+[Vertrag, Wege und Abnahme](BUILD79.md) · Zwei Auflagen am selben Ort, Wedge-Landung, Abrollen und Rückweg mit dem Putter. Vor der Flutprobe die Sicht unter den Bohlen und das Einlochen auf Geräten prüfen.
+
 ## Teststand B78
 
 [Wege und Abnahmekriterien](BUILD78.md) · Auf 7029 und 7061 beide Seiten der Felswand spielen, die Muschel holen und zum Leuchtturm zurückkehren. Sichtkontakt zur Krabbe und zum eintauchenden Ball bei freier Drehung prüfen.

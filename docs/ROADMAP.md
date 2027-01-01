@@ -1,5 +1,9 @@
 # Tee & Tide · Erkundung zuerst
 
+## [Build 79](BUILD79.md) · Test
+
+P2a auf den beiden Testkarten prüfen. Mit Grundausrüstung oben und unten spielen, beide Funde heimbringen und Vorschau, Wasserstrafe und Einlochen auf Geräten vergleichen. P2b bleibt offen. B69 bleibt Latest.
+
 ## [Build 78](BUILD78.md) · Test
 
 Ziellinie, Zoom, Kamera und Eingaben von B77 persönlich positiv getestet. Nun Orientierung an den Ufern, Verdeckung, Wasser und Steg auf Geräten prüfen. B69 bleibt Latest.
