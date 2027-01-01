@@ -3,3 +3,5 @@ Unsignierte ARM64-Geräte-IPA für LiveContainer. Vorabversion ohne persönliche
 Der Testmodus setzt Kamera, Putter und Kraft bei einer neuen Bucht zurück. Seitliche Ziele, kurze Putts und der Übergang bei 55 % erhalten eine angepasste Ansicht. Die Vorschau endet beim ersten Kontakt. Bei 0 % oder fehlender Ausdauer bleibt der Schlag gesperrt.
 
 Eigene Testdaten ohne automatische Übernahme. Normalspiel und frühere Spielstände bleiben erhalten. Headless-Vergleich mit B73 für 7029 und 7061. Gerätebedienung und Framezeiten sind offen.
+
+Prüffälle und Grenzen stehen in docs/BUILD74.md im Release-Stand.
