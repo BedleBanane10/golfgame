@@ -1,6 +1,6 @@
 # Hafengrün
 
-[Gemeinsamer Projektstand](docs/PROJEKTSTATUS.md)
+[Gemeinsamer Projektstand · B78 im Gerätetest, B69 freigegeben](docs/PROJEKTSTATUS.md)
 
 **Tee & Tide** · [Erkundung und Abnahmen](docs/ROADMAP.md) · [Nächste Codex-Aufträge](docs/ERKUNDUNG.md)
 
