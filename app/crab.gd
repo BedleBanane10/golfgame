@@ -14,6 +14,7 @@ var damage := 0
 var warning := 0
 var cooldown := 0
 var touching := false
+var reflected := false
 var recoil := Vector2.ZERO
 
 func copy():
@@ -36,6 +37,7 @@ func advance(ball,rolling):
 	if not rolling: warning = 0
 
 func collide(b,old_ball,old_pos):
+	reflected = false
 	if b.z>SPEC.height:
 		touching = false
 		warning = 0
@@ -49,7 +51,9 @@ func collide(b,old_ball,old_pos):
 		if n==Vector2.ZERO: n = Vector2.LEFT
 		b.ball = pos+n*(R+0.001)
 		var impact = -b.velocity.dot(n)
-		if impact>0: b.velocity += n*impact*1.62
+		if impact>0:
+			reflected = true
+			b.velocity += n*impact*1.62
 		if not touching and impact>0:
 			damage = mini(HIT.cap,HIT.base+int(impact>=HIT.strong)+HIT.bonus*int(n.dot(HIT.weak)>=HIT.cone))
 			damage += b.level("cap")
@@ -70,6 +74,6 @@ func collide(b,old_ball,old_pos):
 			warning -= 1
 			if not warning:
 				b.velocity += delta.normalized()*SPEC.push
-				b.stamina = maxi(0,b.stamina-1)
+				if not b.free_stamina: b.stamina = maxi(0,b.stamina-1)
 				cooldown = 240
 				b.record("push",SPEC.id)

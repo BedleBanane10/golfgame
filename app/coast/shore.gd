@@ -51,11 +51,12 @@ func _ready():
 
 func sync(board,bay):
 	size = Vector2i(board.size).max(Vector2i(2,2))
-	material.set_shader_parameter("shadow_uv",board.project(bay.ball)/board.size)
-	material.set_shader_parameter("ball_depth",-camera.to_local(Vector3(bay.ball.x,0,bay.ball.y)).z)
-	var visual_radius = maxf(0.53,7.5/board.view_scale)
+	var visual_radius = clampf(7.5/board.view_scale,0.53,1.0)
 	golf.scale = Vector3.ONE*visual_radius*2
 	golf.position = Vector3(bay.ball.x,bay.z+visual_radius,bay.ball.y)
+	material.set_shader_parameter("ball_uv",camera.unproject_position(golf.position)/board.size)
+	material.set_shader_parameter("ball_depth",-camera.to_local(golf.position).z)
+	material.set_shader_parameter("cut_radius",maxf(19,visual_radius*board.view_scale+4))
 	var delta = bay.ball-previous
 	if previous.is_finite() and delta.length()>0.0001 and delta.length()<3:
 		golf.global_rotate(Vector3(delta.y,0,-delta.x).normalized(),delta.length()/visual_radius)
@@ -74,7 +75,7 @@ func sync(board,bay):
 			for i in range(int(r.position.y),int(r.end.y),2):
 				var h = minf(2,r.end.y-i)
 				block(p.x,i+h/2,0,2,h,m.height,art_choice(["776457","887a69","625960"]))
-				block(p.x,i+h/2,m.height,1.65,h*0.82,0.04,"b3a282")
+				block(p.x,i+h/2,m.height-0.04,1.65,h*0.82,0.04,"b3a282")
 			continue
 		var tint = {"pier":"684032","grass":"6da358","sand":"d1af77","grade":"daba80","cache":"88af53"}[kind]
 		block(p.x,p.y,-2.2,r.size.x,r.size.y,2.2,tint)

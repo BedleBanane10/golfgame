@@ -11,6 +11,7 @@ var cfg = Data.data
 var s
 var course
 var skills := []
+var free_energy := false
 var energy := 0
 var ticks := 0
 var spent := {}

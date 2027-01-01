@@ -203,6 +203,61 @@ func check():
 	coast.yaw = PI/2
 	coast.follow(0.2)
 	assert(coast.blocked_time>0)
+	for seed_id in [7029,7061]:
+		for dir in [Vector2.RIGHT, Vector2(0.15,1).normalized(), Vector2.LEFT]:
+			var sim = Bay.new(seed_id,true,true,true)
+			var wall = sim.zones.bay.wall
+			sim.ball = Vector2(wall.a.x-2.01,25)
+			if dir==Vector2.LEFT: sim.ball = sim.crab.pos+Vector2(7,0)
+			var guide = sim.predict("putter.v1",dir,1,true,true)
+			assert(sim.launch("putter.v1",dir,1))
+			var marks = 0
+			for point in guide:
+				sim.tick()
+				assert(point[0]==sim.ball and point[1]==sim.z)
+				if point.size()==3:
+					marks += 1
+					assert(point!=guide.back())
+					if dir==Vector2.LEFT: assert(point[2]==sim.crab.pos)
+					else: assert(sim.impacts==1)
+			assert(marks==1)
+	for calm in [false,true]:
+		coast.calm = calm
+		for dir in [Vector2.LEFT,Vector2.UP,Vector2.DOWN]:
+			view.aim(dir,0.57)
+			var event = InputEventJoypadButton.new()
+			event.button_index = JOY_BUTTON_RIGHT_STICK
+			event.pressed = true
+			view._input(event)
+			for i in 240:
+				var old = coast.yaw
+				coast.follow(1.0/60)
+				assert(absf(coast.yaw-old)<0.05)
+				assert(coast.direction==dir and coast.power_fraction==0.57)
+			assert(Vector2(-sin(coast.yaw),-cos(coast.yaw)).is_equal_approx(dir))
+			var held = coast.yaw
+			view.aim(dir.rotated(0.01),0.57)
+			coast.follow(0.2)
+			assert(coast.yaw==held)
+	view.action("pause")
+	var test = view.bay
+	assert(not test.practice and not test.free_stamina and not test.chain.free_energy)
+	var saved = FileAccess.get_file_as_bytes(view.save_path)
+	view.toggle_help(true,"stamina")
+	assert(test.free_stamina and not test.chain.free_energy)
+	test.stamina = 0
+	assert(not test.launch("putter.v1",Vector2.RIGHT,0))
+	assert(test.launch("putter.v1",Vector2.RIGHT,1))
+	test.chain.energy = 0
+	assert(test.stamina==0 and not test.ability("brake"))
+	view.toggle_help(false,"stamina")
+	view.toggle_help(true,"energy")
+	assert(not test.free_stamina and test.ability("brake") and test.chain.energy==0)
+	view.toggle_help(false,"energy")
+	assert(not test.ability("boost"))
+	test.secure("main.v1")
+	assert(test.secured.is_empty() and not test.checkpoint(view.save_path))
+	assert(FileAccess.get_file_as_bytes(view.save_path)==saved)
 	print("max px ",worst)
 	view.queue_free()
 	await process_frame

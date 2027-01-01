@@ -34,6 +34,9 @@ const EXITS = {"main.v1":Vector2(89,27),"side.v1":Vector2(72,7)}
 const WALL = {"id":"pier.v1","a":Vector2(44,15),"b":Vector2(44,44),"height":2.6}
 const DT = 1.0/120
 var chain = preload("res://app/chain.gd").new()
+var practice := false
+var free_stamina := false
+var boundary_hit := false
 var stamina := 10
 var result := ""
 var finds := []
@@ -103,6 +106,7 @@ func drop_id():
 
 func secure(exit):
 	result = exit
+	if practice: return
 	if multi and exit=="main.v1":
 		var bonus = "bonus" if zone=="bay" else "coast_bonus"
 		finds.append(bonus)
@@ -144,12 +148,12 @@ func decide(id):
 func launch(id,dir:Vector2,p:float):
 	if state!=State.AIM or result or not CLUBS.has(id) or not dir.is_finite() or not dir.is_normalized() or not is_finite(p) or p<0.01 or p>1: return false
 	var spec = CLUBS[id]
-	if stamina<spec[1]: return false
+	if not free_stamina and stamina<spec[1]: return false
 	if waiting:
 		history.append(["wait",waiting])
 		waiting = 0
 	history.append([id,dir,p])
-	stamina -= spec[1]
+	if not free_stamina: stamina -= spec[1]
 	state = State.ROLL
 	chain.s.phase = "ROLLING"
 	chain.s.shots += 1
@@ -164,6 +168,8 @@ func ability(id):
 	return true
 
 func tick():
+	boundary_hit = false
+	if crab: crab.reflected = false
 	var area = zones[zone]
 	var wall = area.wall
 	var old_ball = ball
@@ -195,6 +201,7 @@ func tick():
 		var limit = 99 if axis==0 else 43
 		if ball[axis]<1 or ball[axis]>limit:
 			ball[axis] = clampf(ball[axis],1,limit)
+			boundary_hit = true
 			velocity[axis] *= -0.48
 	if z==0:
 		chain.collect(ball,chain.value("radius"))
@@ -210,15 +217,18 @@ func tick():
 				ball = area.exits[id]
 				velocity = Vector2.ZERO
 		if velocity.is_zero_approx():
-			if not result and stamina==0: result = "empty"
+			if not result and not free_stamina and stamina==0: result = "empty"
 			if not result and cache_pending: result = "cache"
 			if crab: crab.warning = 0
 			state = State.HOLED if result else State.AIM
 			chain.s.phase = "REST"
 
-func predict(id,dir,p,first_contact=false):
+func predict(id,dir,p,first_contact=false,show_bounce=false):
 	var sim = get_script().new(seed_id,false,multi,tide)
 	sim.zone = zone
+	sim.zones = zones
+	sim.free_stamina = free_stamina
+	var bounced = false
 	sim.bag = bag.duplicate()
 	sim.chain.stats = chain.stats.duplicate(true)
 	sim.chain.pickups = chain.pickups.duplicate(true)
@@ -230,21 +240,23 @@ func predict(id,dir,p,first_contact=false):
 	if sim.launch(id,dir,p):
 		while sim.state==State.ROLL:
 			var airborne = sim.z>0 or sim.vz!=0
-			var before = sim.velocity
+			var impacts_before = sim.impacts
 			sim.tick()
 			if first_contact:
 				points.append([sim.ball,sim.z])
-				if sim.crab and sim.crab.touching and sim.ball.distance_to(sim.crab.pos)<=Crab.R+0.002:
-					points.back().append(sim.crab.pos)
-					break
-				if sim.impacts or (airborne and sim.z==0): break
-				if sim.ball.x in [1.0,99.0] and before.x*sim.velocity.x<0: break
-				if sim.ball.y in [1.0,43.0] and before.y*sim.velocity.y<0: break
+				var enemy = sim.crab and sim.crab.reflected
+				if enemy or sim.impacts>impacts_before or sim.boundary_hit:
+					if bounced: break
+					if enemy or show_bounce: points.back().append(sim.crab.pos if enemy else null)
+					if not show_bounce: break
+					bounced = true
+				if airborne and sim.z==0: break
 			elif sim.chain.ticks%8==0 or sim.state!=State.ROLL: points.append([sim.ball,sim.z])
 	return points
 
 # Only commands are durable. Rebuild at most fifteen completed shots.
 func checkpoint(path):
+	if practice: return false
 	if state==State.ROLL: return false
 	var f = FileAccess.open(path+".tmp",FileAccess.WRITE)
 	if not f: return false

@@ -104,43 +104,69 @@ func _draw():
 	if b.state==b.State.AIM and aiming:
 		draw_guide()
 
+func stroke(points,alpha):
+	if points.size()<2: return
+	draw_polyline(points,Color(0.02,0.14,0.18,alpha),5,true)
+	draw_polyline(points,Color(0.23,1,0.9,alpha),3,true)
+
+func tip(point,axis,alpha):
+	var wing = axis.orthogonal()*4
+	stroke(PackedVector2Array([point-axis*7+wing,point,point-axis*7-wing]),alpha)
+
 func draw_guide():
+	if trail.is_empty(): return
 	var r = sea.golf.scale.x*0.5
-	var previous = project_height(hole.ball,r)
+	var origin = project_height(hole.ball,r)
+	var launch = origin.direction_to(project_height(hole.ball+direction,r))
 	var wall = hole.zones[hole.zone].wall
-	var eye = Vector2(sea.camera.position.x,sea.camera.position.z)
-	if trail and trail.back().size()==3:
-		var enemy = trail.back()[2]
-		if Geometry2D.segment_intersects_segment(eye,enemy,wall.a,wall.b)==null:
-			ring(enemy,hole.crab.SPEC.radius,Color("e9b44d"),true)
-	var remaining = -1.0
+	var rock = AABB(Vector3(wall.a.x-1,0,wall.a.y),Vector3(2,wall.height,wall.b.y-wall.a.y))
+	var cam = sea.camera
+	var center = sea.golf.position-cam.position
+	var points = PackedVector2Array()
+	var alpha = 0.84
+	var marker = null
+	var close = false
+	var obscured = false
 	for pt in trail:
 		var world = Vector3(pt[0].x,pt[1]+r,pt[0].y)
-		if sea.camera.is_position_behind(world): break
-		var end = project_height(pt[0],world.y)
-		var length = previous.distance_to(end)
-		if length<0.0001: continue
-		var tangent = previous.direction_to(end)
-		if remaining<0:
-			# Find the silhouette along the projected launch tangent.
-			var low = 0.0
-			var high = r*view_scale*2
-			var center = sea.golf.position-sea.camera.position
-			for i in 12:
-				var mid = (low+high)*0.5
-				if center.cross(sea.camera.project_ray_normal(previous+tangent*mid)).length()<r: low = mid
-				else: high = mid
-			remaining = high+3
-		while remaining<=length:
-			var point = previous+tangent*remaining
-			var hit = Geometry2D.segment_intersects_segment(eye,pt[0],wall.a,wall.b)
-			if hit==null or lerpf(sea.camera.position.y,world.y,eye.distance_to(hit)/maxf(0.001,eye.distance_to(pt[0])))>wall.height:
-				draw_circle(point,3,Color("073b46"))
-				draw_circle(point,1.9,Color.GOLD if pt[1]>0 else Color.WHITE)
-			remaining += 11
-		remaining -= length
-		previous = end
+		if cam.is_position_behind(world): break
+		var end = cam.unproject_position(world)
+		var hidden = rock.intersects_segment(cam.position,world)!=null
+		if hidden: obscured = true
+		var inside = center.cross(cam.project_ray_normal(end)).length()<r
+		if hidden or inside:
+			stroke(points,alpha)
+			points.clear()
+		else:
+			if points.is_empty() and alpha==0.84 and marker==null:
+				var axis = origin.direction_to(end)
+				var low = 0.0
+				var high = origin.distance_to(end)
+				for i in 12:
+					var mid = (low+high)*0.5
+					if center.cross(cam.project_ray_normal(origin+axis*mid)).length()<r: low = mid
+					else: high = mid
+				var edge = origin+axis*high
+				if not obscured: points.append(edge)
+			points.append(end)
+		if pt.size()==3:
+			stroke(points,alpha)
+			points.clear()
+			close = inside or end.distance_to(origin)<r*view_scale+7
+			if not hidden:
+				marker = end
+				if not inside: points.append(end)
+				if pt[2]!=null: ring(pt[2],hole.crab.SPEC.radius,Color("e9b44d"),true)
+			alpha = 0.32 if pt[2]!=null else 0.48
 		if not Rect2(Vector2.ZERO,size).grow(12).has_point(end): break
+	stroke(points,alpha)
+	if points.size()>1:
+		var axis = points[maxi(0,points.size()-5)].direction_to(points[-1])
+		if axis!=Vector2.ZERO: tip(points[-1],axis,alpha)
+	if marker!=null:
+		draw_circle(marker,5,Color("073b46"))
+		draw_circle(marker,3.4,Color("ffcc66"))
+	if close: tip(origin+launch*(r*view_scale+11),launch,0.92)
 
 func active(id):
 	return effects.any(func(e): return e.id==id)
@@ -259,6 +285,15 @@ func layout_board() -> void:
 	if hole and sea.is_inside_tree(): follow(0)
 	queue_redraw()
 
+var center_left := 0.0
+var center_start := 0.0
+var center_turn := 0.0
+
+func center_aim():
+	center_start = yaw
+	center_turn = wrapf(-direction.angle()-PI/2-yaw,-PI,PI)
+	center_left = 1.0
+
 func follow(dt):
 	if size.x<2 or size.y<2: return
 	sea.size = Vector2i(size)
@@ -266,6 +301,7 @@ func follow(dt):
 	var key = str(b.get_instance_id())+b.zone
 	if key!=scene_key:
 		scene_key = key
+		center_left = 0
 		elapsed = 0
 		blocked_time = 0
 		turning = false
@@ -282,6 +318,11 @@ func follow(dt):
 		last_aim = Vector3(1,0,0.68)
 		last_club = 0
 	var moving = b.state==b.State.ROLL
+	if moving: center_left = 0
+	if center_left>0:
+		var duration = maxf(0.45,absf(center_turn)/(1.0 if calm else 1.65))
+		center_left = maxf(0,center_left-dt/duration)
+		yaw = center_start+center_turn*smoothstep(0,1,1-center_left)
 	var command = Vector3(direction.x,direction.y,power_fraction)
 	if not moving and get_parent().pad.stick().length()>get_parent().pad.DEAD and not get_parent().pad.blocked.has("stick"): aiming = true
 	if moving or (pointer==NONE and get_parent().pad.stick().length()<=get_parent().pad.DEAD):

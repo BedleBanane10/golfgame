@@ -49,9 +49,16 @@ func _ready():
 		var calm = CheckButton.new()
 		calm.text = "Ruhige Kamera"
 		calm.toggled.connect(func(on): board.calm = on)
-		add_child(calm)
-		calm.visible = paused
-		mixer.visibility_changed.connect(func(): calm.visible = paused)
+		var helpers = HBoxContainer.new()
+		add_child(helpers)
+		helpers.add_child(calm)
+		for key in ["stamina","energy"]:
+			var toggle = CheckButton.new()
+			toggle.text = "∞ Ausdauer" if key=="stamina" else "∞ Energie"
+			toggle.toggled.connect(toggle_help.bind(key))
+			helpers.add_child(toggle)
+		helpers.visible = paused and bay!=null
+		mixer.visibility_changed.connect(func(): helpers.visible = paused and bay!=null)
 		vitals = HBoxContainer.new()
 		vitals.alignment = BoxContainer.ALIGNMENT_CENTER
 		add_child(vitals)
@@ -94,14 +101,15 @@ func _ready():
 	Input.joy_connection_changed.connect(connection)
 	add_child(board)
 	add_child(row)
-	for id in Bay.CLUBS.keys()+["hit","brake","boost","pause","back","new","abort","first","second","prev","next"]:
+	for id in Bay.CLUBS.keys()+["center","hit","brake","boost","pause","back","new","abort","first","second","prev","next"]:
 		var b = Button.new()
 		b.focus_mode = FOCUS_NONE
 		b.add_theme_font_size_override("font_size",13)
 		b.custom_minimum_size.y = 46
 		b.size_flags_horizontal = SIZE_EXPAND_FILL
 		b.pressed.connect(action.bind(id))
-		row.add_child(b)
+		if graphics and id=="center": board.add_child(b)
+		else: row.add_child(b)
 		if graphics:
 			# Leave the harbor safe-area margins intact on compact displays.
 			for state in ["normal","pressed","disabled","hover","focus"]:
@@ -181,11 +189,27 @@ func aim(dir,p):
 	board.power_fraction = 0.0 if graphics and p<=0 else clampf(p,0.01,1)
 	refresh()
 
+func save_rest():
+	if not bay.practice: warning = "" if bay.checkpoint(save_path) else "Speicherfehler"
+
+func toggle_help(on,key):
+	if not graphics or not paused or not bay: return
+	bay.practice = bay.practice or on
+	if key=="stamina": bay.free_stamina = on
+	else: bay.chain.free_energy = on
+	refresh()
+
 func action(id):
 	if id=="back" and (paused or bay.result):
 		closed.emit()
 		return
 	if not bay: return
+	if bay.practice and id in ["abort","new"]:
+		if paused or bay.result: closed.emit()
+		return
+	if id=="center" and graphics and can_aim():
+		board.center_aim()
+		return
 	if paused and combat and id=="abort":
 		if DirAccess.remove_absolute(ProjectSettings.globalize_path(save_path))==OK: closed.emit()
 		else:
@@ -201,20 +225,20 @@ func action(id):
 			if needs_choice(): bay.rescue(choice)
 			else: bay.decide(choice)
 			cursor = 0
-			warning = "" if bay.checkpoint(save_path) else "Speicherfehler"
+			save_rest()
 		refresh()
 		return
 	if needs_choice():
 		var index = ["first","second"].find(id)
 		if index>=0 and index<bay.finds.size() and bay.rescue(bay.finds[index]):
-			warning = "" if bay.checkpoint(save_path) else "Speicherfehler"
+			save_rest()
 			refresh()
 		return
 	if bay.result and id=="hit": id = "new"
 	if id=="pause" and not bay.result:
 		paused = not paused
 		if paused and combat and bay.state==Bay.State.AIM:
-			warning = "" if bay.checkpoint(save_path) else "Speicherfehler"
+			save_rest()
 		board.finish_pull(true)
 	elif id=="new" and bay.result:
 		if save_path.begins_with("user://club_bay."):
@@ -234,7 +258,7 @@ func action(id):
 			board.sea.previous = Vector2.INF
 		board.hole = bay
 		if graphics: board.follow(0)
-		warning = "" if bay.checkpoint(save_path) else "Speicherfehler"
+		save_rest()
 	elif paused or bay.result: return
 	elif id in bay.chain.skills:
 		if bay.ability(id) and graphics: board.cue(id,bay.ball)
@@ -277,6 +301,10 @@ func _input(event):
 		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_ESCAPE:
 		action("pause")
+		return
+	if graphics and event is InputEventJoypadButton and event.button_index==JOY_BUTTON_RIGHT_STICK:
+		if event.pressed: action("center")
+		get_viewport().set_input_as_handled()
 		return
 	var motion = event is InputEventJoypadMotion
 	if motion:
@@ -344,12 +372,12 @@ func _physics_process(_dt):
 		for i in range(count,bay.events.size()):
 			var e = bay.events[i]
 			match e[1]:
-				"shell_hit.v1": board.cue("hit",bay.crab.pos,e[3])
+				"shell_hit.v1": board.cue("hit",bay.crab.pos+bay.crab.pos.direction_to(bay.ball)*bay.crab.SPEC.radius,e[3])
 				"push","defeat": board.cue(e[1],bay.crab.pos)
 				"pickup": board.cue("pickup",bay.ball)
 	board.queue_redraw()
 	if bay.state!=Bay.State.ROLL:
-		warning = "" if bay.checkpoint(save_path) else "Speicherfehler"
+		save_rest()
 		refresh()
 	elif count!=bay.events.size() or energy!=bay.chain.energy: refresh()
 
@@ -360,7 +388,7 @@ func show_action(id,title,enabled=true):
 	b.disabled = not enabled
 
 func needs_choice():
-	return combat and bay and bay.result=="empty" and bay.finds.size()>0 and bay.secured.is_empty()
+	return combat and bay and not bay.practice and bay.result=="empty" and bay.finds.size()>0 and bay.secured.is_empty()
 
 func names(items):
 	var labels = []
@@ -412,8 +440,8 @@ func refresh():
 		vitals.visible = bay!=null and not paused and not bay.result
 		if vitals.visible:
 			vitals.queue_redraw()
-			stamina_text.text = "Ausdauer %d    "%bay.stamina
-			energy_text.text = "Energie %d"%bay.chain.energy
+			stamina_text.text = "Ausdauer ∞    " if bay.free_stamina else "Ausdauer %d    "%bay.stamina
+			energy_text.text = "Energie ∞" if bay.chain.free_energy else "Energie %d"%bay.chain.energy
 			for id in controls:
 				controls[id].icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
 				controls[id].add_theme_constant_override("icon_max_width",20 if size.x<730 else 26)
@@ -430,8 +458,13 @@ func refresh():
 		if bay and combat:
 			hud.text = "Pause · Gold links treffen · B Menü (letzter Ruhepunkt) "+warning
 			if multi: hud.text += "\n"+equipment()
-			if graphics: hud.text += "\nWanderflut verschiebt Zugänge und Fundorte je Expedition · kein Zeitlimit.\n"+ProjectSettings.get_setting("application/config/test_points")
-			show_action("abort","Y Abbruch · Funde weg")
+			if graphics and bay.practice: hud.text = "TEST · Ohne Speicherung und Belohnungen bis zum Verlassen"
+			elif graphics: hud.text += "\nWanderflut verschiebt Zugänge und Fundorte je Expedition · kein Zeitlimit.\n"+ProjectSettings.get_setting("application/config/test_points")
+			if not bay.practice: show_action("abort","Y Abbruch · Funde weg")
+		show_action("back","Zum Menü")
+		return
+	if bay.practice and bay.result and not options():
+		hud.text = "TEST beendet · Keine Speicherung oder Belohnung"
 		show_action("back","Zum Menü")
 		return
 	var status = "Ausdauer %d   Energie %d   Muschel %d/1"%[bay.stamina,bay.chain.energy,int(bay.found)]
@@ -439,6 +472,7 @@ func refresh():
 		status = "Ausdauer %d · Energie %d · Ungesichert %s"%[bay.stamina,bay.chain.energy,names(bay.finds)]
 		if multi and options():
 			decision(status)
+			if bay.practice: hud.text = "TEST · "+hud.text
 			return
 		if bay.result:
 			var title = {"empty":"Erschöpft","main.v1":"Hauptloch","side.v1":"Nebenloch"}[bay.result]
@@ -468,22 +502,23 @@ func refresh():
 		var selected = Bay.CLUBS.keys()[club]
 		for id in Bay.CLUBS:
 			var spec = Bay.CLUBS[id]
-			show_action(id,("• " if id==selected else "")+spec[0]+" "+str(spec[1]),spec[1]<=bay.stamina)
+			show_action(id,("• " if id==selected else "")+spec[0]+" "+str(spec[1]),bay.free_stamina or spec[1]<=bay.stamina)
 		update_preview()
 		show_action("hit","Abschlag",not board.trail.is_empty())
 	elif using_pad: hud.text += "  X/□ Bremse · Y/△ Schub"
 	for id in bay.chain.skills: show_action(id,bay.chain.cfg.skills[id].name+(" "+str(int(bay.chain.cfg.skills[id].cost)) if graphics else ""),bay.chain.can(bay,id))
 	show_action("pause","Options" if using_pad else "Pause")
 	if graphics:
-		hud.text = "Funde · "+names(bay.finds)+"  "+warning
+		if bay.state==Bay.State.AIM: show_action("center","Kamera")
+		hud.text = "TEST · kein Speichern" if bay.practice else "Funde · "+names(bay.finds)+"  "+warning
 		meter.get_child(0).text = "  Kraft" if bay.state==Bay.State.AIM else "  Schlag"
 		var cost = Bay.CLUBS.values()[club][1]
-		controls.hit.text = "Zu teuer −%d"%cost if cost>bay.stamina else "Abschlag  −%d"%cost
+		controls.hit.text = "Zu teuer −%d"%cost if cost>bay.stamina and not bay.free_stamina else ("Abschlag ∞" if bay.free_stamina else "Abschlag  −%d"%cost)
 		queue_sort()
 
 func update_preview():
 	meter.value = board.power_fraction*100
-	board.trail = bay.predict(Bay.CLUBS.keys()[club],board.direction,board.power_fraction,graphics)
+	board.trail = bay.predict(Bay.CLUBS.keys()[club],board.direction,board.power_fraction,graphics,graphics)
 	controls.hit.disabled = board.trail.is_empty()
 	board.queue_redraw()
 
@@ -511,6 +546,8 @@ func layout_buttons():
 		button.position = Vector2(x,0)
 		button.size = Vector2(86,46)
 		x += button.size.x+4
+	controls.center.position = Vector2(size.x-68,48)-board.position
+	controls.center.size = Vector2(68,46)
 	controls.pause.position = Vector2(size.x-60,46-size.y)
 	controls.pause.size = Vector2(60,46)
 	controls.hit.position = Vector2(size.x-112,0)

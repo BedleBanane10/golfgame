@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.35.0 · Build 75 · Test · Kamera und Zielhilfe
+
+Kamera auf Anforderung, durchgehende Linie mit erstem Abpraller, begrenzter Ballradius und korrigierte Wandabdeckung. Zwei getrennte Testhilfen ohne Fortschrittsübernahme. [Prüfstand](docs/BUILD75.md)
+
 ## 0.34.0 · Build 74 · Test · Kamera und Eingabe
 
 Neue Buchten setzen Kamera und Eingabe zurück. Stufenlose Puttansicht, seitlicher Bildausschnitt und gedämpfte Drehung. Vorschau bis zum Erstkontakt, neutrale Kraft und Hinweis bei fehlender Ausdauer. [Prüfstand](docs/BUILD74.md)

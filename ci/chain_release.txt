@@ -1,7 +1,7 @@
 Unsignierte ARM64-Geräte-IPA für LiveContainer. Vorabversion ohne persönliche Abnahme. Build 69 bleibt Latest.
 
-Der Testmodus setzt Kamera, Putter und Kraft bei einer neuen Bucht zurück. Seitliche Ziele, kurze Putts und der Übergang bei 55 % erhalten eine angepasste Ansicht. Die Vorschau endet beim ersten Kontakt. Bei 0 % oder fehlender Ausdauer bleibt der Schlag gesperrt.
+Kamera im HUD oder Xbox R3 richtet die Sicht einmalig auf die Schlagrichtung aus. Die türkisfarbene Linie zeigt den ersten Abpraller mit goldener Markierung. Der gestrichelte Ring schätzt die Krabbenposition für einen sofortigen Schlag.
 
-Eigene Testdaten ohne automatische Übernahme. Normalspiel und frühere Spielstände bleiben erhalten. Headless-Vergleich mit B73 für 7029 und 7061. Gerätebedienung und Framezeiten sind offen.
+Pause bietet getrennte Hilfen für Ausdauer und Energie. Nach Aktivierung bleibt die Runde bis zum Verlassen ohne Speicherung und Belohnungen. Der letzte reguläre Ruhepunkt bleibt erhalten.
 
-Prüffälle und Grenzen stehen in docs/BUILD74.md im Release-Stand.
+180 Vergleichsschläge für 7029 und 7061 mit identischer Tickaufzeichnung gegenüber B74. Bedienung und Framezeiten auf Apple-Geräten sind offen. Details in docs/BUILD75.md.
