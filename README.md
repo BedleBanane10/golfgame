@@ -7,18 +7,18 @@
 | Stand | LiveContainer · ARM64 · unsigniert | Prüfsummen |
 |---|---|---|
 | [Freigegeben · Build 69](https://github.com/BedleBanane10/golfgame/releases/tag/v0.29.0-build.69) · Wanderflut | [IPA 0.29.0](https://github.com/BedleBanane10/golfgame/releases/download/v0.29.0-build.69/Hafengruen-B69.ipa) | [SHA256](https://github.com/BedleBanane10/golfgame/releases/download/v0.29.0-build.69/SHA256SUMS.txt) |
-| [Test · Build 77](https://github.com/BedleBanane10/golfgame/releases/tag/v0.37.0-build.77) · Erkundungsgrundlage | [IPA 0.37.0](https://github.com/BedleBanane10/golfgame/releases/download/v0.37.0-build.77/Hafengruen-B77.ipa) | [SHA256](https://github.com/BedleBanane10/golfgame/releases/download/v0.37.0-build.77/SHA256SUMS.txt) |
+| [Test · Build 78](https://github.com/BedleBanane10/golfgame/releases/tag/v0.38.0-build.78) · Küstenlandschaft | [IPA 0.38.0](https://github.com/BedleBanane10/golfgame/releases/download/v0.38.0-build.78/Hafengruen-B78.ipa) | [SHA256](https://github.com/BedleBanane10/golfgame/releases/download/v0.38.0-build.78/SHA256SUMS.txt) |
 
 **Spielen → Expedition** nutzt den persönlich abgenommenen Build 69 mit Wanderflut, Gezeitenbucht und Schrottküste. Am Leuchtturm mit Bonus heimkehren oder mit Upgrade weiterziehen. Die Boje sichert Funde ohne Bonus. Bei Erschöpfung einen Fund retten.
 
-**Testmodus · Erkundungsgrundlage** startet eine neue Bucht mit Putter und 68 % Kraft. Frei ziehen, zum Ausgangspunkt zurückziehen für 0 %, separat bestätigen. Ein Finger zielt oder dreht im Modus **Umsehen**. Zwei Finger oder der rechte Stick drehen und neigen. Pinch oder L3 mit rechtem Stick vertikal zoomt. Doppeltipp auf das Auge oder R3 zentriert. Die cremefarbene Linie zeigt Rollen durchgehend, Flug und ersten Abpraller gestrichelt.
+**Testmodus · Küstenlandschaft** startet eine neue Bucht mit Putter und 68 % Kraft. Frei ziehen, zum Ausgangspunkt zurückziehen für 0 %, separat bestätigen. Ein Finger zielt oder dreht im Modus **Umsehen**. Zwei Finger oder der rechte Stick drehen und neigen. Pinch oder L3 mit rechtem Stick vertikal zoomt. Doppeltipp auf das Auge oder R3 zentriert. Die cremefarbene Linie zeigt Rollen durchgehend, Flug und ersten Abpraller gestrichelt.
 
-In der Pause stehen Wiederholung, Ball-, Gegner- und Kamerareset, Sensibilität, Neigung und Linien A bis C bereit. Hier lassen sich Ausdauer und Fähigkeitsenergie einzeln auf unbegrenzt stellen. Nach dem Einschalten einer Spielhilfe bleibt die Runde bis zum Verlassen ohne Speicherung oder Belohnung. [Testfälle und Grenzen](docs/BUILD77.md)
+In der Pause stehen Wiederholung, Ball-, Gegner- und Kamerareset, Sensibilität, Neigung und Linien A bis C bereit. Hier lassen sich Ausdauer und Fähigkeitsenergie einzeln auf unbegrenzt stellen. Nach dem Einschalten einer Spielhilfe bleibt die Runde bis zum Verlassen ohne Speicherung oder Belohnung. [Testfälle und Grenzen](docs/BUILD78.md)
 
 [Tests und Modulvertrag](docs/BUILD69.md) · [Controller und Touch](docs/BUILD66.md) · [Roadmap](docs/ROADMAP.md) · [Changelog](CHANGELOG.md)
 
-Build 77 ist eine GitHub-Vorabversion mit 40 Godot-Suiten und 180 Vergleichsschlägen. Build 69 bleibt Latest. Geräteabnahme und Messung der Framezeiten stehen aus.
-Die veröffentlichte IPA entsteht im [Release-Workflow](.github/workflows/chain.yml). Zum Prüfen die IPA und SHA256SUMS.txt in denselben Ordner laden und dort `sha256sum -c SHA256SUMS.txt` ausführen.
+Build 78 ist eine GitHub-Vorabversion mit 41 Godot-Suiten und 180 Vergleichsschlägen. Build 69 bleibt Latest. Geräteabnahme und Messung der Framezeiten stehen aus.
+Die Test-IPA entsteht mit `GOLF_PACK_ONLY=1 python3 ci/livecontainer.py --build 78`. Zum Prüfen die IPA und SHA256SUMS.txt in denselben Ordner laden und dort `sha256sum -c SHA256SUMS.txt` ausführen.
 
 ## Tee & Tide · Art Direction v2.0
 

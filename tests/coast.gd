@@ -25,7 +25,7 @@ func check():
 	view.graphics = true
 	view.multi = true
 	view.combat = true
-	view.save_path = "user://coast-test.v4"
+	view.save_path = "user://coast-test-%d.v4"%OS.get_process_id()
 	root.add_child(view)
 	view.set_physics_process(false)
 	for seed_id in [7029,7061]:
@@ -184,6 +184,10 @@ func check():
 	assert(coast.yaw==-PI/2 and coast.radius==13 and not coast.aiming)
 	var b = view.bay
 	var path = b.predict("wedge.v1",Vector2(1,-0.12).normalized(),0.93,true)
+	assert(b.natural and path.size()==171 and path.back()[1]==0)
+	var historic = Bay.new(b.seed_id,true,true,true)
+	historic.explore()
+	path = historic.predict("wedge.v1",Vector2(1,-0.12).normalized(),0.93,true)
 	assert(path.size()==157 and path.back()[1]==0)
 	b.ball = b.crab.pos-Vector2(7,0)
 	path = b.predict("putter.v1",Vector2.RIGHT,1,true)
@@ -258,6 +262,7 @@ func check():
 	test.secure("main.v1")
 	assert(test.secured.is_empty() and not test.checkpoint(view.save_path))
 	assert(FileAccess.get_file_as_bytes(view.save_path)==saved)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(view.save_path))
 	print("max px ",worst)
 	view.queue_free()
 	await process_frame

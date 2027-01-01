@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.38.0 · Build 78 · Test · Küstenlandschaft
+
+[Gezeitenbucht](docs/BUILD78.md) mit erhöhten Ufern, räumlichen Pixelsprites und sichtbarem Wasserkontakt. Eigenes Testprofil und versionierte Wiederholungen.
+
 ## 0.37.0 · Build 77 · Test · Erkundungsgrundlage
 
 [Erste verzweigte Gezeitenbucht](docs/BUILD77.md), räumliche Zielhilfe, Wasserüberflug mit Rücksetzung und ballgebundener Zoom. B69 bleibt Latest.

@@ -63,7 +63,7 @@ func sync(board,bay):
 	size = Vector2i(board.size).max(Vector2i(2,2))
 	var visual_radius = clampf(7.5/board.view_scale,0.53,1.0)
 	golf.scale = Vector3.ONE*visual_radius*2
-	golf.position = Vector3(bay.ball.x,bay.z+visual_radius,bay.ball.y)
+	golf.position = Vector3(bay.ball.x,bay.ground(bay.ball)+bay.z+visual_radius,bay.ball.y)
 	material.set_shader_parameter("ball_uv",camera.unproject_position(golf.position)/board.size)
 	material.set_shader_parameter("ball_depth",-camera.to_local(golf.position).z)
 	material.set_shader_parameter("cut_radius",maxf(19,visual_radius*board.view_scale+4))
@@ -71,13 +71,14 @@ func sync(board,bay):
 	if previous.is_finite() and delta.length()>0.0001 and delta.length()<3:
 		golf.global_rotate(Vector3(delta.y,0,-delta.x).normalized(),delta.length()/visual_radius)
 	previous = bay.ball
-	var next = str(bay.seed_id)+bay.zone
+	var next = str(bay.seed_id)+bay.zone+str(bay.natural)
 	if next==key: return
 	key = next
 	art.seed = bay.seed_id ^ 701
 	batch.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var area = bay.zones[bay.zone]
-	for m in area.modules:
+	if bay.natural: landscape(bay,area)
+	for m in ([] if bay.natural else area.modules):
 		var r = m.footprint
 		var kind = m.tags[0]
 		var p = r.get_center()
@@ -101,18 +102,18 @@ func sync(board,bay):
 			block(x,y,0,art.randf_range(0.25,0.85),0.32,0.01,shade)
 			if i%4==0: block(x+0.32,y+0.27,0,0.3,0.22,0.011,shade)
 	var s = area.slope
-	for i in range(int(s.position.y)+2,int(s.end.y),5):
+	for i in [] if bay.natural else range(int(s.position.y)+2,int(s.end.y),5):
 		for j in range(-2,3):
 			block(s.get_center().x+j*0.65,i-sign(area.gravity)*abs(j)*0.42,0,0.68,0.66,0.04,"c19260")
 	# Low, submerged shelves follow the same footprints as the playable coast.
-	if bay.exploring:
+	if bay.exploring and not bay.natural:
 		for m in area.modules:
 			if m.tags[0]=="rock": continue
 			var rect = m.footprint
 			for edge in [rect.position.y,rect.end.y]:
 				for i in int(rect.size.x):
 					block(rect.position.x+i+0.5,edge,-2.3,1.2,art.randf_range(0.7,2.2),art.randf_range(0.5,1.8),art_choice(["887a69","ac8973","736572"]))
-	else:
+	elif not bay.natural:
 		for y in [-0.85,44.85]:
 			for x in range(0,101,2):
 				var top = art.randf_range(-0.9,0.3)
@@ -139,7 +140,7 @@ func sync(board,bay):
 	for id in area.exits:
 		var p = area.exits[id]+Vector2(0,-3.7)
 		var main = id=="main.v1"
-		var z = 0.0
+		var z = bay.ground(p)
 		for layer in ([[5,1,"42515b"],[4,2,"fff0cf"],[3.7,1.6,"e14a37"],[3.4,2,"fff0cf"],[3,1.5,"e14a37"],[2.8,1,"fff0cf"],[4,0.6,"284253"],[2.3,1.7,"ffbf47"],[3,0.55,"b4322a"],[1.8,0.65,"ee6741"],[0.4,1,"243e47"]] if main else [[3,0.7,"144959"],[2.6,1,"ffa225"],[2,0.7,"fff0cf"],[1.6,1,"e4523e"],[0.3,2.8,"254057"]]):
 			block(p.x,p.y,z,layer[0],layer[0],layer[1],layer[2])
 			z += layer[1]
@@ -203,3 +204,78 @@ func outcrop(at,width,height):
 		for p in [base[i],base[j],rim[j],base[i],rim[j],rim[i]]: batch.add_vertex(p)
 		batch.set_color(Color("60957b"))
 		for p in [rim[i],rim[j],Vector3(at.x,height,at.y)]: batch.add_vertex(p)
+
+func landscape(bay,area):
+	var cells = {}
+	for i in 200:
+		for j in 88:
+			var p = Vector2(i,j)*0.5+Vector2.ONE*0.25
+			if not bay.water(p): cells[Vector2i(i,j)] = p
+	for cell in cells:
+		var p = cells[cell]
+		var h = bay.ground(p)
+		var dx = absf(p.x-area.wall.a.x)
+		var wood = dx<3
+		var grass = p.x<area.wall.a.x or p.x>=area.slope.end.x
+		var tint = Color("79ae58" if grass else "e2bd80")
+		if wood: tint = Color(["bd8051","d49c62","c48b53"][cell.y%3])
+		var variation = sin(p.x*1.1+sin(p.y))*cos(p.y*0.75)*0.055+art.randf_range(-0.04,0.05)
+		var corners = []
+		for v in [Vector2.ZERO,Vector2.RIGHT,Vector2.ONE,Vector2.DOWN]:
+			var q = Vector2(cell)*0.5+v*0.5
+			corners.append(Vector3(q.x,bay.ground(q),q.y))
+		for i in 4:
+			if cells.has(cell+[Vector2i.UP,Vector2i.RIGHT,Vector2i.DOWN,Vector2i.LEFT][i]): continue
+			var a = corners[i]
+			var b = corners[(i+1)%4]
+			tint = Color("edcf96") if not wood else tint
+			for band in [[0.0,0.26,tint.darkened(0.18)],[0.26,h+1.77,Color("987963")],[h+1.77,h+2.2,Color("75c8b5")]]:
+				batch.set_color(band[2])
+				var u = Vector3.DOWN*band[0]
+				var w = Vector3.DOWN*band[1]
+				for vertex in [a+u,a+w,b+w,a+u,b+w,b+u]: batch.add_vertex(vertex)
+			if grass and dx>4 and cell.x%3==0 and i==0:
+				for k in 4:
+					block(p.x+k*0.09-0.14,p.y+art.randf_range(-0.12,0.12),h-0.05,0.1,0.14,art.randf_range(0.23,0.66),art_choice(["426b46","b1cc59","52864c"]))
+		for exit_point in area.exits.values():
+			if p.distance_to(exit_point)<3.4: tint = Color("154451")
+		batch.set_color(tint.lightened(variation))
+		for i in [0,1,2,0,2,3]: batch.add_vertex(corners[i])
+		if not wood and dx<14 and art.randf()<0.12:
+			var accent = art_choice(["4b8948","b9d263","679c4a"] if grass else ["eccf95","bd975e","f6dcaa"])
+			for k in 3:
+				block(p.x+k*0.065,p.y+art.randf_range(-0.16,0.16),h,0.08,0.105,art.randf_range(0.06,0.28) if grass else 0.015,accent)
+		if wood and dx==0.25 and p.x>area.wall.a.x:
+			block(area.wall.a.x,p.y,0,6,0.46,0.035,art_choice(["d6a363","bb7d47","ca935c"]))
+			for side in [-2.65,2.65]: block(area.wall.a.x+side,p.y,0.035,0.11,0.11,0.02,"604339")
+	for i in range(int(area.wall.a.y),int(area.wall.b.y)):
+		var center = Vector2(area.wall.a.x,i+0.5)
+		reef(center,area.wall.height)
+	for tip in [area.wall.a,area.wall.b]:
+		reef(tip,area.wall.height)
+	for side in [-1,1]:
+		for i in 8:
+			outcrop(Vector2(18+10*i,22+side*(27+art.randf_range(1,6))),art.randf_range(2,5),art.randf_range(1,6))
+	for i in 14:
+		outcrop(Vector2(26+i*1.3,-3+sin(i)),art.randf_range(0.8,1.9),art.randf_range(0.4,2.6))
+
+# Overlapping, bevelled stones along the collision capsule.
+func reef(at,height):
+	var base = []
+	var mid = []
+	var cap = []
+	var peak = Vector3(at.x,height,at.y)
+	for i in 8:
+		var a = TAU*i/8
+		var v = Vector3(cos(a),0,sin(a))
+		base.append(peak+v-Vector3.UP*height)
+		mid.append(peak+v*art.randf_range(0.89,1.0)-Vector3.UP*art.randf_range(0.28,1.0))
+		cap.append(peak+v*art.randf_range(0.42,0.75)-Vector3.UP*art.randf_range(0,0.24))
+	for i in 8:
+		var j = (i+1)%8
+		batch.set_color(Color(art_choice(["736674","847576","615d6a"])))
+		for p in [base[i],base[j],mid[j],base[i],mid[j],mid[i]]: batch.add_vertex(p)
+		batch.set_color(Color(art_choice(["a59482","baa890","8e8780"])))
+		for p in [mid[i],mid[j],cap[j],mid[i],cap[j],cap[i]]: batch.add_vertex(p)
+		batch.set_color(Color(art_choice(["bfae96","95a560","dbbf98"])))
+		for p in [cap[i],cap[j],peak]: batch.add_vertex(p)

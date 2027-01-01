@@ -11,6 +11,10 @@ const ICONS = {"shell.v1":"muschel","amber":"bernstein","gear":"zahnrad","gold":
 func _ready():
 	super()
 	add_child(sea)
+	rings = MeshInstance3D.new()
+	rings.mesh = ImmediateMesh.new()
+	rings.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	sea.add_child(rings)
 	add_child(ambient)
 	ambient.stream = preload("surf.wav")
 	ambient.volume_db = -12
@@ -31,10 +35,12 @@ func cue(id,point,damage=0,height=0.0):
 	effects.append({"id":id,"at":point,"age":0.0,"damage":damage,"height":height})
 	if id=="wall" or AudioServer.get_driver_name()=="Dummy": return
 	var sound = AudioStreamPlayer.new()
-	var clip = {"warning":"hit","wedge":"putter","boost":"pickup","brake":"putter","push":"hit","defeat":"hit","land":"putter","exit":"pickup"}.get(id,id)
-	sound.stream = CUES[clip]
-	sound.pitch_scale = {"warning":1.7,"wedge":0.72,"boost":1.5,"brake":0.51,"push":0.65,"defeat":0.5,"land":0.6,"exit":0.8}.get(id,1.22 if damage>1 else 1.0)
-	sound.volume_db = linear_to_db(maxf(volume,0.00001))- (14 if id=="land" else 6)
+	var clip = {"splash":"splash","warning":"hit","wedge":"putter","boost":"pickup","brake":"putter","push":"hit","defeat":"hit","land":"putter","exit":"pickup"}.get(id,id)
+	sound.stream = preload("surf.wav") if id=="splash" else CUES[clip]
+	if id=="splash":
+		get_tree().create_timer(0.32).timeout.connect(sound.queue_free)
+	sound.pitch_scale = {"splash":2.2,"warning":1.7,"wedge":0.72,"boost":1.5,"brake":0.51,"push":0.65,"defeat":0.5,"land":0.6,"exit":0.8}.get(id,1.22 if damage>1 else 1.0)
+	sound.volume_db = linear_to_db(maxf(volume,0.00001))- (14 if id in ["land","splash"] else 6)
 	add_child(sound)
 	sound.finished.connect(sound.queue_free)
 	sound.play()
@@ -42,32 +48,38 @@ func cue(id,point,damage=0,height=0.0):
 var textures = {}
 func icon(id,at):
 	if not textures.has(id): textures[id] = load("res://app/coast/icons/"+id+".png")
-	var extent = Vector2.ONE*clampf(scale_at(at)*1.65,6,17)
-	draw_texture_rect(textures[id],Rect2(project(at)-extent,extent*2),false)
+	world_sprite(textures[id],at,1.4,2.6/textures[id].get_width())
+
+var rings: MeshInstance3D
+var drawing_rings := false
 
 func ring(at,r,color,dashed=false):
+	if not drawing_rings:
+		rings.mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES,sea.ink)
+		drawing_rings = true
+	rings.mesh.surface_set_color(color)
 	for i in 48:
 		if dashed and i%2: continue
-		draw_line(project(at+Vector2.from_angle(i*TAU/48)*r),project(at+Vector2.from_angle((i+1)*TAU/48)*r),color,3)
+		for idx in [0,1,2,2,1,3]:
+			var p = at+Vector2.from_angle((i+(idx>>1))*TAU/48)*(r+(0.09 if idx%2 else -0.09))
+			rings.mesh.surface_add_vertex(Vector3(p.x,hole.ground(p)+0.085,p.y))
 
 func _draw():
 	var b = hole
 	if not b or size.y<=1: return
+	rings.mesh.clear_surfaces()
+	drawing_rings = false
+	used = 0
+	for item in sprites: item.visible = false
+	for label in numbers: label.visible = false
+	var count = 0
 	sea.sync(self,b)
 	draw_texture_rect(sea.get_texture(),Rect2(Vector2.ZERO,size),false)
 	var area = b.zones[b.zone]
 	for id in area.exits:
 		var at = area.exits[id]
 		if not Rect2(Vector2.ZERO,size).grow(70).has_point(project(at)): continue
-		var edge = PackedVector2Array()
-		for i in 48: edge.append(project(at+Vector2.from_angle(i*TAU/48)*3.5))
-		if at.distance_to(b.ball)>4.5:
-			draw_colored_polygon(edge,Color("215357"))
-			var inset = PackedVector2Array()
-			for p in edge: inset.append(p.lerp(project(at),0.16)+Vector2.DOWN*2)
-			draw_colored_polygon(inset,Color("081d28"))
-		else:
-			ring(at,2.95,Color("153942"))
+		ring(at,2.95,Color("153942"))
 		ring(at,3.5,Color("fff0cf"))
 		if at.distance_to(b.ball)>34: continue
 		var label = "Leuchtturm" if id=="main.v1" else "Boje"
@@ -82,25 +94,8 @@ func _draw():
 		if not b.cache_taken or not b.chain.gone.has("orb.v1"): icon("energiezelle",b.CACHE)
 	for id in area.loot:
 		if id in b.finds: continue
-		if id.begins_with("gold"):
-			draw_circle(project(area.loot[id]),10,Color("643722"))
-			draw_circle(project(area.loot[id]),7,Color("ffc132"))
-		else: icon(ICONS[id.get_slice(":",0)],area.loot[id])
+		icon(ICONS[id.get_slice(":",0)],area.loot[id])
 	if b.level("mag"): ring(b.ball,b.radius(),Color.CYAN)
-	if not reduced:
-		for i in 46:
-			var t = Time.get_ticks_msec()*0.001+i*7.3
-			var y = -3.4 if i%2 else 47.5
-			var pos = project(Vector2(i*2.3+sin(t),y+0.38*cos(t)))
-			draw_rect(Rect2(pos,Vector2(view_scale*(1.3+sin(t)),2)),Color(0.8,1,1,0.56))
-	if b.z>0:
-		var height = smoothstep(0,5,b.z)
-		var shadow = PackedVector2Array()
-		for i in 24: shadow.append(project(b.ball+Vector2.from_angle(i*TAU/24)*(0.46+height*0.4)))
-		draw_colored_polygon(shadow,Color(0.03,0.15,0.19,0.48-height*0.25))
-		if not reduced:
-			var tail = b.ball-b.velocity*0.045
-			draw_line(project_height(tail,b.z+sea.golf.scale.x/2-b.vz*0.045),project_height(b.ball,b.z+sea.golf.scale.x/2),Color(1,1,0.9,0.36),3,true)
 	var c = b.crab
 	if c.hp or active("defeat"): sprite(c)
 	if not c.hp and b.drop_id() not in b.finds: icon(ICONS[b.drop_id()],c.pos)
@@ -108,17 +103,27 @@ func _draw():
 		var t = e.age/0.35
 		var color = Color("ffd045") if e.damage>1 or e.id=="pickup" else Color("4ce8e3") if e.id in ["brake","boost"] else Color("fff0cf")
 		color.a = 1-t
-		if e.id=="land": ring(e.at,0.5+t*1.2,Color(1,0.95,0.8,0.6*(1-t)))
-		for i in (2 if reduced else 5 if e.id in ["land","wall"] else 9):
-			var p = project_height(e.at,e.height)+Vector2.from_angle(i*2.4)*(6+32*t)+Vector2.UP*32*t*(1-t)
-			draw_rect(Rect2(p,Vector2.ONE*4),color)
-		if e.damage>1 and not reduced and t<0.9:
-			var star = PackedVector2Array()
-			for i in 12: star.append(project_height(e.at,e.height)+Vector2.from_angle(i*TAU/12)*(6 if i%2 else 22)*(1-t))
-			draw_colored_polygon(star,color)
-		if e.damage: draw_string(ThemeDB.fallback_font,project_height(e.at,e.height)-Vector2(9,28+30*t),"−"+str(e.damage),0,-1,18,color)
+		if e.damage:
+			if count==numbers.size():
+				var label = Label3D.new()
+				label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+				label.pixel_size = 0.035
+				numbers.append(label)
+				sea.add_child(label)
+			var number = numbers[count]
+			count += 1
+			number.visible = true
+			number.text = "−"+str(e.damage)
+			number.modulate = color
+			number.position = Vector3(e.at.x,b.ground(e.at)+e.height+1.5+t,e.at.y)
+		for i in (2 if reduced else 8):
+			var delta = Vector2.from_angle(i*2.4)*(0.3+1.6*t)
+			var pos = e.at+delta
+			var h = e.height+b.ground(e.at)-b.ground(pos)+0.15+4*t*(1-t)
+			world_sprite(dot_texture(),pos,h,0.2).modulate = color
 	if b.state==b.State.AIM and aiming:
 		draw_guide()
+	if drawing_rings: rings.mesh.surface_end()
 
 func stroke(points,alpha):
 	if points.size()<2: return
@@ -147,7 +152,7 @@ func draw_guide():
 	var close = false
 	var obscured = false
 	for pt in trail:
-		var world = Vector3(pt[0].x,pt[1]+r,pt[0].y)
+		var world = Vector3(pt[0].x,pt[1]+hole.ground(pt[0])+r,pt[0].y)
 		if cam.is_position_behind(world): break
 		var end = cam.unproject_position(world)
 		var hidden = rock.intersects_segment(cam.position,world)!=null
@@ -191,14 +196,16 @@ func active(id):
 	return effects.any(func(e): return e.id==id)
 
 func sprite(c):
-	var p = project(c.pos)
-	if not Rect2(Vector2.ZERO,size).grow(90).has_point(p): return
-	var unit = clampf(scale_at(c.pos)*0.29,1.3,5.6)
-	if c.flash and not reduced: p.x += sin(c.flash*0.75)*c.flash*0.12
+	if not frames.has("shadow"):
+		canvas.fill(Color.TRANSPARENT)
+		for x in 40:
+			for y in 40:
+				if Vector2(x-20,y-20).length()<19: canvas.set_pixel(x,y,Color(0,0,0,0.34))
+		frame("shadow")
+	world_sprite(frames.shadow,c.pos,0.055,0.14,true)
+	canvas.fill(Color.TRANSPARENT)
 	var step = roundi(sin(c.clock*0.15))
 	if c.warning: ring(c.pos,c.SPEC.reach,Color("f16a53"),true)
-	draw_circle(p,unit*8,Color(0,0,0,0.25))
-	draw_set_transform(p,0,Vector2(unit,unit))
 	for side in [-1,1]:
 		for i in 3:
 			pixel(side*(5+i*2),i+step*side,3,4,"70362c")
@@ -225,18 +232,18 @@ func sprite(c):
 		pixel(x,cy-2,2,3,"342538")
 		pixel(x+side*2,cy-2,1,3,"ff9960")
 	for i in c.SPEC.hp: pixel(-6+i*3,-15,2.5,1.5,"ef5941" if i<c.hp else "42283a")
-	draw_set_transform(Vector2.ZERO)
-	# The crab faces the viewer, but its brass target belongs to world west.
-	var plate = project_height(c.pos+c.HIT.weak*c.SPEC.radius,1.1)
-	draw_set_transform(plate,0,Vector2.ONE*unit)
+	var key = str([step,y,rust,c.hp,active("push")])
+	world_sprite(frame(key),c.pos,0.95,0.18)
+	canvas.fill(Color.TRANSPARENT)
+	var plate = c.pos+c.HIT.weak*c.SPEC.radius
 	pixel(0,0,5,6,"402838")
 	pixel(0,0,4,5,"ffbf30")
 	pixel(0,-2,2,1,"402838")
 	pixel(0,-1,1,1,"402838")
-	draw_set_transform(Vector2.ZERO)
+	world_sprite(frame("plate"),plate,1.1,0.23)
 
 func pixel(x,y,w,h,tint):
-	draw_rect(Rect2(x-w/2.0,y-h/2.0,w,h),Color(tint))
+	canvas.fill_rect(Rect2i(roundi(20+x-w*0.5),roundi(20+y-h*0.5),roundi(w),roundi(h)),Color(tint))
 
 var elapsed := 0.0
 var blocked_time := 0.0
@@ -258,7 +265,7 @@ var input_basis := Transform2D.IDENTITY
 var locked := false
 
 func project_height(point: Vector2,h: float) -> Vector2:
-	var world = Vector3(point.x,h,point.y)
+	var world = Vector3(point.x,h+(hole.ground(point) if hole else 0),point.y)
 	if sea.camera.is_position_behind(world): return Vector2(-4096,-4096)
 	return sea.camera.unproject_position(world)
 
@@ -271,7 +278,13 @@ func scale_at(point):
 
 func ground_at(screen: Vector2):
 	var cam = sea.camera
-	var hit = Plane(Vector3.UP).intersects_ray(cam.project_ray_origin(screen),cam.project_ray_normal(screen))
+	var origin = cam.project_ray_origin(screen)
+	var ray = cam.project_ray_normal(screen)
+	var hit = Plane(Vector3.UP).intersects_ray(origin,ray)
+	if hole and hole.natural:
+		for i in 12:
+			if hit==null: break
+			hit = Plane(Vector3.UP,hole.ground(Vector2(hit.x,hit.z))).intersects_ray(origin,ray)
 	return Vector2(hit.x,hit.z) if hit!=null else Vector2.INF
 
 func update_pull(point: Vector2) -> void:
@@ -470,7 +483,7 @@ func follow(dt):
 	side_shift = lerpf(side_shift,shift,blend)
 	var cam = sea.camera
 	cam.rotation = Vector3(-deg_to_rad(pitch),yaw,0)
-	cam.position = Vector3(b.ball.x,b.z*0.52,b.ball.y)+cam.basis.z*radius+cam.basis.y*radius*lift+cam.basis.x*radius*side_shift
+	cam.position = Vector3(b.ball.x,b.ground(b.ball)+b.z*0.52,b.ball.y)+cam.basis.z*radius+cam.basis.y*radius*lift+cam.basis.x*radius*side_shift
 	view_scale = scale_at(b.ball)
 
 func handle_button(id: int, point: Vector2, down: bool, cancelled: bool) -> void:
@@ -519,7 +532,7 @@ func hybrid(cam,rock,r,origin,_launch):
 	var phase = 0.0
 	var total = 0.0
 	for pt in trail:
-		var pos = Vector3(pt[0].x,pt[1]+r,pt[0].y)
+		var pos = Vector3(pt[0].x,pt[1]+hole.ground(pt[0])+r,pt[0].y)
 		total += previous.distance_to(pos)
 		previous = pos
 	previous = sea.golf.position
@@ -528,9 +541,9 @@ func hybrid(cam,rock,r,origin,_launch):
 	mesh.clear_surfaces()
 	var started = false
 	for pt in trail:
-		var world = Vector3(pt[0].x,pt[1]+r,pt[0].y)
+		var world = Vector3(pt[0].x,pt[1]+hole.ground(pt[0])+r,pt[0].y)
 		var length = previous.distance_to(world)
-		var air = pt[1]>0 or previous.y>r
+		var air = pt[1]!=0 or previous.y>r+hole.ground(Vector2(previous.x,previous.z))+0.001
 		var side = (world-previous).cross(cam.position-previous).normalized()
 		var offset = 0.0
 		while offset<length:
@@ -555,8 +568,8 @@ func hybrid(cam,rock,r,origin,_launch):
 			offset += step
 		if not cam.is_position_behind(world) and rock.intersects_segment(cam.position,world)==null:
 			var end = cam.unproject_position(world)
-			if air:
-				var foot = Vector3(world.x,0,world.z)
+			if air and not hole.water(pt[0]):
+				var foot = Vector3(world.x,hole.ground(pt[0]),world.z)
 				if end.distance_to(origin)>r*view_scale and rock.intersects_segment(cam.position,foot)==null:
 					draw_line(project(Vector2(previous.x,previous.z)),project(pt[0]),Color(0.1,0.32,0.32,0.36),2,true)
 				if pt[1]==0: ring(pt[0],0.85,Color(1,0.96,0.77,0.78))
@@ -573,3 +586,40 @@ func hybrid(cam,rock,r,origin,_launch):
 	if started:
 		mesh.surface_end()
 		sea.path.visible = true
+
+var sprites = []
+var numbers = []
+var used := 0
+var canvas = Image.create(40,40,false,Image.FORMAT_RGBA8)
+var frames = {}
+
+func world_sprite(tex,at,h,unit,flat=false):
+	if used==sprites.size():
+		var node = Sprite3D.new()
+		node.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		sea.add_child(node)
+		sprites.append(node)
+	var item = sprites[used]
+	used += 1
+	item.scale = Vector3.ONE
+	item.rotation = Vector3.ZERO
+	item.visible = true
+	item.texture = tex
+	item.position = Vector3(at.x,h+hole.ground(at),at.y)
+	item.pixel_size = unit
+	item.billboard = BaseMaterial3D.BILLBOARD_DISABLED if flat else BaseMaterial3D.BILLBOARD_ENABLED
+	item.rotation.x = -PI/2 if flat else 0
+	item.modulate = Color.WHITE
+	return item
+
+func frame(key):
+	if not frames.has(key): frames[key] = ImageTexture.create_from_image(canvas)
+	return frames[key]
+
+func dot_texture():
+	if not frames.has("dot"):
+		var square = Image.create(1,1,false,Image.FORMAT_RGBA8)
+		square.fill(Color.WHITE)
+		frames.dot = ImageTexture.create_from_image(square)
+	return frames.dot

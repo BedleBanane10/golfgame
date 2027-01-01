@@ -42,7 +42,18 @@ var exploring := false
 var safe_ball := Vector2.ZERO
 var splash := Vector2.INF
 
-func explore():
+const COAST = "bay.coast78"
+var natural := false
+var sink_ticks := 0
+var falling := false
+
+# Piecewise linear sections. Mesh vertices and rolling acceleration share knots.
+func ground(p):
+	if not natural: return 0.0
+	return maxf(0,2.0-absf(p.x-12)*0.125)+maxf(0,1.5-absf(p.x-72)*0.15)
+
+func explore(coastal=false):
+	natural = coastal
 	camera_rules = true
 	exploring = true
 	if not tide: return
@@ -70,7 +81,21 @@ func explore():
 	var ids = ["meadow","cove","orchard","harbour","beach","bank","fork","west","spit","east","headland","pass"]
 	for i in parts.size(): parts[i].id = area.region+"/"+ids[i]
 
+# Half-metre cells are also the rendered shoreline.
 func water(at):
+	if natural:
+		var p = (at*2).floor()*0.5+Vector2.ONE*0.25
+		var x = p.x
+		var y = p.y
+		if x<1.2+sin(y*0.43) or x>98.6+sin(y*0.34): return true
+		var north = 1.7+sin(x*0.39)+0.65*cos(x*0.9)
+		var south = 42+sin(x*0.3)+0.8*cos(x*0.64)
+		south -= 5*maxf(0,1-absf(x-58)/8)
+		for inlet in zones[zone].inlets:
+			var center = inlet.get_center().x+0.48*sin(y*0.55)
+			var half = inlet.size.x/2+0.55*cos(y*0.64)+maxf(0,5-y)*0.18
+			if absf(x-center)<half and y<inlet.end.y-0.38*absf(x-center): return true
+		return y<north or y>south
 	for inlet in zones[zone].get("inlets",[]):
 		if inlet.has_point(at): return true
 	return not Rect2(0,0,100,44).has_point(at)
@@ -205,6 +230,7 @@ func launch(id,dir:Vector2,p:float):
 	return true
 
 func ability(id):
+	if falling or sink_ticks: return false
 	if not chain.activate(self,id): return false
 	history.append([id,chain.ticks])
 	return true
@@ -222,13 +248,34 @@ func tick():
 		if state==State.AIM: waiting += 1
 	if state!=State.ROLL: return
 	chain.ticks += 1
+	if falling:
+		if sink_ticks:
+			sink_ticks += 1
+			z -= 0.055
+			if sink_ticks<42: return
+			ball = safe_ball
+			z = 0
+			falling = false
+			sink_ticks = 0
+		else:
+			vz -= 20*DT
+			z = maxf(-2-ground(ball),z+vz*DT)
+			if z+ground(ball)<=-1.9999:
+				splash = ball
+				sink_ticks = 1
+				vz = 0
+			return
 	var airborne = vz!=0 or z>0
 	if airborne:
-		z = maxf(0,z+vz*DT-10*DT*DT)
+		# Keep flight height in world space across the two graded ridges.
+		var rise = ground(ball+velocity*DT)-ground(ball) if natural else 0.0
+		z = maxf(0,z+vz*DT-10*DT*DT-rise)
 		vz = vz-20*DT if z>0 else 0.0
 		if z==0: velocity *= 0.62
 	else:
 		if ball.x>area.slope.position.x and ball.x<area.slope.end.x and (ball.y>17 if zone=="bay" else ball.y<28): velocity.y += area.gravity*DT
+		if natural and velocity.length_squared()>0:
+			velocity.x -= 10*(ground(ball+Vector2.RIGHT*0.5)-ground(ball-Vector2.RIGHT*0.5))*DT
 		velocity = velocity.move_toward(Vector2.ZERO,23*DT)
 	# Descending onto a wall can start a sweep inside its capsule.
 	if camera_rules and airborne and z<=wall.height:
@@ -249,6 +296,10 @@ func tick():
 		ball += d
 	if crab and crab.hp: crab.collide(self,old_ball,old_pos)
 	if exploring and z==0 and water(ball):
+		if natural:
+			falling = true
+			velocity = Vector2.ZERO
+			return
 		splash = ball
 		ball = safe_ball
 		velocity = Vector2.ZERO
@@ -292,7 +343,7 @@ func predict(id,dir,p,first_contact=false,show_bounce=false):
 			var cooldown = sim.crab.cooldown if sim.crab else 0
 			sim.tick()
 			if sim.splash.is_finite():
-				points.append([sim.splash,0.0])
+				points.append([sim.splash,sim.z])
 				break
 			if first_contact:
 				points.append([sim.ball,sim.z])
@@ -302,7 +353,7 @@ func predict(id,dir,p,first_contact=false,show_bounce=false):
 					if enemy or show_bounce: points.back().append(sim.crab.pos if enemy else null)
 					if not show_bounce: break
 					bounced = true
-				if airborne and sim.z==0: break
+				if airborne and sim.z==0 and not sim.falling: break
 			elif sim.chain.ticks%8==0 or sim.state!=State.ROLL: points.append([sim.ball,sim.z])
 	return points
 
@@ -315,7 +366,7 @@ func checkpoint(path):
 	var commands = history.duplicate()
 	if waiting: commands.append(["wait",waiting])
 	var data = [MULTI if multi else COMBAT if crab else RULE,seed_id,commands]
-	if tide: data = [EXPLORE if exploring else TEST_RULE if camera_rules else Tide.VERSION,seed_id,commands,zones]
+	if tide: data = [COAST if natural else EXPLORE if exploring else TEST_RULE if camera_rules else Tide.VERSION,seed_id,commands,zones]
 	f.store_var(data)
 	f.flush()
 	var ok = f.get_error()==OK
@@ -323,10 +374,10 @@ func checkpoint(path):
 	return ok and DirAccess.rename_absolute(ProjectSettings.globalize_path(path+".tmp"),ProjectSettings.globalize_path(path))==OK
 
 static func replay(data):
-	if not data is Array or data.is_empty() or data.size()!=(4 if data[0] in [Tide.VERSION,TEST_RULE,EXPLORE] else 3) or data[0] not in [RULE,COMBAT,MULTI,Tide.VERSION,TEST_RULE,EXPLORE] or not data[1] is int or not data[2] is Array or data[2].size()>200: return null
-	var sim = load("res://app/bay.gd").new(data[1],data[0]==COMBAT,data[0]==MULTI,data[0] in [Tide.VERSION,TEST_RULE,EXPLORE])
+	if not data is Array or data.is_empty() or data.size()!=(4 if data[0] in [Tide.VERSION,TEST_RULE,EXPLORE,COAST] else 3) or data[0] not in [RULE,COMBAT,MULTI,Tide.VERSION,TEST_RULE,EXPLORE,COAST] or not data[1] is int or not data[2] is Array or data[2].size()>200: return null
+	var sim = load("res://app/bay.gd").new(data[1],data[0]==COMBAT,data[0]==MULTI,data[0] in [Tide.VERSION,TEST_RULE,EXPLORE,COAST])
 	sim.camera_rules = data[0]==TEST_RULE
-	if data[0]==EXPLORE: sim.explore()
+	if data[0] in [EXPLORE,COAST]: sim.explore(data[0]==COAST)
 	if sim.tide and sim.zones!=data[3]: return null
 	for cmd in data[2]:
 		if not cmd is Array: return null

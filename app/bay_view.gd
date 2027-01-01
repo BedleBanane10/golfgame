@@ -245,13 +245,13 @@ func _ready():
 		var file = FileAccess.open(save_path,FileAccess.READ)
 		if file:
 			bay = Bay.replay(file.get_var())
-			if bay and (bay.exploring!=graphics or bay.camera_rules!=graphics or (bay.crab!=null)!=combat or bay.multi!=multi or bay.tide!=tide): bay = null
+			if bay and (bay.natural!=graphics or bay.camera_rules!=graphics or (bay.crab!=null)!=combat or bay.multi!=multi or bay.tide!=tide): bay = null
 		if not bay:
 			warning = "Unbekannter Spielstand bleibt geschützt"
 			paused = true
 	else:
 		bay = Bay.new(7029 if graphics else randi(),combat,multi,tide)
-		if graphics: bay.explore()
+		if graphics: bay.explore(true)
 		if not bay.checkpoint(save_path): warning = "Speicherfehler"
 	board.hole = bay
 	refresh()
@@ -325,7 +325,7 @@ func action(id):
 		bay = Bay.new((7061 if bay.seed_id==7029 else 7029) if graphics else randi(),combat,multi,tide)
 		if graphics:
 			before_shot.clear()
-			bay.explore()
+			bay.explore(true)
 			club = 0
 			pad.cancel()
 			board.finish_pull(true)
@@ -480,6 +480,7 @@ func _physics_process(_dt):
 				if contact[axis]==1: contact[axis] -= 1
 				elif contact[axis]==(99 if axis==0 else 43): contact[axis] += 1
 			board.cue("wall",contact)
+		if bay.sink_ticks==1: board.cue("splash",bay.ball,0,bay.z)
 		if height>0 and bay.z==0: board.cue("land",bay.ball)
 		if bay.result in ["route","main.v1","side.v1"]: board.cue("exit",bay.ball)
 		for i in range(count,bay.events.size()):

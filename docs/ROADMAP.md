@@ -1,5 +1,9 @@
 # Tee & Tide · Erkundung zuerst
 
+## [Build 78](BUILD78.md) · Test
+
+Ziellinie, Zoom, Kamera und Eingaben von B77 persönlich positiv getestet. Nun Orientierung an den Ufern, Verdeckung, Wasser und Steg auf Geräten prüfen. B69 bleibt Latest.
+
 ## [Build 77](BUILD77.md) · Test
 
 Erste zusammenhängende Wegwahl, Zoom und räumliche Vorschau sind implementiert. Persönliche Abnahme von Lesbarkeit, Bedienung und Orientierung steht aus. B69 bleibt Latest.

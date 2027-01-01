@@ -1,5 +1,9 @@
 # Codex-Aufträge · Tee & Tide
 
+## Teststand B78
+
+[Wege und Abnahmekriterien](BUILD78.md) · Auf 7029 und 7061 beide Seiten der Felswand spielen, die Muschel holen und zum Leuchtturm zurückkehren. Sichtkontakt zur Krabbe und zum eintauchenden Ball bei freier Drehung prüfen.
+
 ## Teststand B77
 
 [Umgesetzt und offen](BUILD77.md) · Zwei Wege führen zur gleichen Landzunge. Prüfen, ob Spieler den Fundabstecher erkennen und mit Rest-Ausdauer zurückkommen. Freie Regionenwechsel und Gezeiten bleiben offen. Die folgenden Aufträge beschreiben die weitere Planung.
