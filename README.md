@@ -17,7 +17,7 @@ In der Pause lassen sich Ausdauer und Fähigkeitsenergie einzeln auf unbegrenzt 
 
 [Tests und Modulvertrag](docs/BUILD69.md) · [Controller und Touch](docs/BUILD66.md) · [Roadmap](docs/ROADMAP.md) · [Changelog](CHANGELOG.md)
 
-Build 75 ist eine Vorabversion. Build 69 bleibt Latest. Geräteabnahme und Messung der Framezeiten stehen aus.
+Build 75 ist eine GitHub-Vorabversion. Build 69 bleibt Latest. Geräteabnahme und Messung der Framezeiten stehen aus.
 
 ## Tee & Tide · Art Direction v2.0
 

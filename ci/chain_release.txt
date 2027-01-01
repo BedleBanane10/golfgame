@@ -1,6 +1,6 @@
 Unsignierte ARM64-Geräte-IPA für LiveContainer. Vorabversion ohne persönliche Abnahme. Build 69 bleibt Latest.
 
-Kamera im HUD oder Xbox R3 richtet die Sicht einmalig auf die Schlagrichtung aus. Die türkisfarbene Linie zeigt den ersten Abpraller mit goldener Markierung. Der gestrichelte Ring schätzt die Krabbenposition für einen sofortigen Schlag.
+Mit der HUD-Taste oder Xbox R3 richtet sich die Sicht einmalig auf die Schlagrichtung aus. Die türkisfarbene Linie zeigt den ersten Abpraller mit goldener Markierung. Der gestrichelte Ring schätzt die Krabbenposition für einen sofortigen Schlag.
 
 Pause bietet getrennte Hilfen für Ausdauer und Energie. Nach Aktivierung bleibt die Runde bis zum Verlassen ohne Speicherung und Belohnungen. Der letzte reguläre Ruhepunkt bleibt erhalten.
 
