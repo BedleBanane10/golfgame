@@ -18,7 +18,7 @@ In der Pause stehen Wiederholung, Ball-, Gegner- und Kamerareset, Sensibilität,
 [Tests und Modulvertrag](docs/BUILD69.md) · [Controller und Touch](docs/BUILD66.md) · [Roadmap](docs/ROADMAP.md) · [Changelog](CHANGELOG.md)
 
 Build 78 ist eine GitHub-Vorabversion mit 41 Godot-Suiten und 180 Vergleichsschlägen. Build 69 bleibt Latest. Geräteabnahme und Messung der Framezeiten stehen aus.
-Die Test-IPA entsteht mit `GOLF_PACK_ONLY=1 python3 ci/livecontainer.py --build 78`. Zum Prüfen die IPA und SHA256SUMS.txt in denselben Ordner laden und dort `sha256sum -c SHA256SUMS.txt` ausführen.
+Der [Release-Workflow](.github/workflows/chain.yml) veröffentlicht die Test-IPA. Lokal entsteht sie mit `GOLF_PACK_ONLY=1 python3 ci/livecontainer.py --build 78`. Zum Prüfen die IPA und SHA256SUMS.txt in denselben Ordner laden und dort `sha256sum -c SHA256SUMS.txt` ausführen.
 
 ## Tee & Tide · Art Direction v2.0
 

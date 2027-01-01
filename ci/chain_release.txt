@@ -1,7 +1,7 @@
-Unsignierte ARM64-Geräte-IPA für LiveContainer. Build 69 bleibt Latest und Normalspiel.
+Erhöhte Ufer, schmaler Muschelweg, räumliche Krabbe und sichtbarer Wasserkontakt in der Gezeitenbucht. Bitte Wege, Verdeckung, Wasser und Zielhilfe prüfen.
 
-Im Testmodus führen zwei Wege durch die Gezeitenbucht zum Leuchtturm. Die Boje ist der sichere Nebenausgang. Auf der Landzunge zwischen zwei Einschnitten liegt eine Muschel. Bei Landung im Wasser kehrt der Ball zum Abschlagort zurück, die Kosten bleiben.
+Nur unsignierte ARM64-IPA für LiveContainer. Der Testmodus hat ein eigenes Profil ohne automatische Übernahme. Die Expedition bleibt auf Build 69.
 
-Bitte Zielhilfe bei kurzen Putts, am Fels und im Flug vergleichen. Zwei Finger zoomen und schwenken. Am Controller L3 halten und den rechten Stick vertikal bewegen. R3 zentriert und setzt den Zoom zurück.
+41 Godot-Suiten und 23 Python-Tests lokal bestanden. Software-OpenGL geprüft. Geräteabnahme und Framezeiten offen.
 
-Lokal geprüft mit Godot 4.7.2, 40 Godot-Suiten, 23 Python-Tests, 180 Vorschauvergleichen und beiden Testseeds. Geräteabnahme, echte Eingabegeräte und Framezeiten auf iPhone und iPad stehen aus.
+[Testfälle und Unterschiede zu B77](https://github.com/BedleBanane10/golfgame/blob/v0.38.0-build.78/docs/BUILD78.md)
