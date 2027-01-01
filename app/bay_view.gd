@@ -25,6 +25,70 @@ var row := HBoxContainer.new()
 var controls := {}
 var warning := ""
 
+var before_shot = []
+var camera_stick := Vector2.ZERO
+var assist_buttons := {}
+var lab = null
+
+func setup_lab():
+	lab = HBoxContainer.new()
+	add_child(lab)
+	for title in ["Wiederholen","Ball","Gegner","Kamera","Tempo","Neigung","Linie"]:
+		var button = Button.new()
+		button.text = title
+		button.custom_minimum_size.y = 42
+		button.add_theme_font_size_override("font_size",13)
+		button.pressed.connect(test_action.bind(title))
+		lab.add_child(button)
+		assist_buttons[title] = button
+
+func test_action(title):
+	if not graphics or not paused or not bay: return
+	match title:
+		"Wiederholen":
+			if before_shot.is_empty(): return
+			bay = before_shot[0].snapshot()
+			board.hole = bay
+			club = before_shot[1]
+			board.direction = before_shot[2]
+			board.power_fraction = before_shot[3]
+			assist_buttons.stamina.set_pressed_no_signal(bay.free_stamina)
+			assist_buttons.energy.set_pressed_no_signal(bay.chain.free_energy)
+			bay.practice = true
+			board.effects.clear()
+		"Ball","Gegner":
+			if bay.state!=Bay.State.AIM: return
+			var fresh = Bay.new(bay.seed_id,true,true,true)
+			fresh.zone = bay.zone
+			fresh.crab = Bay.Crab.new()
+			fresh.place_enemy()
+			if title=="Ball": bay.ball = fresh.ball
+			else: bay.crab = fresh.crab
+			bay.practice = true
+		"Kamera":
+			board.scene_key = ""
+			board.follow(0)
+		"Tempo": board.sensitivity = 0.5 if board.sensitivity>=2 else board.sensitivity+0.5
+		"Neigung":
+			board.base_pitch = 15 if board.base_pitch>=45 else board.base_pitch+5
+			board.orbit(Vector2.ZERO)
+			board.target_pitch = board.base_pitch
+		"Linie":
+			board.guide = (board.guide+1)%3
+			board.aiming = true
+	board.sea.previous = Vector2.INF
+	refresh()
+
+func eye():
+	var button = controls.center
+	var tint = Color("70ffe5") if board.looking else Color("fff6d7")
+	for i in 2:
+		var points = PackedVector2Array()
+		for j in 17:
+			points.append(Vector2(button.size.x/2-13+j*1.625,15+sin(PI*j/16)*(8 if i else -8)))
+		button.draw_polyline(points,tint,2,true)
+	button.draw_circle(Vector2(button.size.x/2,15),4,tint)
+
 func _ready():
 	size_flags_vertical = SIZE_EXPAND_FILL
 	if graphics:
@@ -57,6 +121,8 @@ func _ready():
 			toggle.text = "∞ Ausdauer" if key=="stamina" else "∞ Energie"
 			toggle.toggled.connect(toggle_help.bind(key))
 			helpers.add_child(toggle)
+			assist_buttons[key] = toggle
+		setup_lab()
 		helpers.visible = paused and bay!=null
 		mixer.visibility_changed.connect(func(): helpers.visible = paused and bay!=null)
 		vitals = HBoxContainer.new()
@@ -108,7 +174,11 @@ func _ready():
 		b.custom_minimum_size.y = 46
 		b.size_flags_horizontal = SIZE_EXPAND_FILL
 		b.pressed.connect(action.bind(id))
-		if graphics and id=="center": board.add_child(b)
+		if graphics and id=="center":
+			board.add_child(b)
+			b.draw.connect(eye)
+			b.add_theme_font_size_override("font_size",11)
+			b.add_theme_color_override("font_color",Color("fff4bf"))
 		else: row.add_child(b)
 		if graphics:
 			# Leave the harbor safe-area margins intact on compact displays.
@@ -172,12 +242,13 @@ func _ready():
 		var file = FileAccess.open(save_path,FileAccess.READ)
 		if file:
 			bay = Bay.replay(file.get_var())
-			if bay and ((bay.crab!=null)!=combat or bay.multi!=multi or bay.tide!=tide): bay = null
+			if bay and (bay.camera_rules!=graphics or (bay.crab!=null)!=combat or bay.multi!=multi or bay.tide!=tide): bay = null
 		if not bay:
 			warning = "Unbekannter Spielstand bleibt geschützt"
 			paused = true
 	else:
 		bay = Bay.new(7029 if graphics else randi(),combat,multi,tide)
+		bay.camera_rules = graphics
 		if not bay.checkpoint(save_path): warning = "Speicherfehler"
 	board.hole = bay
 	refresh()
@@ -208,7 +279,8 @@ func action(id):
 		if paused or bay.result: closed.emit()
 		return
 	if id=="center" and graphics and can_aim():
-		board.center_aim()
+		board.toggle_eye()
+		controls.center.queue_redraw()
 		return
 	if paused and combat and id=="abort":
 		if DirAccess.remove_absolute(ProjectSettings.globalize_path(save_path))==OK: closed.emit()
@@ -237,6 +309,7 @@ func action(id):
 	if bay.result and id=="hit": id = "new"
 	if id=="pause" and not bay.result:
 		paused = not paused
+		camera_stick = Vector2.ZERO
 		if paused and combat and bay.state==Bay.State.AIM:
 			save_rest()
 		board.finish_pull(true)
@@ -248,6 +321,8 @@ func action(id):
 			combat = true
 		bay = Bay.new((7061 if bay.seed_id==7029 else 7029) if graphics else randi(),combat,multi,tide)
 		if graphics:
+			before_shot.clear()
+			bay.camera_rules = true
 			club = 0
 			pad.cancel()
 			board.finish_pull(true)
@@ -265,7 +340,9 @@ func action(id):
 	elif bay.state==Bay.State.AIM:
 		match id:
 			"hit":
+				var snapshot = bay.snapshot() if graphics else null
 				if board.pointer==board.NONE and bay.launch(Bay.CLUBS.keys()[club],board.direction,board.power_fraction) and graphics:
+					before_shot = [snapshot,club,board.direction,board.power_fraction]
 					board.cue(Bay.CLUBS.keys()[club].get_slice(".",0),bay.ball)
 			"prev","next": club = posmod(club+(1 if id=="next" else -1),3)
 			_: if id in Bay.CLUBS: club = Bay.CLUBS.keys().find(id)
@@ -282,6 +359,7 @@ func touch():
 		refresh()
 
 func connection(id,_connected):
+	camera_stick = Vector2.ZERO
 	if device==id:
 		touch()
 		device = -1
@@ -289,10 +367,13 @@ func connection(id,_connected):
 
 func _notification(what):
 	if what==NOTIFICATION_APPLICATION_FOCUS_OUT:
+		camera_stick = Vector2.ZERO
 		pad.cancel()
 		if combat and bay and not paused and not bay.result: action("pause")
 
 func _process(dt):
+	if graphics and can_aim() and camera_stick.length()>Pad.DEAD:
+		board.orbit(camera_stick.limit_length()*minf(dt,0.05)*1.9)
 	if can_aim() and pad.advance(dt,board,graphics): update_preview()
 
 func _input(event):
@@ -303,10 +384,16 @@ func _input(event):
 		action("pause")
 		return
 	if graphics and event is InputEventJoypadButton and event.button_index==JOY_BUTTON_RIGHT_STICK:
-		if event.pressed: action("center")
+		if event.pressed and can_aim():
+			camera_stick = Vector2.ZERO
+			board.center_aim()
 		get_viewport().set_input_as_handled()
 		return
 	var motion = event is InputEventJoypadMotion
+	if graphics and motion and event.axis in [JOY_AXIS_RIGHT_X,JOY_AXIS_RIGHT_Y]:
+		camera_stick[0 if event.axis==JOY_AXIS_RIGHT_X else 1] = event.axis_value
+		get_viewport().set_input_as_handled()
+		return
 	if motion:
 		if not event.axis in Pad.AXES: return
 	elif not (event is InputEventJoypadButton and event.button_index in Pad.BUTTONS): return
@@ -361,18 +448,29 @@ func _physics_process(_dt):
 		return
 	var count = bay.events.size()
 	var energy = bay.chain.energy
+	var impacts = bay.impacts
 	var height = bay.z
 	var orb_taken = bay.chain.gone.has("orb.v1")
 	bay.tick()
 	if graphics:
 		if not orb_taken and bay.chain.gone.has("orb.v1"): board.cue("pickup",bay.ball)
 		if bay.crab.warning==bay.crab.SPEC.warning: board.cue("warning",bay.crab.pos)
+		if impacts!=bay.impacts:
+			var wall = bay.zones[bay.zone].wall
+			var nearest = Bay.Sweep.nearest(bay.ball,wall.a,wall.b)
+			board.cue("wall",bay.ball+bay.ball.direction_to(nearest),0,minf(wall.height,bay.z+0.5))
+		if bay.boundary_hit:
+			var contact = bay.ball
+			for axis in 2:
+				if contact[axis]==1: contact[axis] -= 1
+				elif contact[axis]==(99 if axis==0 else 43): contact[axis] += 1
+			board.cue("wall",contact)
 		if height>0 and bay.z==0: board.cue("land",bay.ball)
 		if bay.result in ["route","main.v1","side.v1"]: board.cue("exit",bay.ball)
 		for i in range(count,bay.events.size()):
 			var e = bay.events[i]
 			match e[1]:
-				"shell_hit.v1": board.cue("hit",bay.crab.pos+bay.crab.pos.direction_to(bay.ball)*bay.crab.SPEC.radius,e[3])
+				"shell_hit.v1": board.cue("hit",bay.crab.pos+bay.crab.pos.direction_to(bay.ball)*bay.crab.SPEC.radius,e[3],minf(bay.crab.SPEC.height,bay.z+0.5))
 				"push","defeat": board.cue(e[1],bay.crab.pos)
 				"pickup": board.cue("pickup",bay.ball)
 	board.queue_redraw()
@@ -435,7 +533,15 @@ func adjust(value,title):
 
 func refresh():
 	if graphics:
+		hud.clip_text = false
 		hud.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		lab.visible = paused and bay!=null
+		if lab.visible:
+			assist_buttons.Wiederholen.disabled = before_shot.is_empty()
+			for key in ["Ball","Gegner"]: assist_buttons[key].disabled = bay.state!=Bay.State.AIM
+			assist_buttons.Tempo.text = "Tempo %.1f"%board.sensitivity
+			assist_buttons.Neigung.text = "Neigung %d°"%board.base_pitch
+			assist_buttons.Linie.text = "Linie "+"ABC"[board.guide]
 		mixer.visible = paused
 		vitals.visible = bay!=null and not paused and not bay.result
 		if vitals.visible:
@@ -452,6 +558,7 @@ func refresh():
 	meter.value = board.power_fraction*100
 	board.set_process_input(not paused)
 	if paused:
+		if graphics and bay and bay.state==Bay.State.AIM: update_preview()
 		hud.text = "Pause · Nordweg oder Steg? Muschel finden und einlochen.   "+warning
 		if using_pad: hud.text += "  Options Weiter · B/○ Menü" if bay else "  B/○ Menü"
 		if bay: show_action("pause","Weiter")
@@ -459,7 +566,7 @@ func refresh():
 			hud.text = "Pause · Gold links treffen · B Menü (letzter Ruhepunkt) "+warning
 			if multi: hud.text += "\n"+equipment()
 			if graphics and bay.practice: hud.text = "TEST · Ohne Speicherung und Belohnungen bis zum Verlassen"
-			elif graphics: hud.text += "\nWanderflut verschiebt Zugänge und Fundorte je Expedition · kein Zeitlimit.\n"+ProjectSettings.get_setting("application/config/test_points")
+			elif graphics: hud.text = "Pause · Wiederholen, Ball und Gegner deaktivieren das Speichern."
 			if not bay.practice: show_action("abort","Y Abbruch · Funde weg")
 		show_action("back","Zum Menü")
 		return
@@ -509,7 +616,7 @@ func refresh():
 	for id in bay.chain.skills: show_action(id,bay.chain.cfg.skills[id].name+(" "+str(int(bay.chain.cfg.skills[id].cost)) if graphics else ""),bay.chain.can(bay,id))
 	show_action("pause","Options" if using_pad else "Pause")
 	if graphics:
-		if bay.state==Bay.State.AIM: show_action("center","Kamera")
+		if bay.state==Bay.State.AIM: show_action("center","\nUmsehen")
 		hud.text = "TEST · kein Speichern" if bay.practice else "Funde · "+names(bay.finds)+"  "+warning
 		meter.get_child(0).text = "  Kraft" if bay.state==Bay.State.AIM else "  Schlag"
 		var cost = Bay.CLUBS.values()[club][1]
@@ -530,6 +637,7 @@ func layout_overlay():
 	vitals.position = Vector2(4,2)
 	vitals.size = vitals.get_combined_minimum_size()
 	hud.position = Vector2(size.x-250,4)
+	hud.clip_text = true
 	hud.size = Vector2(185,24)
 	hud.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	meter.position = Vector2(4,size.y-77)

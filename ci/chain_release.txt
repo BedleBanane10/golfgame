@@ -1,7 +1,5 @@
-Unsignierte ARM64-Geräte-IPA für LiveContainer. Vorabversion ohne persönliche Abnahme. Build 69 bleibt Latest.
+Unsignierte ARM64-IPA für LiveContainer. Build 69 bleibt Latest.
 
-Mit der HUD-Taste oder Xbox R3 richtet sich die Sicht einmalig auf die Schlagrichtung aus. Die türkisfarbene Linie zeigt den ersten Abpraller mit goldener Markierung. Der gestrichelte Ring schätzt die Krabbenposition für einen sofortigen Schlag.
+Auge für Umsehen, zwei Finger oder rechter Stick für Rundblick. Doppeltipp oder R3 zentriert. Die neue Ziellinie zeigt Flug und ersten Abpraller gestrichelt. Am Kartenrand prallt die Wedge erst nach der Landung zurück.
 
-Pause bietet getrennte Hilfen für Ausdauer und Energie. Nach Aktivierung bleibt die Runde bis zum Verlassen ohne Speicherung und Belohnungen. Der letzte reguläre Ruhepunkt bleibt erhalten.
-
-180 Vergleichsschläge für 7029 und 7061 mit identischer Tickaufzeichnung gegenüber B74. Bedienung und Framezeiten auf Apple-Geräten sind offen. Details in docs/BUILD75.md.
+Pause bietet Wiederholung, getrennte Resets, Kamerawerte und Linien A/B/C. Spielhilfen sperren Speicherung und Belohnungen. 180 Vergleichsschläge mit 22 erklärten Wedge-Abweichungen. Geräteabnahme und Framezeiten offen. Details in docs/BUILD76.md.

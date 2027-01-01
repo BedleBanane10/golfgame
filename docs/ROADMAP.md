@@ -12,6 +12,7 @@ Tee & Tide ist der Spieltitel, Hafengrün der wiederaufzubauende Golfclub. Techn
 | [70](BUILD70.md) Test, 0.30.0, Branch build70 bei 3c22ea5. Normalspiel mit B69-Regeln. Separat 3D-Küste, Wasser, Schatten, Krabbe, Vorschau, HUD und Klang ohne Clubauszahlung. | Gesamtfeld, ebenes Gefälle, keine Unterführung. Grafik, Ton, Leistung und Gerätebedienung persönlich offen. main dokumentiert noch Build 42. |
 | [72](BUILD72.md) Perspektivkamera. Felix hat die feste Ansicht von B71 verworfen. | Zielstabilität, Landung, Messingseite und Gerätewerte prüfen. |
 | [73](BUILD73.md) Kamera und Immersion auf B72. Eigener Teststand, 3D-Ball, Küstenprobe und Vollbild-HUD. | B72 und B73 offen. Sicht auf hellem Sand, Bedienflächen und Kameraruhe auf dem Gerät prüfen. |
+| [76](BUILD76.md) Ballgebundener Rundblick, Flugspur, Küstenkontakt und wiederholbare Schläge auf B75. | A/B/C, Fingerwechsel und Flug am Kartenrand auf iPhone und iPad prüfen. B69 bleibt Latest. |
 | [75](BUILD75.md) Stabilisierung von Kamera, Zielhilfe und Kontaktdarstellung auf B74. | Vor weiterer Entwicklung Wandnähe, R3 und Lesbarkeit auf iPhone und iPad abnehmen. B69 bleibt Latest. |
 | [74](BUILD74.md) Fehlerkorrekturen auf B73 für Kamera, Vorschau und Eingabe. | Geräteabnahme und Framezeiten offen. B69 bleibt Latest. |
 | Dokumentierte B70-Tests mit zwei Seeds, Projektion, Replay und Altstand. | Keine neue Ausführung im Planungs-PR. Ein Rasterpfad in tests/tide.gd beweist noch keine spielbare Route mit Ausdauer. PR 22 liefert Vorlagen, keine Laufzeitfunktionen. |

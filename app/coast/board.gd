@@ -26,9 +26,9 @@ func _process(dt):
 	effects = effects.filter(func(e): return e.age<0.35)
 	if hole: queue_redraw()
 
-func cue(id,point,damage=0):
-	effects.append({"id":id,"at":point,"age":0.0,"damage":damage})
-	if AudioServer.get_driver_name()=="Dummy": return
+func cue(id,point,damage=0,height=0.0):
+	effects.append({"id":id,"at":point,"age":0.0,"damage":damage,"height":height})
+	if id=="wall" or AudioServer.get_driver_name()=="Dummy": return
 	var sound = AudioStreamPlayer.new()
 	var clip = {"warning":"hit","wedge":"putter","boost":"pickup","brake":"putter","push":"hit","defeat":"hit","land":"putter","exit":"pickup"}.get(id,id)
 	sound.stream = CUES[clip]
@@ -60,7 +60,13 @@ func _draw():
 		if not Rect2(Vector2.ZERO,size).grow(70).has_point(project(at)): continue
 		var edge = PackedVector2Array()
 		for i in 48: edge.append(project(at+Vector2.from_angle(i*TAU/48)*3.5))
-		draw_colored_polygon(edge,Color("092d32"))
+		if at.distance_to(b.ball)>4.5:
+			draw_colored_polygon(edge,Color("215357"))
+			var inset = PackedVector2Array()
+			for p in edge: inset.append(p.lerp(project(at),0.16)+Vector2.DOWN*2)
+			draw_colored_polygon(inset,Color("081d28"))
+		else:
+			ring(at,2.95,Color("153942"))
 		ring(at,3.5,Color("fff0cf"))
 		if at.distance_to(b.ball)>34: continue
 		var label = "Leuchtturm" if id=="main.v1" else "Boje"
@@ -86,6 +92,14 @@ func _draw():
 			var y = -3.4 if i%2 else 47.5
 			var pos = project(Vector2(i*2.3+sin(t),y+0.38*cos(t)))
 			draw_rect(Rect2(pos,Vector2(view_scale*(1.3+sin(t)),2)),Color(0.8,1,1,0.56))
+	if b.z>0:
+		var height = smoothstep(0,5,b.z)
+		var shadow = PackedVector2Array()
+		for i in 24: shadow.append(project(b.ball+Vector2.from_angle(i*TAU/24)*(0.46+height*0.4)))
+		draw_colored_polygon(shadow,Color(0.03,0.15,0.19,0.48-height*0.25))
+		if not reduced:
+			var tail = b.ball-b.velocity*0.045
+			draw_line(project_height(tail,b.z+sea.golf.scale.x/2-b.vz*0.045),project_height(b.ball,b.z+sea.golf.scale.x/2),Color(1,1,0.9,0.36),3,true)
 	var c = b.crab
 	if c.hp or active("defeat"): sprite(c)
 	if not c.hp and b.drop_id() not in b.finds: icon(ICONS[b.drop_id()],c.pos)
@@ -93,14 +107,15 @@ func _draw():
 		var t = e.age/0.35
 		var color = Color("ffd045") if e.damage>1 or e.id=="pickup" else Color("4ce8e3") if e.id in ["brake","boost"] else Color("fff0cf")
 		color.a = 1-t
-		for i in (2 if reduced else 9):
-			var p = project(e.at)+Vector2.from_angle(i*2.4)*(6+32*t)+Vector2.UP*32*t*(1-t)
+		if e.id=="land": ring(e.at,0.5+t*1.2,Color(1,0.95,0.8,0.6*(1-t)))
+		for i in (2 if reduced else 5 if e.id in ["land","wall"] else 9):
+			var p = project_height(e.at,e.height)+Vector2.from_angle(i*2.4)*(6+32*t)+Vector2.UP*32*t*(1-t)
 			draw_rect(Rect2(p,Vector2.ONE*4),color)
 		if e.damage>1 and not reduced and t<0.9:
 			var star = PackedVector2Array()
-			for i in 12: star.append(project(e.at)+Vector2.from_angle(i*TAU/12)*(6 if i%2 else 22)*(1-t))
+			for i in 12: star.append(project_height(e.at,e.height)+Vector2.from_angle(i*TAU/12)*(6 if i%2 else 22)*(1-t))
 			draw_colored_polygon(star,color)
-		if e.damage: draw_string(ThemeDB.fallback_font,project(e.at)-Vector2(9,28+30*t),"−"+str(e.damage),0,-1,18,color)
+		if e.damage: draw_string(ThemeDB.fallback_font,project_height(e.at,e.height)-Vector2(9,28+30*t),"−"+str(e.damage),0,-1,18,color)
 	if b.state==b.State.AIM and aiming:
 		draw_guide()
 
@@ -122,6 +137,9 @@ func draw_guide():
 	var rock = AABB(Vector3(wall.a.x-1,0,wall.a.y),Vector3(2,wall.height,wall.b.y-wall.a.y))
 	var cam = sea.camera
 	var center = sea.golf.position-cam.position
+	if guide!=0:
+		hybrid(cam,rock,r,origin,launch)
+		return
 	var points = PackedVector2Array()
 	var alpha = 0.84
 	var marker = null
@@ -264,6 +282,8 @@ func update_pull(point: Vector2) -> void:
 	super(point)
 
 func finish_pull(cancelled: bool) -> void:
+	fingers.clear()
+	orbiting = false
 	dragging = false
 	super(cancelled)
 	locked = false
@@ -289,7 +309,39 @@ var center_left := 0.0
 var center_start := 0.0
 var center_turn := 0.0
 
+var looking := false
+var manual := false
+var sensitivity := 1.0
+var base_pitch := 20.0
+var target_pitch := 20.0
+var orbit_radius := 13.0
+var fingers := {}
+var orbiting := false
+var guide := 1
+var last_eye := -1000
+
+func toggle_eye():
+	var now = Time.get_ticks_msec()
+	if now-last_eye<350:
+		looking = not looking
+		center_aim()
+		last_eye = -1000
+	else:
+		looking = not looking
+		last_eye = now
+		if looking: orbit(Vector2.ZERO)
+
+func orbit(delta):
+	if not manual:
+		target_pitch = pitch
+		orbit_radius = radius
+	manual = true
+	center_left = 0
+	yaw -= delta.x*sensitivity
+	target_pitch = clampf(target_pitch+rad_to_deg(delta.y)*sensitivity,12,70)
+
 func center_aim():
+	manual = false
 	center_start = yaw
 	center_turn = wrapf(-direction.angle()-PI/2-yaw,-PI,PI)
 	center_left = 1.0
@@ -301,11 +353,13 @@ func follow(dt):
 	var key = str(b.get_instance_id())+b.zone
 	if key!=scene_key:
 		scene_key = key
+		manual = false
+		looking = false
 		center_left = 0
 		elapsed = 0
 		blocked_time = 0
 		turning = false
-		pitch = 20
+		pitch = base_pitch
 		radius = 13
 		yaw = -PI/2
 		heading = Vector2(sin(-yaw),-cos(yaw))
@@ -318,7 +372,10 @@ func follow(dt):
 		last_aim = Vector3(1,0,0.68)
 		last_club = 0
 	var moving = b.state==b.State.ROLL
-	if moving: center_left = 0
+	if moving:
+		center_left = 0
+		manual = false
+		looking = false
 	if center_left>0:
 		var duration = maxf(0.45,absf(center_turn)/(1.0 if calm else 1.65))
 		center_left = maxf(0,center_left-dt/duration)
@@ -336,7 +393,7 @@ func follow(dt):
 		if power_fraction==0: aiming = false
 		putt_weight = 1-smoothstep(0.32,0.78,power_fraction) if get_parent().club==0 else 0.0
 	var combat = 1-smoothstep(6,14,b.ball.distance_to(b.crab.pos)) if b.crab.hp else 0.0
-	var angle = 20.0
+	var angle = base_pitch
 	var distance = 13.0
 	var forward = Vector2(-sin(yaw),-cos(yaw))
 	var side = direction.dot(forward.rotated(PI/2))
@@ -384,6 +441,10 @@ func follow(dt):
 		angle = 32
 		distance = 19
 		shift = 0
+	if manual and not moving:
+		angle = target_pitch
+		distance = orbit_radius
+		shift = 0
 	# Test the unobstructed camera pose so lifting the eye cannot cause oscillation.
 	var wall = b.zones[b.zone].wall
 	var back = Vector2(sin(yaw),cos(yaw))
@@ -397,7 +458,7 @@ func follow(dt):
 	var blend = 1-exp(-4*dt)
 	if absf(pitch-angle)>0.08: pitch = lerpf(pitch,angle,blend)
 	if absf(radius-distance)>0.04: radius = lerpf(radius,distance,blend)
-	lift = lerpf(lift,0.22-(0.36*back_aim+0.14*absf(side))*float(not calm)*(1.0 if aiming else putt_weight if moving else 0.0),blend)
+	lift = lerpf(lift,0.22-(0.36*back_aim+0.14*absf(side))*float(not calm and not manual)*(1.0 if aiming else putt_weight if moving else 0.0),blend)
 	side_shift = lerpf(side_shift,shift,blend)
 	var cam = sea.camera
 	cam.rotation = Vector3(-deg_to_rad(pitch),yaw,0)
@@ -405,9 +466,85 @@ func follow(dt):
 	view_scale = scale_at(b.ball)
 
 func handle_button(id: int, point: Vector2, down: bool, cancelled: bool) -> void:
+	if down and not cancelled and hole.state==hole.State.AIM:
+		if fingers.is_empty():
+			for button in get_parent().controls.values():
+				if button.is_visible_in_tree() and button.get_global_rect().has_point(point): return
+			if not get_global_rect().has_point(point): return
+		fingers[id] = point
+		if looking or fingers.size()>1:
+			cancel_aim_keep_fingers()
+			orbiting = true
+			pointer = id
+			pull_started.emit()
+	else:
+		fingers.erase(id)
+	if orbiting:
+		if fingers.is_empty(): finish_pull(true)
+		else: pointer = fingers.keys()[0]
+		get_viewport().set_input_as_handled()
+		return
 	if not down and id==pointer and dragging and not cancelled and point.distance_to(start)<=DEAD_ZONE:
 		aim_changed.emit(direction,0.0)
-	if down and pointer==NONE:
-		for button in get_parent().controls.values():
-			if button.is_visible_in_tree() and button.get_global_rect().has_point(point): return
 	super(id,point,down,cancelled)
+
+func cancel_aim_keep_fingers():
+	var held = fingers.duplicate()
+	finish_pull(true)
+	fingers = held
+
+func handle_motion(id: int, point: Vector2) -> void:
+	if fingers.has(id):
+		var delta = point-fingers[id]
+		fingers[id] = point
+		if orbiting:
+			orbit(delta*0.008/fingers.size())
+			get_viewport().set_input_as_handled()
+			return
+	super(id,point)
+
+func hybrid(cam,rock,r,origin,launch):
+	var previous = origin
+	var ground = project(hole.ball)
+	var phase = 0.0
+	var bounced = false
+	var flying = false
+	var blocked = false
+	for pt in trail:
+		var world = Vector3(pt[0].x,pt[1]+r,pt[0].y)
+		if cam.is_position_behind(world): break
+		var end = cam.unproject_position(world)
+		var hidden = rock.intersects_segment(cam.position,world)!=null
+		var foot = project(pt[0])
+		var length = end.distance_to(previous)
+		var air = pt[1]>0
+		if not hidden and not blocked:
+			if air or flying:
+				if ground.distance_to(origin)>r*view_scale+1 and rock.intersects_segment(cam.position,Vector3(pt[0].x,0,pt[0].y))==null:
+					draw_line(ground,foot,Color(0.1,0.32,0.32,0.36),2,true)
+				if not air: ring(pt[0],0.85,Color(1,0.96,0.77,0.78))
+			var offset = 0.0
+			while offset<length:
+				var dash = fposmod(phase+offset,14)
+				var step = minf(length-offset, (9-dash if dash<9 else 14-dash)) if air or bounced or flying else length
+				if step<0.0001: step = minf(length-offset,0.001)
+				if dash<9 or not (air or bounced or flying):
+					var a = previous.lerp(end,offset/length)
+					var b = previous.lerp(end,(offset+step)/length)
+					var fade = 0.45 if bounced else smoothstep(0.4,1.1,origin.distance_to(b)/maxf(1,r*view_scale))
+					draw_line(a,b,Color(0.38,1,0.91,fade*(0.46 if guide==2 else 0.23)),10 if guide==2 else 7,true)
+					draw_line(a,b,Color(0.95,1,0.9,fade),3,true)
+				offset += step
+		if pt.size()==3:
+			bounced = true
+			if not hidden:
+				draw_arc(end,5,0,TAU,24,Color("ffd791"),2,true)
+				if pt[2]!=null: ring(pt[2],hole.crab.SPEC.radius,Color("e9b44d"),true)
+			if end.distance_to(origin)<r*view_scale+8:
+				draw_line(origin+launch*r*view_scale,origin+launch*(r*view_scale+12),Color("fff4ce"),3,true)
+		phase += length
+		flying = air
+		previous = end
+		ground = foot
+		blocked = hidden
+		if not Rect2(Vector2.ZERO,size).grow(15).has_point(end): break

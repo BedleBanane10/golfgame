@@ -1,0 +1,17 @@
+# Hafengrün · Build 76 · Test · Kamera und Spielgefühl
+
+Godot 4.7.2, Version 0.36.0 auf build75-camera-aim bei f4d3802. B69 bleibt Normalspiel und Latest. Ein Testzugang nutzt aim76-profile.v1 und graphics76.v4. Die Kennung bay.camera76 unterscheidet Testkommandos von bay.v4. Alte Dateien bleiben unangetastet.
+
+## Vier Geräteprüfungen
+
+1. Ein Finger zielt. Auge schaltet Umsehen ein und aus. Zwei Finger oder rechter Stick drehen und neigen die Kamera am Ball. Den ersten Finger lösen, weiterdrehen, dann beide lösen. Richtung und Kraft müssen gleich bleiben. Doppeltipp auf das Auge oder R3 zentriert. Der nächste Schlag übernimmt die automatische Führung. In der Pause Tempo und Grundneigung durch Antippen wechseln.
+2. Auf Gras, Sand und Holz A (B75), B (Standard) und C (mehr Leuchten) vergleichen. Die helle Linie mit weichem Ansatz soll die Ballkante frei lassen und auch kurze Putts zeigen. Rollen ist durchgehend, Flug und erste Reflexion sind gestrichelt. Der Schatten der Vorschau und der Landering zeigen die Bodenposition. Die Vorschau endet spätestens bei Landung oder zweitem Kontakt. Eine bewegte Krabbe kann beim späteren Abschlag anders stehen.
+3. Auf 7029 und 7061 Wedge nach links und mit 93 % in Richtung (1, −0,12) spielen. Am Rand darf der Ball vor der Landung nicht zurückspringen. Die Mitte bleibt eine Einheit innerhalb des Felds. Die Bewegung parallel zur Kante bleibt erhalten. Der nach außen gerichtete Geschwindigkeitsanteil wird erst am Boden reflektiert. Bei senkrechtem Anflug bleibt die Bodenposition deshalb kurz am Rand. Keine Wasserregel. Sinkt der Ball in die Steinmauer, wird seine Mitte auf die nächste freie Seite der Kollisionskapsel gesetzt. Wandhalbbreite und Ballradius betragen je eine Einheit. Die Rampen bleiben die bisherigen Gefällefelder.
+4. Pause während oder nach dem Schlag öffnen. Wiederholen stellt den Zustand unmittelbar vor dem Abschlag samt Schläger, Kraft, Kommandos, Gegner, Energie und Ausdauer her. Zum erneuten Schlagen bestätigen. Ball und Gegner lassen sich im Zielzustand einzeln auf den Zonenstart setzen. Wiederholen, Ball, Gegner und unendliche Ressourcen sperren Speicherung und Belohnungen bis zum Verlassen. Kamera und Linie ändern nur die Ansicht.
+
+## Lokal geprüft
+
+- Headless-Import, Start, 39 Godot-Suiten mit 60 FPS, 23 Python-Tests, Inhaltsprüfung, qa/lab.gd und qa/shots/replay.gd bei 30, 60 und 120 FPS, qa/shots/touch.gd sowie qa/chain_runs.gd mit 20 random.
+- B75 mit qa/camera_ticks.gd bestätigt, SHA-256 619ab1deda3296f59e94d024aa2e2ddd4949e02ae96348de8c77c6dd591acf8e. tests/camera76.gd vergleicht dieselben 180 Schläge tickweise gegen die unveränderten Regeln. 158 gleiche Positions- und Geschwindigkeitsverläufe. 18 Wedge-Abweichungen an der Außenkante und vier beim Absinken an der Mauer. Kein abweichender Putter oder Driver. Zusätzlich beide Zonen, Ecken, Gefälle, Wandgrenze y 16,9 und 17,1, Perspektiven, Eingabewechsel, Hilfen und Replay beider Regelsätze.
+- Linux mit Mesa llvmpipe bei 640 × 360, 780 × 360 und 640 × 480. Sichtproben für Flugvorschau, Umsehen und Pause. Die Bodenspur spart die Ballmitte aus. Zusätzliche Projektionen und Leuchten kosten Zeichenarbeit, der Speicherzustand wird pro Abschlag kopiert. Berührung, echter Xbox-Controller, LiveContainer, Median und p95 auf Apple-Hardware bleiben offen.
+- Lokaler Export mit GOLF_PACK_ONLY=1 python3 ci/livecontainer.py --build 76. Geprüfte unsignierte ARM64-Laufzeit aus Build 42 und Start des exportierten Datenpakets.

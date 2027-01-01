@@ -7,17 +7,17 @@
 | Stand | LiveContainer · ARM64 · unsigniert | Prüfsummen |
 |---|---|---|
 | [Freigegeben · Build 69](https://github.com/BedleBanane10/golfgame/releases/tag/v0.29.0-build.69) · Wanderflut | [IPA 0.29.0](https://github.com/BedleBanane10/golfgame/releases/download/v0.29.0-build.69/Hafengruen-B69.ipa) | [SHA256](https://github.com/BedleBanane10/golfgame/releases/download/v0.29.0-build.69/SHA256SUMS.txt) |
-| [Test · Build 75](https://github.com/BedleBanane10/golfgame/releases/tag/v0.35.0-build.75) · Kamera und Zielhilfe | [IPA 0.35.0](https://github.com/BedleBanane10/golfgame/releases/download/v0.35.0-build.75/Hafengruen-B75.ipa) | [SHA256](https://github.com/BedleBanane10/golfgame/releases/download/v0.35.0-build.75/SHA256SUMS.txt) |
+| [Test · Build 76](https://github.com/BedleBanane10/golfgame/releases/tag/v0.36.0-build.76) · Kamera und Spielgefühl | [IPA 0.36.0](https://github.com/BedleBanane10/golfgame/releases/download/v0.36.0-build.76/Hafengruen-B76.ipa) | [SHA256](https://github.com/BedleBanane10/golfgame/releases/download/v0.36.0-build.76/SHA256SUMS.txt) |
 
 **Spielen → Expedition** nutzt den persönlich abgenommenen Build 69 mit Wanderflut, Gezeitenbucht und Schrottküste. Am Leuchtturm mit Bonus heimkehren oder mit Upgrade weiterziehen. Die Boje sichert Funde ohne Bonus. Bei Erschöpfung einen Fund retten.
 
-**Testmodus · Kamera und Zielhilfe** startet eine neue Bucht mit Putter und 68 % Kraft. Frei ziehen, zum Ausgangspunkt zurückziehen für 0 %, separat bestätigen. Mit **Kamera** oder **R3** die Sicht einmalig ausrichten. Die türkisfarbene Linie wird nach dem ersten Abpraller blasser. Der gestrichelte Ring schätzt die Krabbenposition beim Treffer.
+**Testmodus · Kamera und Spielgefühl** startet eine neue Bucht mit Putter und 68 % Kraft. Frei ziehen, zum Ausgangspunkt zurückziehen für 0 %, separat bestätigen. Ein Finger zielt oder dreht im Modus **Umsehen**. Zwei Finger oder der rechte Stick drehen und neigen. Doppeltipp auf das Auge oder R3 zentriert. Die cremefarbene Linie zeigt Rollen durchgehend, Flug und ersten Abpraller gestrichelt.
 
-In der Pause lassen sich Ausdauer und Fähigkeitsenergie einzeln auf unbegrenzt stellen. Nach dem Einschalten einer Hilfe bleibt die Runde bis zum Verlassen ohne Speicherung oder Belohnung. [Testfälle und Grenzen](docs/BUILD75.md)
+In der Pause stehen Wiederholung, Ball-, Gegner- und Kamerareset, Sensibilität, Neigung und Linien A bis C bereit. Hier lassen sich Ausdauer und Fähigkeitsenergie einzeln auf unbegrenzt stellen. Nach dem Einschalten einer Spielhilfe bleibt die Runde bis zum Verlassen ohne Speicherung oder Belohnung. [Testfälle und Grenzen](docs/BUILD76.md)
 
 [Tests und Modulvertrag](docs/BUILD69.md) · [Controller und Touch](docs/BUILD66.md) · [Roadmap](docs/ROADMAP.md) · [Changelog](CHANGELOG.md)
 
-Build 75 ist eine GitHub-Vorabversion. Build 69 bleibt Latest. Geräteabnahme und Messung der Framezeiten stehen aus.
+Build 76 ist eine GitHub-Vorabversion. Build 69 bleibt Latest. Geräteabnahme und Messung der Framezeiten stehen aus.
 
 ## Tee & Tide · Art Direction v2.0
 

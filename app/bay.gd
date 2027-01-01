@@ -36,6 +36,8 @@ const DT = 1.0/120
 var chain = preload("res://app/chain.gd").new()
 var practice := false
 var free_stamina := false
+const TEST_RULE = "bay.camera76"
+var camera_rules := false
 var boundary_hit := false
 var stamina := 10
 var result := ""
@@ -188,6 +190,15 @@ func tick():
 	else:
 		if ball.x>area.slope.position.x and ball.x<area.slope.end.x and (ball.y>17 if zone=="bay" else ball.y<28): velocity.y += area.gravity*DT
 		velocity = velocity.move_toward(Vector2.ZERO,23*DT)
+	# Descending onto a wall can start a sweep inside its capsule.
+	if camera_rules and airborne and z<=wall.height:
+		var nearest = Sweep.nearest(ball,wall.a,wall.b)
+		var offset = ball-nearest
+		if offset.length_squared()<4:
+			var n = offset.normalized() if offset!=Vector2.ZERO else Vector2.LEFT
+			if absf(n.y)>0 and (nearest.y==0 or nearest.y==44):
+				n = Vector2.LEFT if ball.x<=nearest.x else Vector2.RIGHT
+			ball = nearest+n*2 if n.y else Vector2(nearest.x+n.x*2,ball.y)
 	var d = velocity*DT
 	var hit = Sweep.capsule(ball,d,wall.a,wall.b,2.0)
 	if hit.x<=1 and z<=wall.height:
@@ -201,6 +212,9 @@ func tick():
 		var limit = 99 if axis==0 else 43
 		if ball[axis]<1 or ball[axis]>limit:
 			ball[axis] = clampf(ball[axis],1,limit)
+			# No vertical rail at the shoreline. Keep tangential motion and
+			# retain the outward component for the first grounded contact.
+			if camera_rules and z>0: continue
 			boundary_hit = true
 			velocity[axis] *= -0.48
 	if z==0:
@@ -225,6 +239,7 @@ func tick():
 
 func predict(id,dir,p,first_contact=false,show_bounce=false):
 	var sim = get_script().new(seed_id,false,multi,tide)
+	sim.camera_rules = camera_rules
 	sim.zone = zone
 	sim.zones = zones
 	sim.free_stamina = free_stamina
@@ -263,7 +278,7 @@ func checkpoint(path):
 	var commands = history.duplicate()
 	if waiting: commands.append(["wait",waiting])
 	var data = [MULTI if multi else COMBAT if crab else RULE,seed_id,commands]
-	if tide: data = [Tide.VERSION,seed_id,commands,zones]
+	if tide: data = [TEST_RULE if camera_rules else Tide.VERSION,seed_id,commands,zones]
 	f.store_var(data)
 	f.flush()
 	var ok = f.get_error()==OK
@@ -271,8 +286,9 @@ func checkpoint(path):
 	return ok and DirAccess.rename_absolute(ProjectSettings.globalize_path(path+".tmp"),ProjectSettings.globalize_path(path))==OK
 
 static func replay(data):
-	if not data is Array or data.is_empty() or data.size()!=(4 if data[0]==Tide.VERSION else 3) or data[0] not in [RULE,COMBAT,MULTI,Tide.VERSION] or not data[1] is int or not data[2] is Array or data[2].size()>200: return null
-	var sim = load("res://app/bay.gd").new(data[1],data[0]==COMBAT,data[0]==MULTI,data[0]==Tide.VERSION)
+	if not data is Array or data.is_empty() or data.size()!=(4 if data[0] in [Tide.VERSION,TEST_RULE] else 3) or data[0] not in [RULE,COMBAT,MULTI,Tide.VERSION,TEST_RULE] or not data[1] is int or not data[2] is Array or data[2].size()>200: return null
+	var sim = load("res://app/bay.gd").new(data[1],data[0]==COMBAT,data[0]==MULTI,data[0] in [Tide.VERSION,TEST_RULE])
+	sim.camera_rules = data[0]==TEST_RULE
 	if sim.tide and sim.zones!=data[3]: return null
 	for cmd in data[2]:
 		if not cmd is Array: return null
@@ -308,3 +324,15 @@ static func replay(data):
 		else: return null
 	while sim.state==State.ROLL: sim.tick()
 	return sim
+
+# Detached in-memory snapshot. Preserve nested command and event arrays.
+func snapshot():
+	var out = get_script().new(seed_id,crab!=null,multi,tide)
+	for pair in [[self,out],[chain,out.chain]]:
+		for prop in pair[0].get_property_list():
+			if not prop.usage & PROPERTY_USAGE_SCRIPT_VARIABLE: continue
+			var value = pair[0].get(prop.name)
+			if value is Object: continue
+			pair[1].set(prop.name,value.duplicate(true) if value is Array or value is Dictionary else value)
+	if crab: out.crab = crab.copy()
+	return out

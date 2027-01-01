@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.36.0 · Build 76 · Test · Kamera und Spielgefühl
+
+Umsehen mit Touch und rechtem Stick, Hybridlinie mit Bodenspur, Korrekturen für hohe Randkontakte und das Absinken auf Mauern. Die Pause bietet Wiederholung, Rücksetzen und Darstellungsvergleich. [Prüfstand](docs/BUILD76.md)
+
 ## 0.35.0 · Build 75 · Test · Kamera und Zielhilfe
 
 Kamera auf Anforderung, durchgehende Linie mit erstem Abpraller, begrenzter Ballradius und korrigierte Wandabdeckung. Zwei getrennte Testhilfen ohne Fortschrittsübernahme. [Prüfstand](docs/BUILD75.md)
