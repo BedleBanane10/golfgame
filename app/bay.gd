@@ -37,6 +37,44 @@ var chain = preload("res://app/chain.gd").new()
 var practice := false
 var free_stamina := false
 const TEST_RULE = "bay.camera76"
+const EXPLORE = "bay.explore77"
+var exploring := false
+var safe_ball := Vector2.ZERO
+var splash := Vector2.INF
+
+func explore():
+	camera_rules = true
+	exploring = true
+	if not tide: return
+	zones = Tide.world(seed_id,ZONES)
+	var area = zones.bay
+	area.region = "bay.estuary.v1"
+	area.next = ""
+	area.wall.b.y = 31
+	area.modules[5].footprint.size.y = area.wall.b.y-area.wall.a.y
+	area.loot["shell.v1:bay1"] = Vector2(86,6)
+	area.inlets = [Rect2(14,0,7,14),Rect2(79,0,4,20),Rect2(90,0,6,20)]
+	var parts = []
+	for m in area.modules:
+		var rect = m.footprint
+		var start = rect.position.x
+		for inlet in area.inlets:
+			if not rect.encloses(inlet): continue
+			parts.append(Tide.module(m.tags[0],Rect2(start,0,inlet.position.x-start,44)))
+			parts.append(Tide.module(m.tags[0],Rect2(inlet.position.x,inlet.end.y,inlet.size.x,44-inlet.end.y)))
+			start = inlet.end.x
+		if start!=rect.position.x:
+			parts.append(Tide.module(m.tags[0],Rect2(start,0,rect.end.x-start,44)))
+		else: parts.append(m)
+	area.modules = parts
+	var ids = ["meadow","cove","orchard","harbour","beach","bank","fork","west","spit","east","headland","pass"]
+	for i in parts.size(): parts[i].id = area.region+"/"+ids[i]
+
+func water(at):
+	for inlet in zones[zone].get("inlets",[]):
+		if inlet.has_point(at): return true
+	return not Rect2(0,0,100,44).has_point(at)
+
 var camera_rules := false
 var boundary_hit := false
 var stamina := 10
@@ -160,6 +198,8 @@ func launch(id,dir:Vector2,p:float):
 	chain.s.phase = "ROLLING"
 	chain.s.shots += 1
 	chain.begin(self)
+	safe_ball = ball
+	splash = Vector2.INF
 	velocity = dir*p*spec[2]
 	vz = 14*p if id=="wedge.v1" else 0.0
 	return true
@@ -208,7 +248,11 @@ func tick():
 	else:
 		ball += d
 	if crab and crab.hp: crab.collide(self,old_ball,old_pos)
-	for axis in 2:
+	if exploring and z==0 and water(ball):
+		splash = ball
+		ball = safe_ball
+		velocity = Vector2.ZERO
+	for axis in (0 if exploring else 2):
 		var limit = 99 if axis==0 else 43
 		if ball[axis]<1 or ball[axis]>limit:
 			ball[axis] = clampf(ball[axis],1,limit)
@@ -238,28 +282,21 @@ func tick():
 			chain.s.phase = "REST"
 
 func predict(id,dir,p,first_contact=false,show_bounce=false):
-	var sim = get_script().new(seed_id,false,multi,tide)
-	sim.camera_rules = camera_rules
-	sim.zone = zone
-	sim.zones = zones
-	sim.free_stamina = free_stamina
+	var sim = snapshot()
 	var bounced = false
-	sim.bag = bag.duplicate()
-	sim.chain.stats = chain.stats.duplicate(true)
-	sim.chain.pickups = chain.pickups.duplicate(true)
-	sim.chain.gone = chain.gone.duplicate()
-	if crab: sim.crab = crab.copy()
-	sim.ball = ball
-	sim.stamina = stamina
 	var points = []
 	if sim.launch(id,dir,p):
 		while sim.state==State.ROLL:
 			var airborne = sim.z>0 or sim.vz!=0
 			var impacts_before = sim.impacts
+			var cooldown = sim.crab.cooldown if sim.crab else 0
 			sim.tick()
+			if sim.splash.is_finite():
+				points.append([sim.splash,0.0])
+				break
 			if first_contact:
 				points.append([sim.ball,sim.z])
-				var enemy = sim.crab and sim.crab.reflected
+				var enemy = sim.crab and (sim.crab.reflected or sim.crab.cooldown>cooldown)
 				if enemy or sim.impacts>impacts_before or sim.boundary_hit:
 					if bounced: break
 					if enemy or show_bounce: points.back().append(sim.crab.pos if enemy else null)
@@ -278,7 +315,7 @@ func checkpoint(path):
 	var commands = history.duplicate()
 	if waiting: commands.append(["wait",waiting])
 	var data = [MULTI if multi else COMBAT if crab else RULE,seed_id,commands]
-	if tide: data = [TEST_RULE if camera_rules else Tide.VERSION,seed_id,commands,zones]
+	if tide: data = [EXPLORE if exploring else TEST_RULE if camera_rules else Tide.VERSION,seed_id,commands,zones]
 	f.store_var(data)
 	f.flush()
 	var ok = f.get_error()==OK
@@ -286,9 +323,10 @@ func checkpoint(path):
 	return ok and DirAccess.rename_absolute(ProjectSettings.globalize_path(path+".tmp"),ProjectSettings.globalize_path(path))==OK
 
 static func replay(data):
-	if not data is Array or data.is_empty() or data.size()!=(4 if data[0] in [Tide.VERSION,TEST_RULE] else 3) or data[0] not in [RULE,COMBAT,MULTI,Tide.VERSION,TEST_RULE] or not data[1] is int or not data[2] is Array or data[2].size()>200: return null
-	var sim = load("res://app/bay.gd").new(data[1],data[0]==COMBAT,data[0]==MULTI,data[0] in [Tide.VERSION,TEST_RULE])
+	if not data is Array or data.is_empty() or data.size()!=(4 if data[0] in [Tide.VERSION,TEST_RULE,EXPLORE] else 3) or data[0] not in [RULE,COMBAT,MULTI,Tide.VERSION,TEST_RULE,EXPLORE] or not data[1] is int or not data[2] is Array or data[2].size()>200: return null
+	var sim = load("res://app/bay.gd").new(data[1],data[0]==COMBAT,data[0]==MULTI,data[0] in [Tide.VERSION,TEST_RULE,EXPLORE])
 	sim.camera_rules = data[0]==TEST_RULE
+	if data[0]==EXPLORE: sim.explore()
 	if sim.tide and sim.zones!=data[3]: return null
 	for cmd in data[2]:
 		if not cmd is Array: return null

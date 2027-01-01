@@ -3,11 +3,11 @@ config_version=5
 [application]
 config/name="Harbor Links"
 config/icon="res://app/icon.svg"
-config/version="0.36.0"
-config/build_number="76"
+config/version="0.37.0"
+config/build_number="77"
 config/gameplay_base="v0.29.0-build.69"
-config/test_topic="Kamera und Spielgefühl"
-config/test_points="Umsehen · Flugbahn · Kontakte · Wiederholen"
+config/test_topic="Erkundungsgrundlage"
+config/test_points="Zielhilfe · Küste · Zoom · Wegwahl"
 config/test_metrics=false
 config/use_custom_user_dir=true
 config/custom_user_dir_name="GolfRoguelite"

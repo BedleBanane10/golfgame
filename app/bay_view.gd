@@ -26,6 +26,8 @@ var controls := {}
 var warning := ""
 
 var before_shot = []
+var zoom_device := -1
+var camera_device := 0
 var camera_stick := Vector2.ZERO
 var assist_buttons := {}
 var lab = null
@@ -66,6 +68,7 @@ func test_action(title):
 			else: bay.crab = fresh.crab
 			bay.practice = true
 		"Kamera":
+			board.zoom = 1.0
 			board.scene_key = ""
 			board.follow(0)
 		"Tempo": board.sensitivity = 0.5 if board.sensitivity>=2 else board.sensitivity+0.5
@@ -242,13 +245,13 @@ func _ready():
 		var file = FileAccess.open(save_path,FileAccess.READ)
 		if file:
 			bay = Bay.replay(file.get_var())
-			if bay and (bay.camera_rules!=graphics or (bay.crab!=null)!=combat or bay.multi!=multi or bay.tide!=tide): bay = null
+			if bay and (bay.exploring!=graphics or bay.camera_rules!=graphics or (bay.crab!=null)!=combat or bay.multi!=multi or bay.tide!=tide): bay = null
 		if not bay:
 			warning = "Unbekannter Spielstand bleibt geschützt"
 			paused = true
 	else:
 		bay = Bay.new(7029 if graphics else randi(),combat,multi,tide)
-		bay.camera_rules = graphics
+		if graphics: bay.explore()
 		if not bay.checkpoint(save_path): warning = "Speicherfehler"
 	board.hole = bay
 	refresh()
@@ -322,7 +325,7 @@ func action(id):
 		bay = Bay.new((7061 if bay.seed_id==7029 else 7029) if graphics else randi(),combat,multi,tide)
 		if graphics:
 			before_shot.clear()
-			bay.camera_rules = true
+			bay.explore()
 			club = 0
 			pad.cancel()
 			board.finish_pull(true)
@@ -359,6 +362,7 @@ func touch():
 		refresh()
 
 func connection(id,_connected):
+	if zoom_device==id: zoom_device = -1
 	camera_stick = Vector2.ZERO
 	if device==id:
 		touch()
@@ -368,12 +372,17 @@ func connection(id,_connected):
 func _notification(what):
 	if what==NOTIFICATION_APPLICATION_FOCUS_OUT:
 		camera_stick = Vector2.ZERO
+		zoom_device = -1
 		pad.cancel()
 		if combat and bay and not paused and not bay.result: action("pause")
 
 func _process(dt):
 	if graphics and can_aim() and camera_stick.length()>Pad.DEAD:
-		board.orbit(camera_stick.limit_length()*minf(dt,0.05)*1.9)
+		var delta = camera_stick.limit_length()*minf(dt,0.05)*1.9
+		if zoom_device==camera_device:
+			board.adjust_zoom(exp(delta.y))
+			delta.y = 0
+		if delta!=Vector2.ZERO: board.orbit(delta)
 	if can_aim() and pad.advance(dt,board,graphics): update_preview()
 
 func _input(event):
@@ -383,6 +392,11 @@ func _input(event):
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_ESCAPE:
 		action("pause")
 		return
+	if graphics and event is InputEventJoypadButton and event.button_index==JOY_BUTTON_LEFT_STICK:
+		if event.pressed: zoom_device = event.device
+		elif zoom_device==event.device: zoom_device = -1
+		get_viewport().set_input_as_handled()
+		return
 	if graphics and event is InputEventJoypadButton and event.button_index==JOY_BUTTON_RIGHT_STICK:
 		if event.pressed and can_aim():
 			camera_stick = Vector2.ZERO
@@ -391,6 +405,7 @@ func _input(event):
 		return
 	var motion = event is InputEventJoypadMotion
 	if graphics and motion and event.axis in [JOY_AXIS_RIGHT_X,JOY_AXIS_RIGHT_Y]:
+		camera_device = event.device
 		camera_stick[0 if event.axis==JOY_AXIS_RIGHT_X else 1] = event.axis_value
 		get_viewport().set_input_as_handled()
 		return

@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.37.0 · Build 77 · Test · Erkundungsgrundlage
+
+[Erste verzweigte Gezeitenbucht](docs/BUILD77.md), räumliche Zielhilfe, Wasserüberflug mit Rücksetzung und ballgebundener Zoom. B69 bleibt Latest.
+
 ## 0.36.0 · Build 76 · Test · Kamera und Spielgefühl
 
 Umsehen mit Touch und rechtem Stick, Hybridlinie mit Bodenspur, Korrekturen für hohe Randkontakte und das Absinken auf Mauern. Die Pause bietet Wiederholung, Rücksetzen und Darstellungsvergleich. [Prüfstand](docs/BUILD76.md)

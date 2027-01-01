@@ -141,7 +141,7 @@ func set_test(active):
 	if active:
 		normal_profile = profile
 		if not test_profile:
-			test_profile = preload("res://app/club.gd").new("user://aim76-profile.v1")
+			test_profile = preload("res://app/club.gd").new("user://aim77-profile.v1")
 	testing = active
 	profile = test_profile if active else normal_profile
 	fx.profile = profile
@@ -219,7 +219,7 @@ func test_menu(combat=true):
 	bay.multi = true
 	bay.tide = true
 	bay.graphics = combat
-	bay.save_path = "user://graphics76.v4" if combat else "user://club_bay.v4"
+	bay.save_path = "user://graphics77.v4" if combat else "user://club_bay.v4"
 	bay.closed.connect(menu if combat else club_home)
 	column.add_child(bay)
 

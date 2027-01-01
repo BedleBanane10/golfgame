@@ -20,6 +20,7 @@ func _ready():
 	set_process(true)
 
 func _process(dt):
+	sea.path.visible = false
 	if get_parent().paused: return
 	if hole: follow(dt)
 	for e in effects: e.age += dt
@@ -331,16 +332,22 @@ func toggle_eye():
 		last_eye = now
 		if looking: orbit(Vector2.ZERO)
 
+var zoom := 1.0
+
+func adjust_zoom(factor):
+	zoom = clampf(zoom*factor,0.65,1.6)
+
 func orbit(delta):
 	if not manual:
 		target_pitch = pitch
-		orbit_radius = radius
+		orbit_radius = radius/zoom
 	manual = true
 	center_left = 0
 	yaw -= delta.x*sensitivity
 	target_pitch = clampf(target_pitch+rad_to_deg(delta.y)*sensitivity,12,70)
 
 func center_aim():
+	zoom = 1.0
 	manual = false
 	center_start = yaw
 	center_turn = wrapf(-direction.angle()-PI/2-yaw,-PI,PI)
@@ -445,6 +452,7 @@ func follow(dt):
 		angle = target_pitch
 		distance = orbit_radius
 		shift = 0
+	distance *= zoom
 	# Test the unobstructed camera pose so lifting the eye cannot cause oscillation.
 	var wall = b.zones[b.zone].wall
 	var back = Vector2(sin(yaw),cos(yaw))
@@ -496,6 +504,9 @@ func cancel_aim_keep_fingers():
 func handle_motion(id: int, point: Vector2) -> void:
 	if fingers.has(id):
 		var delta = point-fingers[id]
+		if orbiting and fingers.size()==2:
+			var other = fingers.values()[1 if fingers.keys()[0]==id else 0]
+			adjust_zoom(maxf(12,other.distance_to(fingers[id]))/maxf(12,other.distance_to(point)))
 		fingers[id] = point
 		if orbiting:
 			orbit(delta*0.008/fingers.size())
@@ -503,48 +514,62 @@ func handle_motion(id: int, point: Vector2) -> void:
 			return
 	super(id,point)
 
-func hybrid(cam,rock,r,origin,launch):
-	var previous = origin
-	var ground = project(hole.ball)
+func hybrid(cam,rock,r,origin,_launch):
+	var previous = sea.golf.position
 	var phase = 0.0
+	var total = 0.0
+	for pt in trail:
+		var pos = Vector3(pt[0].x,pt[1]+r,pt[0].y)
+		total += previous.distance_to(pos)
+		previous = pos
+	previous = sea.golf.position
 	var bounced = false
-	var flying = false
-	var blocked = false
+	var mesh = sea.path.mesh
+	mesh.clear_surfaces()
+	var started = false
 	for pt in trail:
 		var world = Vector3(pt[0].x,pt[1]+r,pt[0].y)
-		if cam.is_position_behind(world): break
-		var end = cam.unproject_position(world)
-		var hidden = rock.intersects_segment(cam.position,world)!=null
-		var foot = project(pt[0])
-		var length = end.distance_to(previous)
-		var air = pt[1]>0
-		if not hidden and not blocked:
-			if air or flying:
-				if ground.distance_to(origin)>r*view_scale+1 and rock.intersects_segment(cam.position,Vector3(pt[0].x,0,pt[0].y))==null:
-					draw_line(ground,foot,Color(0.1,0.32,0.32,0.36),2,true)
-				if not air: ring(pt[0],0.85,Color(1,0.96,0.77,0.78))
-			var offset = 0.0
-			while offset<length:
-				var dash = fposmod(phase+offset,14)
-				var step = minf(length-offset, (9-dash if dash<9 else 14-dash)) if air or bounced or flying else length
-				if step<0.0001: step = minf(length-offset,0.001)
-				if dash<9 or not (air or bounced or flying):
-					var a = previous.lerp(end,offset/length)
-					var b = previous.lerp(end,(offset+step)/length)
-					var fade = 0.45 if bounced else smoothstep(0.4,1.1,origin.distance_to(b)/maxf(1,r*view_scale))
-					draw_line(a,b,Color(0.38,1,0.91,fade*(0.46 if guide==2 else 0.23)),10 if guide==2 else 7,true)
-					draw_line(a,b,Color(0.95,1,0.9,fade),3,true)
-				offset += step
-		if pt.size()==3:
-			bounced = true
-			if not hidden:
+		var length = previous.distance_to(world)
+		var air = pt[1]>0 or previous.y>r
+		var side = (world-previous).cross(cam.position-previous).normalized()
+		var offset = 0.0
+		while offset<length:
+			var dash = fposmod(phase+offset,0.96)
+			var step = length-offset
+			if air or bounced:
+				step = minf(step,maxf(0.0001,(0.62 if dash<0.62 else 0.96)-dash))
+			if dash<0.62 or not (air or bounced):
+				if not started:
+					mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES,sea.ink)
+					started = true
+				for layer in 2:
+					for index in [0,1,2,2,1,3]:
+						var t = offset+step*(index>>1)
+						var along = phase+t
+						var tail = smoothstep(0,maxf(0.001,minf(2,total*0.25)),total-along)
+						var alpha = smoothstep(0.35*r,r,along)*tail*(0.45 if bounced else 1.0)
+						var color = Color(0.95,1,0.9,alpha) if layer else Color(0.38,1,0.91,alpha*(0.46 if guide==2 else 0.23))
+						var width = 0.095 if layer else (0.32 if guide==2 else 0.22)
+						mesh.surface_set_color(color)
+						mesh.surface_add_vertex(previous.lerp(world,t/length)+side*width*tail*(1 if index%2 else -1))
+			offset += step
+		if not cam.is_position_behind(world) and rock.intersects_segment(cam.position,world)==null:
+			var end = cam.unproject_position(world)
+			if air:
+				var foot = Vector3(world.x,0,world.z)
+				if end.distance_to(origin)>r*view_scale and rock.intersects_segment(cam.position,foot)==null:
+					draw_line(project(Vector2(previous.x,previous.z)),project(pt[0]),Color(0.1,0.32,0.32,0.36),2,true)
+				if pt[1]==0: ring(pt[0],0.85,Color(1,0.96,0.77,0.78))
+			if pt.size()==3:
 				draw_arc(end,5,0,TAU,24,Color("ffd791"),2,true)
-				if pt[2]!=null: ring(pt[2],hole.crab.SPEC.radius,Color("e9b44d"),true)
-			if end.distance_to(origin)<r*view_scale+8:
-				draw_line(origin+launch*r*view_scale,origin+launch*(r*view_scale+12),Color("fff4ce"),3,true)
+				if pt[2]!=null:
+					ring(pt[2],hole.crab.SPEC.radius,Color("e9b44d"),true)
+					draw_string(ThemeDB.fallback_font,end+Vector2(6,-6),"?",0,-1,16,Color("ffd791"))
+		if pt.size()==3: bounced = true
 		phase += length
-		flying = air
-		previous = end
-		ground = foot
-		blocked = hidden
-		if not Rect2(Vector2.ZERO,size).grow(15).has_point(end): break
+		previous = world
+	if total<2*r and not cam.is_position_behind(previous):
+		draw_arc(cam.unproject_position(previous),4,0,TAU,16,Color("fff4ce"),1.5,true)
+	if started:
+		mesh.surface_end()
+		sea.path.visible = true

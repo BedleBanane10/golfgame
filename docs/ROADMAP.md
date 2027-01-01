@@ -1,5 +1,9 @@
 # Tee & Tide · Erkundung zuerst
 
+## [Build 77](BUILD77.md) · Test
+
+Erste zusammenhängende Wegwahl, Zoom und räumliche Vorschau sind implementiert. Persönliche Abnahme von Lesbarkeit, Bedienung und Orientierung steht aus. B69 bleibt Latest.
+
 Stand 01.01.2027 · [Aufträge und Prüfkriterien](ERKUNDUNG.md) · [GDD](GDD.md) · [Historie bis 64](archive/ROADMAP-B64.md)
 
 Tee & Tide ist der Spieltitel, Hafengrün der wiederaufzubauende Golfclub. Technische Namen, Pfade, Tags und Releasebezeichnungen bleiben erhalten. Die gemeinsame Übergabe präzisiert [Art Bible v2.0](https://github.com/BedleBanane10/golfgame/blob/61e114a3065bb4d990beef77f3c7d80e7ebd4feb/docs/art-direction/v2/Art_Bible.md) aus [PR 22](https://github.com/BedleBanane10/golfgame/pull/22). v2 führt neue Entwürfe. Vor Integration Abschnitt 4 und Produktionsauftrag entsprechend der Kameraregel unten lesen und angleichen. PR 21 enthält den älteren Entwurf. Nur eigenständige Ergänzungen prüfen.

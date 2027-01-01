@@ -10,7 +10,17 @@ var material := ShaderMaterial.new()
 var golf := MeshInstance3D.new()
 var previous := Vector2.INF
 
+var path = MeshInstance3D.new()
+var ink = StandardMaterial3D.new()
+
 func _ready():
+	path.mesh = ImmediateMesh.new()
+	path.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	ink.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ink.vertex_color_use_as_albedo = true
+	ink.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	ink.cull_mode = BaseMaterial3D.CULL_DISABLED
+	add_child(path)
 	golf.mesh = SphereMesh.new()
 	var surface = ShaderMaterial.new()
 	surface.shader = preload("res://app/coast/golf.gdshader")
@@ -86,7 +96,7 @@ func sync(board,bay):
 			continue
 		for i in int(r.get_area()*0.28):
 			var x = art.randf_range(r.position.x+0.45,r.end.x-0.45)
-			var y = art.randf_range(0.3,43.7)
+			var y = art.randf_range(r.position.y+0.3,r.end.y-0.3)
 			var shade = Color(tint).lerp(Color("fff7aa") if i%3 else Color("264b36"),0.17)
 			block(x,y,0,art.randf_range(0.25,0.85),0.32,0.01,shade)
 			if i%4==0: block(x+0.32,y+0.27,0,0.3,0.22,0.011,shade)
@@ -94,29 +104,38 @@ func sync(board,bay):
 	for i in range(int(s.position.y)+2,int(s.end.y),5):
 		for j in range(-2,3):
 			block(s.get_center().x+j*0.65,i-sign(area.gravity)*abs(j)*0.42,0,0.68,0.66,0.04,"c19260")
-	for y in [-0.85,44.85]:
-		for x in range(0,101,2):
-			var top = art.randf_range(-0.9,0.3)
-			block(x,y,-2.4,2.1,1.65,2.4+top,art_choice(["736572","887a69","545568","ac8973"]))
-			block(x,y,top,1.6,1.35,0.15,"c1a681")
-			if x%8==0:
-				for j in 5:
-					block(x+j*0.31,y,top,0.36,0.45,art.randf_range(0.65,1.85),art_choice(["206957","9fc94b","418649"]))
-				block(x,y,top+1,0.42,0.42,0.45,"ffaf49")
-	for x in [-1.1,101.1]:
-		for y in range(0,45,2):
-			var w = art.randf_range(1.0,2.1)
-			block(x,y,-2.3,w,2.12,2.4,art_choice(["8d7667","645967","9a8774"]))
-			block(x,y,0.1,w*0.85,1.65,0.2,"bca077")
-			if y%6==0:
-				for i in 6:
-					block(x+art.randf_range(-0.45,0.45),y+i*0.23,0.2,0.55,0.4,art.randf_range(0.5,2.2),art_choice(["558638","185743","88b33b"]))
-	for x in [4,21,62,92]:
-		for i in 8:
-			var w = art.randf_range(1,3)
-			var y = art.randf_range(-7,-3)
-			block(x+i*0.9,y,-2.2,w,w,art.randf_range(0.6,2.9),art_choice(["534e5c","726476","967966"]))
-	if bay.seed_id==7029 and bay.zone=="bay": coast_sample(area)
+	# Low, submerged shelves follow the same footprints as the playable coast.
+	if bay.exploring:
+		for m in area.modules:
+			if m.tags[0]=="rock": continue
+			var rect = m.footprint
+			for edge in [rect.position.y,rect.end.y]:
+				for i in int(rect.size.x):
+					block(rect.position.x+i+0.5,edge,-2.3,1.2,art.randf_range(0.7,2.2),art.randf_range(0.5,1.8),art_choice(["887a69","ac8973","736572"]))
+	else:
+		for y in [-0.85,44.85]:
+			for x in range(0,101,2):
+				var top = art.randf_range(-0.9,0.3)
+				block(x,y,-2.4,2.1,1.65,2.4+top,art_choice(["736572","887a69","545568","ac8973"]))
+				block(x,y,top,1.6,1.35,0.15,"c1a681")
+				if x%8==0:
+					for j in 5:
+						block(x+j*0.31,y,top,0.36,0.45,art.randf_range(0.65,1.85),art_choice(["206957","9fc94b","418649"]))
+					block(x,y,top+1,0.42,0.42,0.45,"ffaf49")
+		for x in [-1.1,101.1]:
+			for y in range(0,45,2):
+				var w = art.randf_range(1.0,2.1)
+				block(x,y,-2.3,w,2.12,2.4,art_choice(["8d7667","645967","9a8774"]))
+				block(x,y,0.1,w*0.85,1.65,0.2,"bca077")
+				if y%6==0:
+					for i in 6:
+						block(x+art.randf_range(-0.45,0.45),y+i*0.23,0.2,0.55,0.4,art.randf_range(0.5,2.2),art_choice(["558638","185743","88b33b"]))
+		for x in [4,21,62,92]:
+			for i in 8:
+				var w = art.randf_range(1,3)
+				var y = art.randf_range(-7,-3)
+				block(x+i*0.9,y,-2.2,w,w,art.randf_range(0.6,2.9),art_choice(["534e5c","726476","967966"]))
+		if bay.seed_id==7029 and bay.zone=="bay": coast_sample(area)
 	for id in area.exits:
 		var p = area.exits[id]+Vector2(0,-3.7)
 		var main = id=="main.v1"

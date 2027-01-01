@@ -74,7 +74,7 @@ func check():
 	v.tide = true
 	v.combat = true
 	v.multi = true
-	v.save_path = "user://probe76.v4"
+	v.save_path = "user://probe77.v4"
 	root.add_child(v)
 	v.size = Vector2(640,360)
 	v.set_physics_process(false)
@@ -92,6 +92,7 @@ func check():
 	board.handle_button(1,p,true,false)
 	board.handle_button(2,p,true,false)
 	board.handle_motion(2,p+Vector2(80,60))
+	assert(board.zoom==0.65)
 	board.handle_button(1,p,false,false)
 	board.handle_motion(2,p+Vector2(90,60))
 	board.handle_button(2,p,false,false)
@@ -102,6 +103,7 @@ func check():
 	v.action("center")
 	v.action("center")
 	assert(board.center_left>0 and not board.looking)
+	assert(board.zoom==1.0)
 	var stick = InputEventJoypadMotion.new()
 	stick.axis = JOY_AXIS_RIGHT_X
 	stick.axis_value = 0.8
@@ -109,10 +111,19 @@ func check():
 	v._process(0.016)
 	assert(board.manual and board.yaw!=yaw)
 	var click = InputEventJoypadButton.new()
+	click.button_index = JOY_BUTTON_LEFT_STICK
+	click.pressed = true
+	v._input(click)
+	stick.axis = JOY_AXIS_RIGHT_Y
+	v._input(stick)
+	v._process(0.016)
+	assert(board.zoom>1 and command==[board.direction,board.power_fraction])
+	click.pressed = false
+	v._input(click)
 	click.button_index = JOY_BUTTON_RIGHT_STICK
 	click.pressed = true
 	v._input(click)
-	assert(board.center_left>0)
+	assert(board.center_left>0 and board.zoom==1)
 	v.bay.tick()
 	var patrol = v.bay.crab.clock
 	var energy = v.bay.chain.energy

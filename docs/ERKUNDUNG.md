@@ -1,5 +1,9 @@
 # Codex-Aufträge · Tee & Tide
 
+## Teststand B77
+
+[Umgesetzt und offen](BUILD77.md) · Zwei Wege führen zur gleichen Landzunge. Prüfen, ob Spieler den Fundabstecher erkennen und mit Rest-Ausdauer zurückkommen. Freie Regionenwechsel und Gezeiten bleiben offen. Die folgenden Aufträge beschreiben die weitere Planung.
+
 Jeweils einen Abschnitt zusammen mit dem gemeinsamen Rahmen verwenden. Reihenfolge und persönliche Abnahmen siehe [Roadmap](ROADMAP.md).
 
 ## Gemeinsamer Rahmen
