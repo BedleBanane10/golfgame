@@ -1,4 +1,4 @@
-Im Testmodus den Putter über Kuppen spielen und die flache Driver-Flugbahn mit dem Wedge vergleichen. Bitte die Krabbe umkreisen und das Einsinken im runden Schacht prüfen.
+Im Testmodus Ballphysik den Putter über Kuppen spielen und die flache Driver-Flugbahn mit dem Wedge vergleichen. Bitte die Krabbe umkreisen und das Einsinken im runden Schacht prüfen.
 
 Unsignierte ARM64-IPA für LiveContainer. Eigenes Testprofil ohne automatische Übernahme. Die Expedition bleibt auf Build 69. Geräteabnahme und Framezeiten stehen aus.
 
