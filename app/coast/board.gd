@@ -24,7 +24,6 @@ func _ready():
 	set_process(true)
 
 func _process(dt):
-	sea.path.visible = false
 	if get_parent().paused: return
 	if hole: follow(dt)
 	for e in effects: e.age += dt
@@ -65,6 +64,7 @@ func ring(at,r,color,dashed=false,deck=false):
 			rings.mesh.surface_add_vertex(Vector3(p.x,(hole.TOP if deck else hole.ground(p))+0.085,p.y))
 
 func _draw():
+	sea.path.visible = false
 	var b = hole
 	if not b or size.y<=1: return
 	rings.mesh.clear_surfaces()
@@ -190,7 +190,7 @@ func draw_guide():
 	if marker!=null:
 		draw_circle(marker,5,Color("073b46"))
 		draw_circle(marker,3.4,Color("ffcc66"))
-	if close: tip(origin+launch*(r*view_scale+11),launch,0.92)
+	if close or (hole.stable and points.size()<2 and not obscured): tip(origin+launch*(r*view_scale+11),launch,0.92)
 
 func active(id):
 	return effects.any(func(e): return e.id==id)
@@ -556,7 +556,7 @@ func support(p,h):
 	if hole.on_bridge(p) and h>=hole.TOP-0.001: return hole.TOP
 	return hole.ground(p)
 
-func hybrid(cam,rock,r,origin,_launch):
+func hybrid(cam,rock,r,origin,launch):
 	var previous = sea.golf.position
 	var phase = 0.0
 	var total = 0.0
@@ -592,7 +592,7 @@ func hybrid(cam,rock,r,origin,_launch):
 						var t = offset+step*(index>>1)
 						var along = phase+t
 						var tail = smoothstep(0,maxf(0.001,minf(2,total*0.25)),total-along)
-						var alpha = smoothstep(0.35*r,r,along)*tail*(0.45 if bounced else 1.0)
+						var alpha = smoothstep(0,maxf(0.001,minf(r*0.45,total*0.2)),along)*tail*(0.45 if bounced else 1.0)
 						var color = Color(0.95,1,0.9,alpha) if layer else Color(0.38,1,0.91,alpha*(0.46 if guide==2 else 0.23))
 						var width = 0.095 if layer else (0.32 if guide==2 else 0.22)
 						mesh.surface_set_color(color)
@@ -613,8 +613,17 @@ func hybrid(cam,rock,r,origin,_launch):
 		if pt.size()==3: bounced = true
 		phase += length
 		previous = world
-	if total<2*r and not cam.is_position_behind(previous):
-		draw_arc(cam.unproject_position(previous),4,0,TAU,16,Color("fff4ce"),1.5,true)
+	if not cam.is_position_behind(previous) and rock.intersects_segment(cam.position,previous)==null:
+		var end = cam.unproject_position(previous)
+		var rim = origin.distance_to(cam.unproject_position(sea.golf.position+cam.basis.x*r))
+		if end.distance_to(origin)<rim+6:
+			# A sub-pixel shot stays inside the projected ball. Show direction at
+			# its rim without inventing additional trajectory or a landing.
+			var axis = origin.direction_to(end) if end.distance_to(origin)>0.5 else launch
+			draw_line(origin+axis*rim,origin+axis*(rim+9),Color("fff4ce"),2.5,true)
+			tip(origin+axis*(rim+12),axis,0.92)
+		elif total<2*r:
+			draw_arc(end,4,0,TAU,16,Color("fff4ce"),1.5,true)
 	if started:
 		mesh.surface_end()
 		sea.path.visible = true

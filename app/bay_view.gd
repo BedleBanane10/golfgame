@@ -249,13 +249,13 @@ func _ready():
 		var file = FileAccess.open(save_path,FileAccess.READ)
 		if file:
 			bay = Bay.replay(file.get_var())
-			if bay and (bay.flight!=graphics or bay.vertical!=graphics or bay.natural!=graphics or bay.camera_rules!=graphics or (bay.crab!=null)!=combat or bay.multi!=multi or bay.tide!=tide): bay = null
+			if bay and (bay.stable!=graphics or bay.flight!=graphics or bay.vertical!=graphics or bay.natural!=graphics or bay.camera_rules!=graphics or (bay.crab!=null)!=combat or bay.multi!=multi or bay.tide!=tide): bay = null
 		if not bay:
 			warning = "Unbekannter Spielstand bleibt geschützt"
 			paused = true
 	else:
 		bay = Bay.new(7029 if graphics else randi(),combat,multi,tide)
-		if graphics: bay.explore(true,true,true)
+		if graphics: bay.explore(true,true,true,true)
 		if not bay.checkpoint(save_path): warning = "Speicherfehler"
 	board.hole = bay
 	refresh()
@@ -329,7 +329,7 @@ func action(id):
 		bay = Bay.new((7061 if bay.seed_id==7029 else 7029) if graphics else randi(),combat,multi,tide)
 		if graphics:
 			before_shot.clear()
-			bay.explore(true,true,true)
+			bay.explore(true,true,true,true)
 			club = 0
 			pad.cancel()
 			board.finish_pull(true)
@@ -468,16 +468,13 @@ func _physics_process(_dt):
 	var count = bay.events.size()
 	var energy = bay.chain.energy
 	var impacts = bay.impacts
-	var height = 0 if bay.deck else bay.z
 	var orb_taken = bay.chain.gone.has("orb.v1")
 	bay.tick()
 	if graphics:
 		if not orb_taken and bay.chain.gone.has("orb.v1"): board.cue("pickup",bay.ball)
 		if bay.crab.warning==bay.crab.SPEC.warning: board.cue("warning",bay.crab.pos)
 		if impacts!=bay.impacts:
-			var wall = bay.zones[bay.zone].wall
-			var nearest = Bay.Sweep.nearest(bay.ball,wall.a,wall.b)
-			board.cue("wall",bay.ball+bay.ball.direction_to(nearest),0,minf(wall.height,bay.z+0.5))
+			board.cue("wall",bay.ball,0,bay.z+Bay.Motion81.R)
 		if bay.boundary_hit:
 			var contact = bay.ball
 			for axis in 2:
@@ -488,7 +485,7 @@ func _physics_process(_dt):
 			board.cue("splash",bay.ball,0,bay.z)
 			refresh()
 		if bay.cup_ticks==52: board.cue("cup",bay.ball)
-		if not bay.cup and height>0 and (bay.z==0 or bay.deck): board.cue("land",bay.ball,0,bay.z)
+		if not bay.cup and bay.landed: board.cue("land",bay.ball,0,bay.z)
 		if bay.result in ["route","main.v1","side.v1"]: board.cue("exit",bay.ball)
 		for i in range(count,bay.events.size()):
 			var e = bay.events[i]

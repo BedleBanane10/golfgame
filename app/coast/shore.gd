@@ -62,7 +62,7 @@ func _ready():
 
 func sync(board,bay):
 	size = Vector2i(board.size).max(Vector2i(2,2))
-	var visual_radius = clampf(7.5/board.view_scale,0.53,1.0)
+	var visual_radius = bay.Motion81.R if bay.stable else clampf(7.5/board.view_scale,0.53,1.0)
 	golf.scale = Vector3.ONE*visual_radius*2
 	golf.position = Vector3(bay.ball.x,bay.ground(bay.ball)+bay.z+visual_radius,bay.ball.y)
 	var cut = 0.0 if bay.falling or bay.cup else visual_radius*0.99
@@ -209,16 +209,15 @@ func outcrop(at,width,height):
 func landscape(bay,area):
 	if bay.vertical:
 		for center in area.exits.values(): shaft(bay,center)
+		var parts = bay.Motion81.bridge(bay)
+		var slab = parts.pop_front()
+		var width = slab.size.x/16
 		for i in 16:
-			var x = bay.DECK.position.x+0.25+i*0.5
-			block(x,23,bay.TOP-0.25,0.496,4,0.25,["bb7944","d59b5e","cc8a50"][i%3])
-			for y in [21.22,24.78]:
-				block(x,y,bay.TOP,0.09,0.09,0.015,"4e4841")
-		for y in [21.12,24.88]:
-			block(32,y,2.61,8,0.18,0.16,"754733")
-			for x in [28.5,35.5]:
-				block(x,y,2.45,0.34,0.34,0.62,"905832")
-				block(x,y,3.07,0.35,0.35,0.06,"ffcd74")
+			var x = slab.position.x+width*(i+0.5)
+			block(x,slab.get_center().y,slab.position.z,width,slab.size.y,slab.size.z,["bb7944","d59b5e","cc8a50"][i%3])
+		for part in parts:
+			var c = part.get_center()
+			block(c.x,c.y,part.position.z,part.size.x,part.size.y,part.size.z,"754733" if part.size.x>1 else "905832")
 	var cells = {}
 	for i in 200:
 		for j in 88:

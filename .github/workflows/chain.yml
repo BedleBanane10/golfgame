@@ -1,7 +1,7 @@
 name: Hafengrün test release
 on:
   push:
-    branches: [build80-ballphysik]
+    branches: [build81-physikstabilisierung]
     paths: [ci/chain_release.txt]
 permissions:
   contents: read

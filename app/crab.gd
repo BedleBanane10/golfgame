@@ -38,18 +38,22 @@ func advance(ball,rolling):
 
 func collide(b,old_ball,old_pos):
 	reflected = false
-	if b.z>SPEC.height:
+	var reach = SPEC.radius+b.Motion81.R if b.stable else R
+	var foot = b.ground(b.ball)+b.z-b.ground(pos) if b.stable else b.z
+	if foot>SPEC.height or (b.stable and (b.deck or foot < -2*b.Motion81.R)):
 		touching = false
 		warning = 0
 		return
 	var offset = old_ball-old_pos
 	var step = b.ball-pos-offset
-	var t = Sweep.circle(offset,step,R)
+	var t = Sweep.circle(offset,step,reach)
 	var delta = b.ball-pos
-	if t<=1 or delta.length()<R:
+	if t<=1 or delta.length()<reach:
 		var n = (offset+step*t if t<=1 else delta).normalized()
 		if n==Vector2.ZERO: n = Vector2.LEFT
-		b.ball = pos+n*(R+0.001)
+		b.ball = pos+n*(reach+0.001)
+		if b.stable and not b.rolling:
+			b.z = maxf(0,foot+b.ground(pos)-b.ground(b.ball))
 		var impact = -b.velocity.dot(n)
 		if impact>0:
 			reflected = true

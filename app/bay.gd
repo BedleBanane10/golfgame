@@ -42,6 +42,11 @@ var exploring := false
 var safe_ball := Vector2.ZERO
 var splash := Vector2.INF
 
+const Motion81 = preload("res://app/contact81.gd")
+const STABLE = "bay.contact81"
+var stable := false
+var rolling := true
+var landed := false
 const FLIGHT = "bay.flight80"
 var flight := false
 var tangent_speed := 0.0
@@ -54,6 +59,7 @@ const CEILING = TOP-0.25-1.1
 var vertical := false
 var deck := false
 var safe_deck := false
+var safe_z := 0.0
 var cup := ""
 var cup_start := Vector2.ZERO
 var cup_ticks := 0
@@ -76,7 +82,8 @@ func ground(p):
 	if not natural: return 0.0
 	return maxf(grade(p) if vertical else 0.0,maxf(0,2.0-absf(p.x-12)*0.125))+maxf(0,1.5-absf(p.x-72)*0.15)
 
-func explore(coastal=false,layers=false,physics80=false):
+func explore(coastal=false,layers=false,physics80=false,physics81=false):
+	stable = physics81
 	flight = physics80
 	vertical = layers
 	natural = coastal
@@ -257,8 +264,10 @@ func launch(id,dir:Vector2,p:float):
 	chain.begin(self)
 	safe_ball = ball
 	safe_deck = deck
+	safe_z = z
 	water_cost = 0
 	tracking_slope = false
+	rolling = id=="putter.v1"
 	if id=="wedge.v1" or (flight and id=="driver.v1"): deck = false
 	splash = Vector2.INF
 	velocity = dir*p*spec[2]
@@ -272,6 +281,7 @@ func ability(id):
 	return true
 
 func tick():
+	landed = false
 	if cup:
 		if state!=State.ROLL: return
 		cup_ticks += 1
@@ -302,8 +312,9 @@ func tick():
 			if sink_ticks<42: return
 			ball = safe_ball
 			deck = safe_deck
-			z = TOP-ground(ball) if deck else 0.0
+			z = safe_z if stable else (TOP-ground(ball) if deck else 0.0)
 			falling = false
+			rolling = true
 			sink_ticks = 0
 		else:
 			vz -= 20*DT
@@ -316,6 +327,152 @@ func tick():
 					stamina -= water_cost
 				vz = 0
 			return
+	if stable:
+		Motion81.step(self,wall)
+	else:
+		legacy_step(area,wall,old_ball)
+	if crab and crab.hp: crab.collide(self,old_ball,old_pos)
+	if exploring and z==0 and water(ball):
+		if natural:
+			falling = true
+			velocity = Vector2.ZERO
+			return
+		splash = ball
+		ball = safe_ball
+		velocity = Vector2.ZERO
+	for axis in (0 if exploring else 2):
+		var limit = 99 if axis==0 else 43
+		if ball[axis]<1 or ball[axis]>limit:
+			ball[axis] = clampf(ball[axis],1,limit)
+			# No vertical rail at the shoreline. Keep tangential motion and
+			# retain the outward component for the first grounded contact.
+			if camera_rules and z>0: continue
+			boundary_hit = true
+			velocity[axis] *= -0.48
+	if z==0 and not deck and (not stable or rolling):
+		chain.collect(ball,chain.value("radius"))
+		if zone=="bay":
+			collect(FIND_ID,shell)
+			if multi and not cache_taken and ball.distance_to(CACHE)<=4: cache_pending = true
+		for key in area.loot:
+			if key=="amber:hollow" and not on_bridge(ball): continue
+			collect(key,area.loot[key])
+		if crab and not crab.hp: collect(drop_id(),crab.pos)
+		for id in area.exits:
+			if ball.distance_to(area.exits[id])<=CAPTURE_RADIUS and velocity.length()<=CAPTURE_SPEED:
+				if vertical:
+					cup = id
+					cup_start = ball
+					velocity = Vector2.ZERO
+					return
+				if multi and id=="main.v1" and area.next: result = "route"
+				else: secure(id)
+				ball = area.exits[id]
+				velocity = Vector2.ZERO
+	if (rolling if stable else (z==0 or deck)):
+		if velocity.is_zero_approx():
+			if not result and not free_stamina and stamina==0: result = "empty"
+			if not result and cache_pending: result = "cache"
+			if crab: crab.warning = 0
+			state = State.HOLED if result else State.AIM
+			chain.s.phase = "REST"
+
+func predict(id,dir,p,first_contact=false,show_bounce=false):
+	var sim = snapshot()
+	var bounced = false
+	var points = []
+	if sim.launch(id,dir,p):
+		while sim.state==State.ROLL:
+			var airborne = not sim.deck and (sim.z>0 or sim.vz!=0)
+			var impacts_before = sim.impacts
+			var cooldown = sim.crab.cooldown if sim.crab else 0
+			sim.tick()
+			if sim.splash.is_finite():
+				points.append([sim.splash,sim.z])
+				break
+			if first_contact:
+				points.append([sim.ball,sim.z])
+				var enemy = sim.crab and (sim.crab.reflected or sim.crab.cooldown>cooldown)
+				if enemy or sim.impacts>impacts_before or sim.boundary_hit:
+					if bounced: break
+					if enemy or show_bounce: points.back().append(sim.crab.pos if enemy else null)
+					if not show_bounce: break
+					bounced = true
+				if sim.cup or (stable and (sim.landed or sim.falling)): break
+				if not stable and airborne and (sim.z==0 or sim.deck) and not sim.falling: break
+			elif sim.chain.ticks%8==0 or sim.state!=State.ROLL: points.append([sim.ball,sim.z])
+	return points
+
+# Only commands are durable. Rebuild at most fifteen completed shots.
+func checkpoint(path):
+	if practice: return false
+	if state==State.ROLL: return false
+	var f = FileAccess.open(path+".tmp",FileAccess.WRITE)
+	if not f: return false
+	var commands = history.duplicate()
+	if waiting: commands.append(["wait",waiting])
+	var data = [MULTI if multi else COMBAT if crab else RULE,seed_id,commands]
+	if tide: data = [STABLE if stable else FLIGHT if flight else VERTICAL if vertical else COAST if natural else EXPLORE if exploring else TEST_RULE if camera_rules else Tide.VERSION,seed_id,commands,zones]
+	f.store_var(data)
+	f.flush()
+	var ok = f.get_error()==OK
+	f.close()
+	return ok and DirAccess.rename_absolute(ProjectSettings.globalize_path(path+".tmp"),ProjectSettings.globalize_path(path))==OK
+
+static func replay(data):
+	if not data is Array or data.is_empty() or data.size()!=(4 if data[0] in [Tide.VERSION,TEST_RULE,EXPLORE,COAST,VERTICAL,FLIGHT,STABLE] else 3) or data[0] not in [RULE,COMBAT,MULTI,Tide.VERSION,TEST_RULE,EXPLORE,COAST,VERTICAL,FLIGHT,STABLE] or not data[1] is int or not data[2] is Array or data[2].size()>200: return null
+	var sim = load("res://app/bay.gd").new(data[1],data[0]==COMBAT,data[0]==MULTI,data[0] in [Tide.VERSION,TEST_RULE,EXPLORE,COAST,VERTICAL,FLIGHT,STABLE])
+	sim.camera_rules = data[0]==TEST_RULE
+	if data[0] in [EXPLORE,COAST,VERTICAL,FLIGHT,STABLE]: sim.explore(data[0]!=EXPLORE,data[0] in [VERTICAL,FLIGHT,STABLE],data[0] in [FLIGHT,STABLE],data[0]==STABLE)
+	if sim.tide and sim.zones!=data[3]: return null
+	for cmd in data[2]:
+		if not cmd is Array: return null
+		if cmd.size()==3 and cmd[0] is String and cmd[1] is Vector2 and cmd[2] is float:
+			while sim.state==State.ROLL: sim.tick()
+			if not sim.launch(cmd[0],cmd[1],cmd[2]): return null
+		elif sim.crab and cmd.size()==2 and cmd[0]=="wait" and cmd[1] is int:
+			while sim.state==State.ROLL: sim.tick()
+			if sim.result or sim.waiting or cmd[1]<1 or not sim.crab.hp: return null
+			# Skip only identical complete patrol cycles, including contact state.
+			var remaining = cmd[1]
+			while remaining>0:
+				var c = sim.crab
+				var before = [c.pos,c.touching,c.cooldown,c.flash,c.recoil]
+				var steps = mini(480,remaining)
+				for i in steps: sim.tick()
+				remaining -= steps
+				if before==[c.pos,c.touching,c.cooldown,c.flash,c.recoil]:
+					var skip = remaining-remaining%480
+					c.clock += skip
+					sim.waiting += skip
+					remaining -= skip
+				elif sim.waiting>12000 and remaining>12000: return null
+		elif cmd.size()==2 and cmd[0]=="choose" and cmd[1] is String:
+			while sim.state==State.ROLL: sim.tick()
+			if not sim.decide(cmd[1]): return null
+		elif sim.crab and cmd.size()==2 and cmd[0]=="rescue":
+			while sim.state==State.ROLL: sim.tick()
+			if not sim.rescue(cmd[1]): return null
+		elif cmd.size()==2 and cmd[0] is String and cmd[1] is int:
+			while sim.state==State.ROLL and sim.chain.ticks<cmd[1]: sim.tick()
+			if sim.chain.ticks!=cmd[1] or not sim.ability(cmd[0]): return null
+		else: return null
+	while sim.state==State.ROLL: sim.tick()
+	return sim
+
+# Detached in-memory snapshot. Preserve nested command and event arrays.
+func snapshot():
+	var out = get_script().new(seed_id,crab!=null,multi,tide)
+	for pair in [[self,out],[chain,out.chain]]:
+		for prop in pair[0].get_property_list():
+			if not prop.usage & PROPERTY_USAGE_SCRIPT_VARIABLE: continue
+			var value = pair[0].get(prop.name)
+			if value is Object: continue
+			pair[1].set(prop.name,value.duplicate(true) if value is Array or value is Dictionary else value)
+	if crab: out.crab = crab.copy()
+	return out
+
+func legacy_step(area,wall,old_ball):
 	var airborne = not deck and (vz!=0 or z>0)
 	var altitude = ground(ball)+z if vertical else 0.0
 	var next_height = altitude+vz*DT-10*DT*DT
@@ -384,143 +541,3 @@ func tick():
 		elif above and (deck or old_ball.x<=DECK.position.x or old_ball.x>=DECK.end.x):
 			deck = true
 			z = TOP-floor_h
-	if crab and crab.hp: crab.collide(self,old_ball,old_pos)
-	if exploring and z==0 and water(ball):
-		if natural:
-			falling = true
-			velocity = Vector2.ZERO
-			return
-		splash = ball
-		ball = safe_ball
-		velocity = Vector2.ZERO
-	for axis in (0 if exploring else 2):
-		var limit = 99 if axis==0 else 43
-		if ball[axis]<1 or ball[axis]>limit:
-			ball[axis] = clampf(ball[axis],1,limit)
-			# No vertical rail at the shoreline. Keep tangential motion and
-			# retain the outward component for the first grounded contact.
-			if camera_rules and z>0: continue
-			boundary_hit = true
-			velocity[axis] *= -0.48
-	if z==0 and not deck:
-		chain.collect(ball,chain.value("radius"))
-		if zone=="bay":
-			collect(FIND_ID,shell)
-			if multi and not cache_taken and ball.distance_to(CACHE)<=4: cache_pending = true
-		for key in area.loot:
-			if key=="amber:hollow" and not on_bridge(ball): continue
-			collect(key,area.loot[key])
-		if crab and not crab.hp: collect(drop_id(),crab.pos)
-		for id in area.exits:
-			if ball.distance_to(area.exits[id])<=CAPTURE_RADIUS and velocity.length()<=CAPTURE_SPEED:
-				if vertical:
-					cup = id
-					cup_start = ball
-					velocity = Vector2.ZERO
-					return
-				if multi and id=="main.v1" and area.next: result = "route"
-				else: secure(id)
-				ball = area.exits[id]
-				velocity = Vector2.ZERO
-	if z==0 or deck:
-		if velocity.is_zero_approx():
-			if not result and not free_stamina and stamina==0: result = "empty"
-			if not result and cache_pending: result = "cache"
-			if crab: crab.warning = 0
-			state = State.HOLED if result else State.AIM
-			chain.s.phase = "REST"
-
-func predict(id,dir,p,first_contact=false,show_bounce=false):
-	var sim = snapshot()
-	var bounced = false
-	var points = []
-	if sim.launch(id,dir,p):
-		while sim.state==State.ROLL:
-			var airborne = not sim.deck and (sim.z>0 or sim.vz!=0)
-			var impacts_before = sim.impacts
-			var cooldown = sim.crab.cooldown if sim.crab else 0
-			sim.tick()
-			if sim.splash.is_finite():
-				points.append([sim.splash,sim.z])
-				break
-			if first_contact:
-				points.append([sim.ball,sim.z])
-				var enemy = sim.crab and (sim.crab.reflected or sim.crab.cooldown>cooldown)
-				if enemy or sim.impacts>impacts_before or sim.boundary_hit:
-					if bounced: break
-					if enemy or show_bounce: points.back().append(sim.crab.pos if enemy else null)
-					if not show_bounce: break
-					bounced = true
-				if sim.cup: break
-				if airborne and (sim.z==0 or sim.deck) and not sim.falling: break
-			elif sim.chain.ticks%8==0 or sim.state!=State.ROLL: points.append([sim.ball,sim.z])
-	return points
-
-# Only commands are durable. Rebuild at most fifteen completed shots.
-func checkpoint(path):
-	if practice: return false
-	if state==State.ROLL: return false
-	var f = FileAccess.open(path+".tmp",FileAccess.WRITE)
-	if not f: return false
-	var commands = history.duplicate()
-	if waiting: commands.append(["wait",waiting])
-	var data = [MULTI if multi else COMBAT if crab else RULE,seed_id,commands]
-	if tide: data = [FLIGHT if flight else VERTICAL if vertical else COAST if natural else EXPLORE if exploring else TEST_RULE if camera_rules else Tide.VERSION,seed_id,commands,zones]
-	f.store_var(data)
-	f.flush()
-	var ok = f.get_error()==OK
-	f.close()
-	return ok and DirAccess.rename_absolute(ProjectSettings.globalize_path(path+".tmp"),ProjectSettings.globalize_path(path))==OK
-
-static func replay(data):
-	if not data is Array or data.is_empty() or data.size()!=(4 if data[0] in [Tide.VERSION,TEST_RULE,EXPLORE,COAST,VERTICAL,FLIGHT] else 3) or data[0] not in [RULE,COMBAT,MULTI,Tide.VERSION,TEST_RULE,EXPLORE,COAST,VERTICAL,FLIGHT] or not data[1] is int or not data[2] is Array or data[2].size()>200: return null
-	var sim = load("res://app/bay.gd").new(data[1],data[0]==COMBAT,data[0]==MULTI,data[0] in [Tide.VERSION,TEST_RULE,EXPLORE,COAST,VERTICAL,FLIGHT])
-	sim.camera_rules = data[0]==TEST_RULE
-	if data[0] in [EXPLORE,COAST,VERTICAL,FLIGHT]: sim.explore(data[0]!=EXPLORE,data[0] in [VERTICAL,FLIGHT],data[0]==FLIGHT)
-	if sim.tide and sim.zones!=data[3]: return null
-	for cmd in data[2]:
-		if not cmd is Array: return null
-		if cmd.size()==3 and cmd[0] is String and cmd[1] is Vector2 and cmd[2] is float:
-			while sim.state==State.ROLL: sim.tick()
-			if not sim.launch(cmd[0],cmd[1],cmd[2]): return null
-		elif sim.crab and cmd.size()==2 and cmd[0]=="wait" and cmd[1] is int:
-			while sim.state==State.ROLL: sim.tick()
-			if sim.result or sim.waiting or cmd[1]<1 or not sim.crab.hp: return null
-			# Skip only identical complete patrol cycles, including contact state.
-			var remaining = cmd[1]
-			while remaining>0:
-				var c = sim.crab
-				var before = [c.pos,c.touching,c.cooldown,c.flash,c.recoil]
-				var steps = mini(480,remaining)
-				for i in steps: sim.tick()
-				remaining -= steps
-				if before==[c.pos,c.touching,c.cooldown,c.flash,c.recoil]:
-					var skip = remaining-remaining%480
-					c.clock += skip
-					sim.waiting += skip
-					remaining -= skip
-				elif sim.waiting>12000 and remaining>12000: return null
-		elif cmd.size()==2 and cmd[0]=="choose" and cmd[1] is String:
-			while sim.state==State.ROLL: sim.tick()
-			if not sim.decide(cmd[1]): return null
-		elif sim.crab and cmd.size()==2 and cmd[0]=="rescue":
-			while sim.state==State.ROLL: sim.tick()
-			if not sim.rescue(cmd[1]): return null
-		elif cmd.size()==2 and cmd[0] is String and cmd[1] is int:
-			while sim.state==State.ROLL and sim.chain.ticks<cmd[1]: sim.tick()
-			if sim.chain.ticks!=cmd[1] or not sim.ability(cmd[0]): return null
-		else: return null
-	while sim.state==State.ROLL: sim.tick()
-	return sim
-
-# Detached in-memory snapshot. Preserve nested command and event arrays.
-func snapshot():
-	var out = get_script().new(seed_id,crab!=null,multi,tide)
-	for pair in [[self,out],[chain,out.chain]]:
-		for prop in pair[0].get_property_list():
-			if not prop.usage & PROPERTY_USAGE_SCRIPT_VARIABLE: continue
-			var value = pair[0].get(prop.name)
-			if value is Object: continue
-			pair[1].set(prop.name,value.duplicate(true) if value is Array or value is Dictionary else value)
-	if crab: out.crab = crab.copy()
-	return out

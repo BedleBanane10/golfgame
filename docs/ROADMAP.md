@@ -1,5 +1,9 @@
 # Tee & Tide · Erkundung zuerst
 
+## [Build 81](BUILD81.md) · Test
+
+Vor P2b die überarbeitete Physik, beide Ebenen des Stegs und die Zielspur auf Geräten abnehmen. Erst danach Flugwerte festlegen. B69 bleibt Latest.
+
 ## [Build 80](BUILD80.md) · Test
 
 Vor P2b das Abheben an Kuppen, die Driver-Reichweite, die Orientierung der Krabbe und den Einzug ins Loch auf Geräten abnehmen. B69 bleibt Latest.

@@ -1,26 +1,26 @@
 # Hafengrün
 
-[Gemeinsamer Projektstand · B80 im Gerätetest, B69 freigegeben](docs/PROJEKTSTATUS.md)
+[Gemeinsamer Projektstand · B81 im Gerätetest, B69 freigegeben](docs/PROJEKTSTATUS.md)
 
 **Tee & Tide** · [Erkundung und Abnahmen](docs/ROADMAP.md) · [Nächste Codex-Aufträge](docs/ERKUNDUNG.md)
 
 | Stand | LiveContainer · ARM64 · unsigniert | Prüfsummen |
 |---|---|---|
 | [Freigegeben · Build 69](https://github.com/BedleBanane10/golfgame/releases/tag/v0.29.0-build.69) · Wanderflut | [IPA 0.29.0](https://github.com/BedleBanane10/golfgame/releases/download/v0.29.0-build.69/Hafengruen-B69.ipa) | [SHA256](https://github.com/BedleBanane10/golfgame/releases/download/v0.29.0-build.69/SHA256SUMS.txt) |
-| [Test · Build 80](https://github.com/BedleBanane10/golfgame/releases/tag/v0.40.0-build.80) · Ballphysik | [IPA 0.40.0](https://github.com/BedleBanane10/golfgame/releases/download/v0.40.0-build.80/Hafengruen-B80.ipa) | [SHA256](https://github.com/BedleBanane10/golfgame/releases/download/v0.40.0-build.80/SHA256SUMS.txt) |
+| [Test · Build 81](https://github.com/BedleBanane10/golfgame/releases/tag/v0.41.0-build.81) · Physikstabilisierung | [IPA 0.41.0](https://github.com/BedleBanane10/golfgame/releases/download/v0.41.0-build.81/Hafengruen-B81.ipa) | [SHA256](https://github.com/BedleBanane10/golfgame/releases/download/v0.41.0-build.81/SHA256SUMS.txt) |
 
 **Spielen → Expedition** nutzt den persönlich abgenommenen Build 69 mit Wanderflut, Gezeitenbucht und Schrottküste. Am Leuchtturm mit Bonus heimkehren oder mit Upgrade weiterziehen. Die Boje sichert Funde ohne Bonus. Bei Erschöpfung einen Fund retten.
 
-**Testmodus · Ballphysik** startet eine neue Bucht mit Putter und 68 % Kraft. Frei ziehen, zum Ausgangspunkt zurückziehen für 0 %, separat bestätigen. Ein Finger zielt oder dreht im Modus **Umsehen**. Zwei Finger oder der rechte Stick drehen und neigen. Pinch oder L3 mit rechtem Stick vertikal zoomt. Doppeltipp auf das Auge oder R3 zentriert. Die cremefarbene Linie zeigt Rollen durchgehend, Flug und ersten Abpraller gestrichelt.
+**Testmodus · Physikstabilisierung** startet eine neue Bucht mit Putter und 68 % Kraft. Frei ziehen, zum Ausgangspunkt zurückziehen für 0 %, separat bestätigen. Ein Finger zielt oder dreht im Modus **Umsehen**. Zwei Finger oder der rechte Stick drehen und neigen. Pinch oder L3 mit rechtem Stick vertikal zoomt. Doppeltipp auf das Auge oder R3 zentriert. Die cremefarbene Linie zeigt Rollen durchgehend, Flug und ersten Abpraller gestrichelt. Bei sehr kurzen Schlägen zeigt ein Pfeil am Ballrand die Richtung. Der Ballradius bleibt beim Zoomen gleich.
 
 Der Putter rollt ohne Loft und kann an Kuppen abheben. Der Driver fliegt flach, der Wedge hoch. Die Krabbe zeigt beim Umkreisen vier Ansichten. Der Holzsteg führt über eine Bernsteinmulde. Mit dem Putter von Süden unter die Bohlen spielen oder per Wedge oben landen. Tiefes Wasser kostet zusätzlich zum Schlag einen Ausdauerpunkt, solange noch einer übrig ist. Der helle Kreis zeigt die Aufnahmegrenze.
 
-In der Pause stehen Wiederholung, Ball-, Gegner- und Kamerareset, Sensibilität, Neigung und Linien A bis C bereit. Hier lassen sich Ausdauer und Fähigkeitsenergie einzeln auf unbegrenzt stellen. Nach dem Einschalten einer Spielhilfe bleibt die Runde bis zum Verlassen ohne Speicherung oder Belohnung. [Testfälle und Grenzen](docs/BUILD80.md)
+In der Pause stehen Wiederholung, Ball-, Gegner- und Kamerareset, Sensibilität, Neigung und Linien A bis C bereit. Hier lassen sich Ausdauer und Fähigkeitsenergie einzeln auf unbegrenzt stellen. Nach dem Einschalten einer Spielhilfe bleibt die Runde bis zum Verlassen ohne Speicherung oder Belohnung. [Testfälle und Grenzen](docs/BUILD81.md)
 
 [Tests und Modulvertrag](docs/BUILD69.md) · [Controller und Touch](docs/BUILD66.md) · [Roadmap](docs/ROADMAP.md) · [Changelog](CHANGELOG.md)
 
-Build 80 ist eine GitHub-Vorabversion mit 43 Godot-Suiten. Build 69 bleibt Latest. Geräteabnahme und Messung der Framezeiten stehen aus.
-Der [Release-Workflow](.github/workflows/chain.yml) prüft und veröffentlicht die Test-IPA. Lokal entsteht sie mit `GOLF_PACK_ONLY=1 python3 ci/livecontainer.py --build 80`. Zum Prüfen die IPA und SHA256SUMS.txt in denselben Ordner laden und dort `sha256sum -c SHA256SUMS.txt` ausführen.
+Build 81 ist eine GitHub-Vorabversion mit 44 Godot-Suiten. Build 69 bleibt Latest. Geräteabnahme und Messung der Framezeiten stehen aus.
+Der [Release-Workflow](.github/workflows/chain.yml) prüft und veröffentlicht die Test-IPA. Lokal entsteht sie mit `GOLF_PACK_ONLY=1 python3 ci/livecontainer.py --build 81`. Zum Prüfen die IPA und SHA256SUMS.txt in denselben Ordner laden und dort `sha256sum -c SHA256SUMS.txt` ausführen.
 
 ## Tee & Tide · Art Direction v2.0
 

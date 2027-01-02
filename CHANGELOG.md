@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.41.0 · Build 81 · Test · Physikstabilisierung
+
+Eigene Kontaktregeln für Rollen und Flug, gemeinsame Stegkörper für Darstellung und Kollision sowie eine lesbare Richtung bei kurzen Schlägen. [Messwerte und Geräteprüfungen](docs/BUILD81.md)
+
 ## 0.40.0 · Build 80 · Test · Ballphysik
 
 Kuppen und Stegkanten erlauben freien Flug. Der Driver bekommt flachen Loft. Vier Krabbenansichten, runder Schacht und separate B80-Testdaten. [Prüfungen](docs/BUILD80.md)

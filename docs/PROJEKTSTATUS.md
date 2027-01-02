@@ -1,10 +1,10 @@
 # Tee & Tide · Hafengrün · 02.01.2027
 
-Gemeinsame Übergabe für die Entwicklung. [Roadmap und Historie](ROADMAP.md) · [Erkundungsprobe](BUILD80.md)
+Gemeinsame Übergabe für die Entwicklung. [Roadmap und Historie](ROADMAP.md) · [Erkundungsprobe](BUILD81.md)
 
 - **Festgelegt:** Erkundung mit begrenztem Blick, 2.5D-Pixelmix und getrennte Teststände. Erst stabilisieren, Änderungen für größere IPA-Tests bündeln. Clubwirtschaft als B71 ist überholt.
-- **Umgesetzt** · B80 auf build80-ballphysik ab build79-vertical (56c7b64). Kuppenflug, flacher Driver, vier Krabbenansichten und runder Schacht. Eigene Daten aim80-profile.v1 und graphics80.v4 ohne Übernahme.
-- **Auslieferung** · B69 bleibt Latest. B80 ist ein unsignierter LiveContainer-Test.
+- **Umgesetzt** · B81 ab build80-ballphysik (edbb605). Getrennte Kontaktregeln, fester Radius, Steg und kurze Zielspur. Eigene Daten aim81-profile.v1 und graphics81.v4 ohne Übernahme.
+- **Auslieferung** · B69 bleibt Latest. B81 ist ein unsignierter LiveContainer-Test. Die B80-Geräterückmeldung zu Flug, Rollen, Steg und Zielspur bleibt bis zur erneuten Geräteprüfung offen.
 - **Abnahme** · Bis B69 persönlich bestätigt. Felix hat die feste Perspektive von B71 verworfen. B72–76 ohne Gesamtfreigabe. B74 Kamera und Eingabe weitgehend bestätigt. Ziellinie, Zoom, Kamera und Eingaben in B77 positiv getestet. B78 wartet auf Geräteabnahme.
 - **Idee:** Steg bei Seed 7029 für Material-, Krabben-, Klang- und HUD-Vergleich nach Kamerafreigabe.
 
@@ -14,7 +14,7 @@ B69-Meldungen zu Überdeckung, Überrollen und kurzer Zielhilfe gegen B73 prüfe
 
 ## Heute · B80
 
-[Geräteprüfung](BUILD80.md) auf 7029 und 7061. Die Wasserstrafe gilt ab B79. Beide Rückwege mit dem Putter sowie Vorschau und tatsächlichen Kontakt vergleichen. Kamera und Zoom besonders unter dem Steg prüfen.
+[Geräteprüfung](BUILD81.md) auf 7029 und 7061. Die Wasserstrafe gilt ab B79. Beide Rückwege mit dem Putter sowie Vorschau und tatsächlichen Kontakt vergleichen. Kamera und Zoom besonders unter dem Steg prüfen.
 
 ## Vergleich · B78
 

@@ -1,5 +1,9 @@
 # Codex-Aufträge · Tee & Tide
 
+## Teststand B81 · Physikstabilisierung
+
+[Messwerte und vier Geräteprüfungen](BUILD81.md) für beide Seeds. Bei Abweichungen Schlag, Kraft, Blickrichtung und Ebene festhalten. Die Hilfen im Pausenmenü bleiben verfügbar.
+
 ## Teststand B80 · Ballphysik
 
 [Vier Geräteprüfungen](BUILD80.md) auf 7029 und 7061. Auf beiden Fundwegen ersten Bodenkontakt und Vorschau vergleichen. Unter dem Steg die Sicht bei Kameradrehung prüfen.

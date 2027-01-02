@@ -1,5 +1,5 @@
-Im Testmodus Ballphysik den Putter über Kuppen spielen und die flache Driver-Flugbahn mit dem Wedge vergleichen. Bitte die Krabbe umkreisen und das Einsinken im runden Schacht prüfen.
+Bitte im Testmodus Rollen und Flug, beide Ebenen des Stegs, die kurze Zielspur und beide Fundwege auf 7029 und 7061 prüfen. Die Flugwerte sind vorläufig.
 
-Unsignierte ARM64-IPA für LiveContainer. Eigenes Testprofil ohne automatische Übernahme. Die Expedition bleibt auf Build 69. Geräteabnahme und Framezeiten stehen aus.
+Unsignierte ARM64-IPA für LiveContainer mit eigenem Testprofil. Die Expedition bleibt auf Build 69. Geräteabnahme und Framezeiten stehen aus.
 
-[Wege und Testfälle für Build 80](https://github.com/BedleBanane10/golfgame/blob/v0.40.0-build.80/docs/BUILD80.md)
+[Messwerte und Geräteprüfungen für Build 81](https://github.com/BedleBanane10/golfgame/blob/v0.41.0-build.81/docs/BUILD81.md)
