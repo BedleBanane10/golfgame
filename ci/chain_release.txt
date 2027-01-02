@@ -1,7 +1,5 @@
-Über die Holzbohlen spielen oder unter dem Steg Bernstein holen. Tiefes Wasser kostet zusätzlich zum Schlag einen Ausdauerpunkt. Bitte auch Sicht am Ball, Zielkreis, Einlochklang und Zeitpunkt der Auswertung prüfen.
+Im Testmodus den Putter über Kuppen spielen und die flache Driver-Flugbahn mit dem Wedge vergleichen. Bitte die Krabbe umkreisen und das Einsinken im runden Schacht prüfen.
 
-Unsignierte ARM64-IPA für LiveContainer. Der Testmodus hat ein eigenes Profil ohne automatische Übernahme. Die Expedition bleibt auf Build 69.
+Unsignierte ARM64-IPA für LiveContainer. Eigenes Testprofil ohne automatische Übernahme. Die Expedition bleibt auf Build 69. Geräteabnahme und Framezeiten stehen aus.
 
-42 Godot-Suiten und 23 Python-Tests. Sichtprobe mit Software-OpenGL. Geräteabnahme und Framezeiten auf iPhone und iPad stehen aus.
-
-[Wege und Testfälle für Build 79](https://github.com/BedleBanane10/golfgame/blob/v0.39.0-build.79/docs/BUILD79.md)
+[Wege und Testfälle für Build 80](https://github.com/BedleBanane10/golfgame/blob/v0.40.0-build.80/docs/BUILD80.md)

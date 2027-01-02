@@ -208,6 +208,7 @@ func outcrop(at,width,height):
 
 func landscape(bay,area):
 	if bay.vertical:
+		for center in area.exits.values(): shaft(bay,center)
 		for i in 16:
 			var x = bay.DECK.position.x+0.25+i*0.5
 			block(x,23,bay.TOP-0.25,0.496,4,0.25,["bb7944","d59b5e","cc8a50"][i%3])
@@ -249,20 +250,13 @@ func landscape(bay,area):
 			if grass and dx>4 and cell.x%3==0 and i==0:
 				for k in 4:
 					block(p.x+k*0.09-0.14,p.y+art.randf_range(-0.12,0.12),h-0.05,0.1,0.14,art.randf_range(0.23,0.66),art_choice(["426b46","b1cc59","52864c"]))
+		var cut = false
 		for exit_point in area.exits.values():
-			var distance = p.distance_to(exit_point)
-			if distance<(bay.CAPTURE_RADIUS if bay.vertical else 3.4):
+			var delta = (p-exit_point).abs()
+			if p.distance_to(exit_point)<(bay.CAPTURE_RADIUS if bay.vertical else 3.4):
 				tint = Color("478452" if bay.vertical else "154451")
-			if bay.vertical and distance<1.25:
-				tint = Color("102635")
-				for j in 4:
-					var a = corners[j]
-					var b = corners[(j+1)%4]
-					if (p+[Vector2.UP,Vector2.RIGHT,Vector2.DOWN,Vector2.LEFT][j]*0.5).distance_to(exit_point)<1.25: continue
-					batch.set_color(Color("233942"))
-					var down = Vector3.DOWN*2.7
-					for vertex in [a,b,b+down,a,b+down,a+down]: batch.add_vertex(vertex)
-				for j in 4: corners[j].y -= 2.7
+			if bay.vertical and maxf(delta.x,delta.y)<1.5: cut = true
+		if cut: continue
 		batch.set_color(tint.lightened(variation))
 		for i in [0,1,2,0,2,3]: batch.add_vertex(corners[i])
 		if not wood and dx<14 and art.randf()<0.12:
@@ -303,3 +297,23 @@ func reef(at,height):
 		for p in [mid[i],mid[j],cap[j],mid[i],cap[j],cap[i]]: batch.add_vertex(p)
 		batch.set_color(Color(art_choice(["bfae96","95a560","dbbf98"])))
 		for p in [cap[i],cap[j],peak]: batch.add_vertex(p)
+
+# Stitch the square terrain boundary to a circular lip with 48 segments.
+func shaft(bay,center):
+	var h = bay.ground(center)
+	for side in [Vector2.RIGHT,Vector2.DOWN,Vector2.LEFT,Vector2.UP]:
+		for i in 12:
+			var edges = []
+			for j in [i,i+1]:
+				var d = side*1.5-side.orthogonal()*(j*0.25-1.5)
+				var outer = center+d
+				var lip = center+d.normalized()*1.34
+				var inner = center+d.normalized()*1.25
+				edges.append([Vector3(outer.x,bay.ground(outer),outer.y),
+					Vector3(lip.x,h,lip.y),Vector3(inner.x,h+0.035,inner.y),
+					Vector3(inner.x,h-0.26,inner.y),Vector3(inner.x,h-2.7,inner.y),
+					Vector3(center.x,h-2.7,center.y)])
+			for band in 5:
+				batch.set_color(Color(["478452","dbc58d","805942","233942","102635"][band]))
+				for index in ([0,1,3] if band==4 else [0,1,3,0,3,2]):
+					batch.add_vertex(edges[index%2][band+(index>>1)])

@@ -42,6 +42,10 @@ var exploring := false
 var safe_ball := Vector2.ZERO
 var splash := Vector2.INF
 
+const FLIGHT = "bay.flight80"
+var flight := false
+var tangent_speed := 0.0
+var tracking_slope := false
 const VERTICAL = "bay.vertical79"
 const CAPTURE_RADIUS = 3.5
 const DECK = Rect2(28,21,8,4)
@@ -72,7 +76,8 @@ func ground(p):
 	if not natural: return 0.0
 	return maxf(grade(p) if vertical else 0.0,maxf(0,2.0-absf(p.x-12)*0.125))+maxf(0,1.5-absf(p.x-72)*0.15)
 
-func explore(coastal=false,layers=false):
+func explore(coastal=false,layers=false,physics80=false):
+	flight = physics80
 	vertical = layers
 	natural = coastal
 	camera_rules = true
@@ -253,10 +258,11 @@ func launch(id,dir:Vector2,p:float):
 	safe_ball = ball
 	safe_deck = deck
 	water_cost = 0
-	if id=="wedge.v1": deck = false
+	tracking_slope = false
+	if id=="wedge.v1" or (flight and id=="driver.v1"): deck = false
 	splash = Vector2.INF
 	velocity = dir*p*spec[2]
-	vz = 14*p if id=="wedge.v1" else 0.0
+	vz = 14*p if id=="wedge.v1" else 8*p if flight and id=="driver.v1" else 0.0
 	return true
 
 func ability(id):
@@ -349,6 +355,18 @@ func tick():
 	if vertical:
 		var floor_h = ground(ball)
 		var above = on_bridge(ball)
+		if flight and not airborne:
+			var support = TOP if above and (deck or old_ball.x<=DECK.position.x or old_ball.x>=DECK.end.x) else floor_h
+			# Carry the incoming slope across convex breaks, including deck edges.
+			if not tracking_slope:
+				tangent_speed = 0.0 if deck else (ground(old_ball+d*0.1)-altitude)/(DT*0.1)
+			next_height = altitude+tangent_speed*DT-10*DT*DT
+			if next_height>support+0.001:
+				deck = false
+				airborne = true
+				vz = tangent_speed-20*DT
+			tracking_slope = not airborne
+			tangent_speed = (support-altitude)/DT
 		if airborne:
 			# Only descending crossings land on the planks.
 			deck = above and altitude>=TOP and next_height<=TOP
@@ -447,7 +465,7 @@ func checkpoint(path):
 	var commands = history.duplicate()
 	if waiting: commands.append(["wait",waiting])
 	var data = [MULTI if multi else COMBAT if crab else RULE,seed_id,commands]
-	if tide: data = [VERTICAL if vertical else COAST if natural else EXPLORE if exploring else TEST_RULE if camera_rules else Tide.VERSION,seed_id,commands,zones]
+	if tide: data = [FLIGHT if flight else VERTICAL if vertical else COAST if natural else EXPLORE if exploring else TEST_RULE if camera_rules else Tide.VERSION,seed_id,commands,zones]
 	f.store_var(data)
 	f.flush()
 	var ok = f.get_error()==OK
@@ -455,10 +473,10 @@ func checkpoint(path):
 	return ok and DirAccess.rename_absolute(ProjectSettings.globalize_path(path+".tmp"),ProjectSettings.globalize_path(path))==OK
 
 static func replay(data):
-	if not data is Array or data.is_empty() or data.size()!=(4 if data[0] in [Tide.VERSION,TEST_RULE,EXPLORE,COAST,VERTICAL] else 3) or data[0] not in [RULE,COMBAT,MULTI,Tide.VERSION,TEST_RULE,EXPLORE,COAST,VERTICAL] or not data[1] is int or not data[2] is Array or data[2].size()>200: return null
-	var sim = load("res://app/bay.gd").new(data[1],data[0]==COMBAT,data[0]==MULTI,data[0] in [Tide.VERSION,TEST_RULE,EXPLORE,COAST,VERTICAL])
+	if not data is Array or data.is_empty() or data.size()!=(4 if data[0] in [Tide.VERSION,TEST_RULE,EXPLORE,COAST,VERTICAL,FLIGHT] else 3) or data[0] not in [RULE,COMBAT,MULTI,Tide.VERSION,TEST_RULE,EXPLORE,COAST,VERTICAL,FLIGHT] or not data[1] is int or not data[2] is Array or data[2].size()>200: return null
+	var sim = load("res://app/bay.gd").new(data[1],data[0]==COMBAT,data[0]==MULTI,data[0] in [Tide.VERSION,TEST_RULE,EXPLORE,COAST,VERTICAL,FLIGHT])
 	sim.camera_rules = data[0]==TEST_RULE
-	if data[0] in [EXPLORE,COAST,VERTICAL]: sim.explore(data[0]!=EXPLORE,data[0]==VERTICAL)
+	if data[0] in [EXPLORE,COAST,VERTICAL,FLIGHT]: sim.explore(data[0]!=EXPLORE,data[0] in [VERTICAL,FLIGHT],data[0]==FLIGHT)
 	if sim.tide and sim.zones!=data[3]: return null
 	for cmd in data[2]:
 		if not cmd is Array: return null

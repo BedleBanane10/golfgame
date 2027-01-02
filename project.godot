@@ -3,11 +3,11 @@ config_version=5
 [application]
 config/name="Harbor Links"
 config/icon="res://app/icon.svg"
-config/version="0.39.0"
-config/build_number="79"
+config/version="0.40.0"
+config/build_number="80"
 config/gameplay_base="v0.29.0-build.69"
-config/test_topic="Vertikale Erkundung"
-config/test_points="Steg · Bernstein · Wasser · Einlochen"
+config/test_topic="Ballphysik"
+config/test_points="Kuppen · Driver · Krabbe · Einlochen"
 config/test_metrics=false
 config/use_custom_user_dir=true
 config/custom_user_dir_name="GolfRoguelite"

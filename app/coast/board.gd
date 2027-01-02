@@ -195,6 +195,12 @@ func draw_guide():
 func active(id):
 	return effects.any(func(e): return e.id==id)
 
+static func crab_view(c,eye,target,attack):
+	var facing = Vector2.DOWN if (c.clock+120)%480>=240 else Vector2.UP
+	if attack and target!=c.pos: facing = c.pos.direction_to(target)
+	elif c.flash and not c.recoil.is_zero_approx(): facing = -c.recoil.normalized()
+	return posmod(roundi(facing.angle_to(eye-c.pos)/(PI/2)),4)
+
 func sprite(c):
 	if not frames.has("shadow"):
 		canvas.fill(Color.TRANSPARENT)
@@ -204,6 +210,9 @@ func sprite(c):
 		frame("shadow")
 	world_sprite(frames.shadow,c.pos,0.055,0.14,true)
 	canvas.fill(Color.TRANSPARENT)
+	var eye = Vector2(sea.camera.global_position.x,sea.camera.global_position.z)
+	var view = crab_view(c,eye,hole.ball,c.warning or active("push")) if hole.flight else 0
+	var profile = 1 if view==1 else -1 if view==3 else 0
 	var step = roundi(sin(c.clock*0.15))
 	if c.warning: ring(c.pos,c.SPEC.reach,Color("f16a53"),true)
 	for side in [-1,1]:
@@ -220,19 +229,33 @@ func sprite(c):
 	pixel(5,y-8,1,5,"332638")
 	pixel(6+step,y-10,4,2,"ed673b")
 	pixel(-5,y-7,3,3,"6a983d")
-	for side in [-1,1]:
-		pixel(side*3,y,5,5,"351f29")
-		pixel(side*3,y,3,3,"fff0cf")
-		pixel(side*3,y+1,2,2,"201c2d")
-		var cy = y+side*step-(6 if c.warning else 0)
-		var x = side*(14 if active("push") else 10)
-		if active("push"): pixel(side*10,cy,7,3,"85352a")
-		pixel(x,cy,6,7,"342538")
-		pixel(x,cy,5,5,rust)
-		pixel(x,cy-2,2,3,"342538")
-		pixel(x+side*2,cy-2,1,3,"ff9960")
+	if view==2:
+		pixel(0,y,13,5,"943927")
+		for x in [-4,0,4]: pixel(x,y-1,2,2,"f68d51")
+	elif profile:
+		pixel(-profile*5,y,6,6,"963a29")
+		pixel(profile*5,y-1,5,5,"351f29")
+		pixel(profile*5,y-1,3,3,"fff0cf")
+		pixel(profile*6,y,2,2,"201c2d")
+		var claw = profile*(14 if active("push") else 10)
+		var lift = y-5 if c.warning else y+1
+		pixel(claw,lift,8,7,"342538")
+		pixel(claw,lift,7,5,rust)
+		pixel(claw+profile*2,lift,4,1,"342538")
+	else:
+		for side in [-1,1]:
+			pixel(side*3,y,5,5,"351f29")
+			pixel(side*3,y,3,3,"fff0cf")
+			pixel(side*3,y+1,2,2,"201c2d")
+			var cy = y+side*step-(6 if c.warning else 0)
+			var x = side*(14 if active("push") else 10)
+			if active("push"): pixel(side*10,cy,7,3,"85352a")
+			pixel(x,cy,6,7,"342538")
+			pixel(x,cy,5,5,rust)
+			pixel(x,cy-2,2,3,"342538")
+			pixel(x+side*2,cy-2,1,3,"ff9960")
 	for i in c.SPEC.hp: pixel(-6+i*3,-15,2.5,1.5,"ef5941" if i<c.hp else "42283a")
-	var key = str([step,y,rust,c.hp,active("push")])
+	var key = str([view,c.warning>0,step,y,rust,c.hp,active("push")])
 	world_sprite(frame(key),c.pos,0.95,0.18)
 	canvas.fill(Color.TRANSPARENT)
 	var plate = c.pos+c.HIT.weak*c.SPEC.radius

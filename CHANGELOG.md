@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.40.0 · Build 80 · Test · Ballphysik
+
+Kuppen und Stegkanten erlauben freien Flug. Der Driver bekommt flachen Loft. Vier Krabbenansichten, runder Schacht und separate B80-Testdaten. [Prüfungen](docs/BUILD80.md)
+
 ## 0.39.0 · Build 79 · Test · Vertikale Erkundung
 
 [Steg und Bernsteinmulde](docs/BUILD79.md), konturgenaue Verdeckung, räumliches Einlochen und einmaliger Ausdauerabzug bei tiefem Wasser. Getrennte Teststände.

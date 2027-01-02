@@ -1,5 +1,9 @@
 # Codex-Aufträge · Tee & Tide
 
+## Teststand B80 · Ballphysik
+
+[Vier Geräteprüfungen](BUILD80.md) auf 7029 und 7061. Auf beiden Fundwegen ersten Bodenkontakt und Vorschau vergleichen. Unter dem Steg die Sicht bei Kameradrehung prüfen.
+
 ## Teststand B79 · P2a
 
 [Vertrag, Wege und Abnahme](BUILD79.md) · Zwei Auflagen am selben Ort, Wedge-Landung, Abrollen und Rückweg mit dem Putter. Vor der Flutprobe die Sicht unter den Bohlen und das Einlochen auf Geräten prüfen.

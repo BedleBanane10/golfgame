@@ -1,5 +1,9 @@
 # Tee & Tide · Erkundung zuerst
 
+## [Build 80](BUILD80.md) · Test
+
+Vor P2b das Abheben an Kuppen, die Driver-Reichweite, die Orientierung der Krabbe und den Einzug ins Loch auf Geräten abnehmen. B69 bleibt Latest.
+
 ## [Build 79](BUILD79.md) · Test
 
 P2a auf den beiden Testkarten prüfen. Mit Grundausrüstung oben und unten spielen, beide Funde heimbringen und Vorschau, Wasserstrafe und Einlochen auf Geräten vergleichen. P2b bleibt offen. B69 bleibt Latest.
