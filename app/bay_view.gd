@@ -35,7 +35,7 @@ var lab = null
 func setup_lab():
 	lab = HBoxContainer.new()
 	add_child(lab)
-	for title in ["Wiederholen","Ball","Gegner","Kamera","Tempo","Neigung","Linie"]:
+	for title in ["Wiederholen","Ball","Gegner","Kamera","Tempo","Neigung","Linie","Physik"]:
 		var button = Button.new()
 		button.text = title
 		button.custom_minimum_size.y = 42
@@ -80,6 +80,7 @@ func test_action(title):
 			board.base_pitch = 15 if board.base_pitch>=45 else board.base_pitch+5
 			board.orbit(Vector2.ZERO)
 			board.target_pitch = board.base_pitch
+		"Physik": bay.select_preset((bay.preset+1)%3)
 		"Linie":
 			board.guide = (board.guide+1)%3
 			board.aiming = true
@@ -249,13 +250,13 @@ func _ready():
 		var file = FileAccess.open(save_path,FileAccess.READ)
 		if file:
 			bay = Bay.replay(file.get_var())
-			if bay and (bay.stable!=graphics or bay.flight!=graphics or bay.vertical!=graphics or bay.natural!=graphics or bay.camera_rules!=graphics or (bay.crab!=null)!=combat or bay.multi!=multi or bay.tide!=tide): bay = null
+			if bay and (bay.feel!=graphics or bay.stable!=graphics or bay.flight!=graphics or bay.vertical!=graphics or bay.natural!=graphics or bay.camera_rules!=graphics or (bay.crab!=null)!=combat or bay.multi!=multi or bay.tide!=tide): bay = null
 		if not bay:
 			warning = "Unbekannter Spielstand bleibt geschützt"
 			paused = true
 	else:
 		bay = Bay.new(7029 if graphics else randi(),combat,multi,tide)
-		if graphics: bay.explore(true,true,true,true)
+		if graphics: bay.explore(true,true,true,true,true)
 		if not bay.checkpoint(save_path): warning = "Speicherfehler"
 	board.hole = bay
 	refresh()
@@ -329,7 +330,7 @@ func action(id):
 		bay = Bay.new((7061 if bay.seed_id==7029 else 7029) if graphics else randi(),combat,multi,tide)
 		if graphics:
 			before_shot.clear()
-			bay.explore(true,true,true,true)
+			bay.explore(true,true,true,true,true)
 			club = 0
 			pad.cancel()
 			board.finish_pull(true)
@@ -561,6 +562,8 @@ func refresh():
 			for key in ["Ball","Gegner"]: assist_buttons[key].disabled = bay.state!=Bay.State.AIM
 			assist_buttons.Tempo.text = "Tempo %.1f"%board.sensitivity
 			assist_buttons.Neigung.text = "Neigung %d°"%board.base_pitch
+			assist_buttons.Physik.disabled = bay.state!=Bay.State.AIM or bay.result!=""
+			assist_buttons.Physik.text = ["A · B81","B · Erdig","C · Arcade"][bay.preset]
 			assist_buttons.Linie.text = "Linie "+"ABC"[board.guide]
 		mixer.visible = paused
 		vitals.visible = bay!=null and not paused and not bay.result
@@ -645,7 +648,7 @@ func refresh():
 
 func update_preview():
 	meter.value = board.power_fraction*100
-	board.trail = bay.predict(Bay.CLUBS.keys()[club],board.direction,board.power_fraction,graphics,graphics)
+	board.trail = bay.predict(Bay.CLUBS.keys()[club],board.direction,board.power_fraction,graphics,graphics,true)
 	controls.hit.disabled = board.trail.is_empty()
 	board.queue_redraw()
 

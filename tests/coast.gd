@@ -184,7 +184,7 @@ func check():
 	assert(coast.yaw==-PI/2 and coast.radius==13 and not coast.aiming)
 	var b = view.bay
 	var path = b.predict("wedge.v1",Vector2(1,-0.12).normalized(),0.93,true)
-	assert(b.natural and path.size()==171 and path.back()[1]==0)
+	assert(b.natural and path.size()==171 and path.back()[1]>0 and path.back()[1]<0.001)
 	var historic = Bay.new(b.seed_id,true,true,true)
 	historic.explore()
 	path = historic.predict("wedge.v1",Vector2(1,-0.12).normalized(),0.93,true)

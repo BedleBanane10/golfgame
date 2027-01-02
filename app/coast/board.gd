@@ -138,18 +138,16 @@ func draw_guide():
 	if trail.is_empty(): return
 	var r = sea.golf.scale.x*0.5
 	var origin = project_height(hole.ball,r+hole.z)
-	var launch = origin.direction_to(project_height(hole.ball+direction,r+hole.z))
 	var wall = hole.zones[hole.zone].wall
 	var rock = AABB(Vector3(wall.a.x-1,0,wall.a.y),Vector3(2,wall.height,wall.b.y-wall.a.y))
 	var cam = sea.camera
 	var center = sea.golf.position-cam.position
 	if guide!=0:
-		hybrid(cam,rock,r,origin,launch)
+		hybrid(cam,rock,r,origin)
 		return
 	var points = PackedVector2Array()
 	var alpha = 0.84
 	var marker = null
-	var close = false
 	var obscured = false
 	for pt in trail:
 		var world = Vector3(pt[0].x,pt[1]+hole.ground(pt[0])+r,pt[0].y)
@@ -176,7 +174,6 @@ func draw_guide():
 		if pt.size()==3:
 			stroke(points,alpha)
 			points.clear()
-			close = inside or end.distance_to(origin)<r*view_scale+7
 			if not hidden:
 				marker = end
 				if not inside: points.append(end)
@@ -190,7 +187,6 @@ func draw_guide():
 	if marker!=null:
 		draw_circle(marker,5,Color("073b46"))
 		draw_circle(marker,3.4,Color("ffcc66"))
-	if close or (hole.stable and points.size()<2 and not obscured): tip(origin+launch*(r*view_scale+11),launch,0.92)
 
 func active(id):
 	return effects.any(func(e): return e.id==id)
@@ -556,7 +552,9 @@ func support(p,h):
 	if hole.on_bridge(p) and h>=hole.TOP-0.001: return hole.TOP
 	return hole.ground(p)
 
-func hybrid(cam,rock,r,origin,launch):
+var mesh_key = []
+
+func hybrid(cam,rock,r,origin):
 	var previous = sea.golf.position
 	var phase = 0.0
 	var total = 0.0
@@ -567,7 +565,10 @@ func hybrid(cam,rock,r,origin,launch):
 	previous = sea.golf.position
 	var bounced = false
 	var mesh = sea.path.mesh
-	mesh.clear_surfaces()
+	var key = [mesh,cam.global_transform,sea.golf.position,guide,trail]
+	var rebuild = key!=mesh_key
+	mesh_key = key
+	if rebuild: mesh.clear_surfaces()
 	var started = false
 	for pt in trail:
 		var world = Vector3(pt[0].x,pt[1]+hole.ground(pt[0])+r,pt[0].y)
@@ -578,7 +579,7 @@ func hybrid(cam,rock,r,origin,launch):
 		var air = not landed or previous.y>r+support(last,previous.y-r)+0.001
 		var side = (world-previous).cross(cam.position-previous).normalized()
 		var offset = 0.0
-		while offset<length:
+		while rebuild and offset<length:
 			var dash = fposmod(phase+offset,0.96)
 			var step = length-offset
 			if air or bounced:
@@ -615,17 +616,10 @@ func hybrid(cam,rock,r,origin,launch):
 		previous = world
 	if not cam.is_position_behind(previous) and rock.intersects_segment(cam.position,previous)==null:
 		var end = cam.unproject_position(previous)
-		var rim = origin.distance_to(cam.unproject_position(sea.golf.position+cam.basis.x*r))
-		if end.distance_to(origin)<rim+6:
-			# A sub-pixel shot stays inside the projected ball. Show direction at
-			# its rim without inventing additional trajectory or a landing.
-			var axis = origin.direction_to(end) if end.distance_to(origin)>0.5 else launch
-			draw_line(origin+axis*rim,origin+axis*(rim+9),Color("fff4ce"),2.5,true)
-			tip(origin+axis*(rim+12),axis,0.92)
-		elif total<2*r:
+		if total<2*r and total>0:
 			draw_arc(end,4,0,TAU,16,Color("fff4ce"),1.5,true)
-	if started:
-		mesh.surface_end()
+	if started: mesh.surface_end()
+	if mesh.get_surface_count()>0:
 		sea.path.visible = true
 
 var billboards = {}

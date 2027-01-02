@@ -1,5 +1,5 @@
-Bitte im Testmodus Rollen und Flug, beide Ebenen des Stegs, die kurze Zielspur und beide Fundwege auf 7029 und 7061 prüfen. Die Flugwerte sind vorläufig. Bei sehr kurzen Schlägen zeigt ein Pfeil am Ballrand die Richtung.
+Im Testmodus zwischen Schlägen die Pause öffnen und mit der Taste A · B81 auf B · Erdig und C · Arcade wechseln. Bitte unter und auf der Brücke, bei kurzen Schlägen und auf beiden Fundwegen vergleichen.
 
-Unsignierte ARM64-IPA für LiveContainer mit eigenem Testprofil. Die Expedition bleibt auf Build 69. Geräteabnahme und Framezeiten stehen aus.
+Unsignierte ARM64-IPA für LiveContainer. Eigener Teststand. Die Expedition bleibt auf Build 69. Geräteabnahme und Framezeiten stehen aus.
 
-[Messwerte und Geräteprüfungen für Build 81](https://github.com/BedleBanane10/golfgame/blob/v0.41.0-build.81/docs/BUILD81.md)
+[Messwerte und Geräteprüfungen](https://github.com/BedleBanane10/golfgame/blob/v0.42.0-build.82/docs/BUILD82.md)

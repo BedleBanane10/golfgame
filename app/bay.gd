@@ -43,6 +43,19 @@ var safe_ball := Vector2.ZERO
 var splash := Vector2.INF
 
 const Motion81 = preload("res://app/contact81.gd")
+const FEEL = "bay.feel82"
+const Motion82 = preload("res://app/contact82.gd")
+var feel := false
+var preset := 0
+var hit_point = null
+
+func select_preset(index):
+	if not feel or state!=State.AIM or result or index not in [0,1,2]: return false
+	preset = index
+	if history and history.back()[0]=="physics": history.pop_back()
+	history.append(["physics",index])
+	return true
+
 const STABLE = "bay.contact81"
 var stable := false
 var rolling := true
@@ -82,7 +95,8 @@ func ground(p):
 	if not natural: return 0.0
 	return maxf(grade(p) if vertical else 0.0,maxf(0,2.0-absf(p.x-12)*0.125))+maxf(0,1.5-absf(p.x-72)*0.15)
 
-func explore(coastal=false,layers=false,physics80=false,physics81=false):
+func explore(coastal=false,layers=false,physics80=false,physics81=false,physics82=false):
+	feel = physics82
 	stable = physics81
 	flight = physics80
 	vertical = layers
@@ -271,7 +285,9 @@ func launch(id,dir:Vector2,p:float):
 	if id=="wedge.v1" or (flight and id=="driver.v1"): deck = false
 	splash = Vector2.INF
 	velocity = dir*p*spec[2]
+	if feel: velocity *= Motion82.MODE[preset].launch if not rolling else Motion82.MODE[preset].putt
 	vz = 14*p if id=="wedge.v1" else 8*p if flight and id=="driver.v1" else 0.0
+	if feel: vz *= Motion82.MODE[preset].lift
 	return true
 
 func ability(id):
@@ -327,7 +343,9 @@ func tick():
 					stamina -= water_cost
 				vz = 0
 			return
-	if stable:
+	if feel:
+		Motion82.advance(self,wall)
+	elif stable:
 		Motion81.step(self,wall)
 	else:
 		legacy_step(area,wall,old_ball)
@@ -377,7 +395,7 @@ func tick():
 			state = State.HOLED if result else State.AIM
 			chain.s.phase = "REST"
 
-func predict(id,dir,p,first_contact=false,show_bounce=false):
+func predict(id,dir,p,first_contact=false,show_bounce=false,render_contacts=false):
 	var sim = snapshot()
 	var bounced = false
 	var points = []
@@ -391,13 +409,15 @@ func predict(id,dir,p,first_contact=false,show_bounce=false):
 				points.append([sim.splash,sim.z])
 				break
 			if first_contact:
-				points.append([sim.ball,sim.z])
+				var exact = render_contacts and feel and sim.hit_point!=null
+				points.append(sim.hit_point if exact else [sim.ball,sim.z])
 				var enemy = sim.crab and (sim.crab.reflected or sim.crab.cooldown>cooldown)
 				if enemy or sim.impacts>impacts_before or sim.boundary_hit:
 					if bounced: break
 					if enemy or show_bounce: points.back().append(sim.crab.pos if enemy else null)
 					if not show_bounce: break
 					bounced = true
+				if exact and not sim.landed: points.append([sim.ball,sim.z])
 				if sim.cup or (stable and (sim.landed or sim.falling)): break
 				if not stable and airborne and (sim.z==0 or sim.deck) and not sim.falling: break
 			elif sim.chain.ticks%8==0 or sim.state!=State.ROLL: points.append([sim.ball,sim.z])
@@ -412,7 +432,7 @@ func checkpoint(path):
 	var commands = history.duplicate()
 	if waiting: commands.append(["wait",waiting])
 	var data = [MULTI if multi else COMBAT if crab else RULE,seed_id,commands]
-	if tide: data = [STABLE if stable else FLIGHT if flight else VERTICAL if vertical else COAST if natural else EXPLORE if exploring else TEST_RULE if camera_rules else Tide.VERSION,seed_id,commands,zones]
+	if tide: data = [FEEL if feel else STABLE if stable else FLIGHT if flight else VERTICAL if vertical else COAST if natural else EXPLORE if exploring else TEST_RULE if camera_rules else Tide.VERSION,seed_id,commands,zones]
 	f.store_var(data)
 	f.flush()
 	var ok = f.get_error()==OK
@@ -420,16 +440,19 @@ func checkpoint(path):
 	return ok and DirAccess.rename_absolute(ProjectSettings.globalize_path(path+".tmp"),ProjectSettings.globalize_path(path))==OK
 
 static func replay(data):
-	if not data is Array or data.is_empty() or data.size()!=(4 if data[0] in [Tide.VERSION,TEST_RULE,EXPLORE,COAST,VERTICAL,FLIGHT,STABLE] else 3) or data[0] not in [RULE,COMBAT,MULTI,Tide.VERSION,TEST_RULE,EXPLORE,COAST,VERTICAL,FLIGHT,STABLE] or not data[1] is int or not data[2] is Array or data[2].size()>200: return null
-	var sim = load("res://app/bay.gd").new(data[1],data[0]==COMBAT,data[0]==MULTI,data[0] in [Tide.VERSION,TEST_RULE,EXPLORE,COAST,VERTICAL,FLIGHT,STABLE])
+	if not data is Array or data.is_empty() or data.size()!=(4 if data[0] in [Tide.VERSION,TEST_RULE,EXPLORE,COAST,VERTICAL,FLIGHT,STABLE,FEEL] else 3) or data[0] not in [RULE,COMBAT,MULTI,Tide.VERSION,TEST_RULE,EXPLORE,COAST,VERTICAL,FLIGHT,STABLE,FEEL] or not data[1] is int or not data[2] is Array or data[2].size()>200: return null
+	var sim = load("res://app/bay.gd").new(data[1],data[0]==COMBAT,data[0]==MULTI,data[0] in [Tide.VERSION,TEST_RULE,EXPLORE,COAST,VERTICAL,FLIGHT,STABLE,FEEL])
 	sim.camera_rules = data[0]==TEST_RULE
-	if data[0] in [EXPLORE,COAST,VERTICAL,FLIGHT,STABLE]: sim.explore(data[0]!=EXPLORE,data[0] in [VERTICAL,FLIGHT,STABLE],data[0] in [FLIGHT,STABLE],data[0]==STABLE)
+	if data[0] in [EXPLORE,COAST,VERTICAL,FLIGHT,STABLE,FEEL]: sim.explore(data[0]!=EXPLORE,data[0] in [VERTICAL,FLIGHT,STABLE,FEEL],data[0] in [FLIGHT,STABLE,FEEL],data[0] in [STABLE,FEEL],data[0]==FEEL)
 	if sim.tide and sim.zones!=data[3]: return null
 	for cmd in data[2]:
 		if not cmd is Array: return null
 		if cmd.size()==3 and cmd[0] is String and cmd[1] is Vector2 and cmd[2] is float:
 			while sim.state==State.ROLL: sim.tick()
 			if not sim.launch(cmd[0],cmd[1],cmd[2]): return null
+		elif sim.feel and cmd.size()==2 and cmd[0]=="physics" and cmd[1] is int:
+			while sim.state==State.ROLL: sim.tick()
+			if not sim.select_preset(cmd[1]): return null
 		elif sim.crab and cmd.size()==2 and cmd[0]=="wait" and cmd[1] is int:
 			while sim.state==State.ROLL: sim.tick()
 			if sim.result or sim.waiting or cmd[1]<1 or not sim.crab.hp: return null

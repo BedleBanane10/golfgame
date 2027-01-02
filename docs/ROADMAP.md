@@ -1,5 +1,9 @@
 # Tee & Tide · Erkundung zuerst
 
+## [Build 82](BUILD82.md) · Test
+
+A/B/C, Brückenkontakte und Zielspur am Gerät vergleichen. B69 bleibt Latest.
+
 ## [Build 81](BUILD81.md) · Test
 
 Vor P2b die überarbeitete Physik, beide Ebenen des Stegs und die Zielspur auf Geräten abnehmen. Erst danach Flugwerte festlegen. B69 bleibt Latest.

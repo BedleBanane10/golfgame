@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.42.0 · Build 82 · Test · Physikgefühl
+
+Drei Testabstimmungen mit gemeinsamer Kontaktauflösung, Restzeit und getrennten Replays. Zielspur ohne Ersatzpfeil mit wiederverwendetem Mesh. [Messwerte und Grenzen](docs/BUILD82.md).
+
 ## 0.41.0 · Build 81 · Test · Physikstabilisierung
 
 Eigene Kontaktregeln für Rollen und Flug, gemeinsame Stegkörper für Darstellung und Kollision sowie eine lesbare Richtung bei kurzen Schlägen. [Messwerte und Geräteprüfungen](docs/BUILD81.md)
