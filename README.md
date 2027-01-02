@@ -26,7 +26,7 @@ Der [Release-Workflow](.github/workflows/chain.yml) prüft und veröffentlicht d
 
 Hafengrün bleibt der Name des Golfclubs. Der technische Projektname und alle bestehenden Downloads bleiben unverändert.
 
-- [Art Bible v2.0](docs/art-direction/v2/Art_Bible.md) · [Produktionsauftrag für die Gezeitenbucht](docs/art-direction/v2/Produktion.md) · [Bilder und Klangproben](docs/art-direction/v2/Referenzen.md)
+- [Art Bible 3.0 · Pixel Living Coast](docs/art-direction/v3/Art_Bible.md) · [Produktionsauftrag für die Gezeitenbucht](docs/art-direction/v3/Produktion.md) · [Bilder und Klangproben](docs/art-direction/v3/Referenzen.md)
 - Zielbild für den nächsten Grafiktest. Kamera, Materialstil und HUD warten auf die Geräteabnahme.
 
 ## Art Direction · Archiv Build 69–70
