@@ -19,7 +19,7 @@ In der Pause stehen Wiederholung, Ball-, Gegner- und Kamerareset, Sensibilität,
 
 [Tests und Modulvertrag](docs/BUILD69.md) · [Controller und Touch](docs/BUILD66.md) · [Roadmap](docs/ROADMAP.md) · [Changelog](CHANGELOG.md)
 
-Build 81 ist eine GitHub-Vorabversion mit 44 Godot-Suiten. Build 69 bleibt Latest. Geräteabnahme und Messung der Framezeiten stehen aus.
+Build 81 ist eine GitHub-Vorabversion mit 44 Godot-Suiten und 39 isolierten Kontaktprüfungen. Build 69 bleibt Latest. Geräteabnahme und Messung der Framezeiten stehen aus.
 Der [Release-Workflow](.github/workflows/chain.yml) prüft und veröffentlicht die Test-IPA. Lokal entsteht sie mit `GOLF_PACK_ONLY=1 python3 ci/livecontainer.py --build 81`. Zum Prüfen die IPA und SHA256SUMS.txt in denselben Ordner laden und dort `sha256sum -c SHA256SUMS.txt` ausführen.
 
 ## Tee & Tide · Art Direction v2.0

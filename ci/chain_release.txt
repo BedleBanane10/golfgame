@@ -1,4 +1,4 @@
-Bitte im Testmodus Rollen und Flug, beide Ebenen des Stegs, die kurze Zielspur und beide Fundwege auf 7029 und 7061 prüfen. Die Flugwerte sind vorläufig.
+Bitte im Testmodus Rollen und Flug, beide Ebenen des Stegs, die kurze Zielspur und beide Fundwege auf 7029 und 7061 prüfen. Die Flugwerte sind vorläufig. Bei sehr kurzen Schlägen zeigt ein Pfeil am Ballrand die Richtung.
 
 Unsignierte ARM64-IPA für LiveContainer mit eigenem Testprofil. Die Expedition bleibt auf Build 69. Geräteabnahme und Framezeiten stehen aus.
 
